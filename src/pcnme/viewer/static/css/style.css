@@ -321,6 +321,15 @@ pre.log { background: var(--surface); border: 1px solid var(--border); border-ra
    <= 1024 px the bar wraps: brand and buttons, then the sources, then the pickers on their own rows
    <= 760 px  compared runs stack; the stats strip becomes a grid; the footer wraps; the details popup is a
               bottom sheet; nothing scrolls the page sideways */
+/* laptops (a 1366-1600 px wide window): the bar wraps onto a second row instead of scrolling sideways, and
+   a compared pane's stats wrap under its title */
+@media (max-width: 1600px) {
+  #bar { height: auto; min-height: 52px; flex-wrap: wrap; row-gap: 8px; padding-top: 8px; padding-bottom: 8px; overflow: visible; }
+  .pickers { flex-wrap: wrap; row-gap: 6px; }
+  body.bar-hidden #bar { display: none; }
+  .pane-head { flex-wrap: wrap; row-gap: 6px; }
+  .stats { gap: 16px; }
+}
 @media (max-width: 1024px) {
   #bar { height: auto; flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; overflow: visible; }
   #bar > * { flex-shrink: 1; min-width: 0; }

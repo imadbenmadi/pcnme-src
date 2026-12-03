@@ -99,8 +99,9 @@ def test_an_export_is_also_the_website_for_github_pages(tmp_path: Path) -> None:
     nsga = (out / "explain" / "nsga" / "pcnme-nsga2-explained.html").read_text(encoding="utf-8")
     assert 'href="../../index.html"' in nsga
     assert not any("city v0" in str(f) for f in (out / "explain").rglob("*"))
-    for ref in ("img/overview.png", "img/viewer-grid-s3.png", "paper/pcnme-paper.pdf"):
+    for ref in ("img/overview.png", "img/viewer-grid-s3.png"):
         assert ref in home and (out / ref).exists()
+    assert "pcnme-src/blob/main/paper/v1/main.pdf" in home  # one copy of the paper, in pcnme-src
     assert (out / ".nojekyll").exists()
     for name in ("runs/demo.json", "status/demo.json", "sources.json"):  # every file the static mode reads
         json.loads((out / "data" / name).read_text(encoding="utf-8"))
