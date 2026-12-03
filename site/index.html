@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PCNME</title>
+<meta name="description" content="PCNME: placing the computing tasks of moving cars across fog zones and the cloud, with a learning agent taught by an optimiser. MSc thesis, ELTE.">
+<script>
+  // Old viewer links (…/pcnme-history-viewer/#vfc/S3/…) open the viewer.
+  if (/^#(vfc|lust)\//.test(location.hash)) location.replace("viewer/" + location.hash);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #ffffff; --ink: #0b0d10; --muted: #4a5260; --faint: #7a8391; --line: #dde2e8; --soft: #f4f6f9;
+    --blue: #2563eb; --blue-soft: #eaf1fe; --green: #15803d; --amber: #b45309; --red: #b91c1c;
+    --f-text: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --f-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--f-text); -webkit-font-smoothing: antialiased; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+  .num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+
+  /* navigation */
+  header.nav { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: saturate(1.4) blur(8px); border-bottom: 1px solid var(--line); }
+  header.nav .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+  .brand { font-weight: 700; letter-spacing: .02em; color: var(--ink); font-size: 18px; }
+  .brand span { color: var(--faint); font-weight: 400; margin-left: 6px; font-size: 14px; }
+  nav.links { display: flex; gap: 22px; font-size: 14.5px; }
+  nav.links a { color: var(--muted); }
+  nav.links a:hover { color: var(--ink); text-decoration: none; }
+  .spacer { flex: 1; }
+
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 500; font-size: 15px; border: 1px solid var(--line); color: var(--ink); background: #fff; transition: border-color .15s, background .15s, transform .15s; white-space: nowrap; }
+  .btn:hover { text-decoration: none; border-color: #b9c2cd; background: var(--soft); }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover { background: #1d4fd8; border-color: #1d4fd8; }
+  .btn.small { padding: 7px 13px; font-size: 14px; }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+
+  /* hero */
+  .hero { padding: 64px 0 40px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .eyebrow { font-family: var(--f-num); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); font-weight: 500; }
+  h1 { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.1; letter-spacing: -.02em; margin: 14px 0 18px; text-wrap: balance; }
+  .lede { font-size: 18px; color: var(--muted); max-width: 34em; margin: 0 0 28px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .byline { margin-top: 26px; font-size: 14px; color: var(--faint); }
+  .byline b { color: var(--muted); font-weight: 500; }
+  .stage { border: 1px solid var(--line); border-radius: 14px; background: var(--soft); overflow: hidden; position: relative; aspect-ratio: 5 / 4; }
+  .stage canvas { width: 100%; height: 100%; display: block; }
+  .stage .legend { position: absolute; right: 14px; top: 12px; display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); background: rgba(255,255,255,.85); padding: 4px 10px; border-radius: 6px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+
+  /* key numbers */
+  .stats { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .stats .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .stat { padding: 26px 20px 24px 0; }
+  .stat + .stat { padding-left: 24px; border-left: 1px solid var(--line); }
+  .stat .v { font-family: var(--f-num); font-size: 30px; font-weight: 600; letter-spacing: -.01em; }
+  .stat .k { font-size: 14px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+
+  /* sections */
+  section.block { padding: 76px 0 8px; scroll-margin-top: 40px; }
+  h2 { font-size: 30px; letter-spacing: -.015em; line-height: 1.2; margin: 10px 0 16px; text-wrap: balance; }
+  h3 { font-size: 18px; margin: 0 0 6px; }
+  .intro { color: var(--muted); font-size: 17px; max-width: 46em; margin: 0 0 30px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: start; }
+  .two > * { min-width: 0; }
+  ul.facts { list-style: none; padding: 0; margin: 0; }
+  ul.facts li { padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 110px 1fr; gap: 16px; }
+  ul.facts li:first-child { border-top: 1px solid var(--line); }
+  ul.facts .num { font-weight: 600; font-size: 17px; }
+  ul.facts span:last-child { color: var(--muted); }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  ol.steps li { counter-increment: s; position: relative; padding: 0 0 20px 44px; color: var(--muted); }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font: 600 14px/28px var(--f-num); text-align: center; }
+  ol.steps b { color: var(--ink); font-weight: 600; }
+  figure { margin: 0; }
+  figure.frame { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: #fff; }
+  figcaption { font-size: 13.5px; color: var(--faint); margin-top: 10px; }
+
+  /* results */
+  .table-wrap { overflow-x: auto; }
+  table.res { border-collapse: collapse; width: 100%; font-size: 15px; }
+  table.res th { text-align: left; font-weight: 500; color: var(--faint); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; padding: 0 12px 10px 0; border-bottom: 1px solid var(--ink); }
+  table.res td { padding: 13px 12px 13px 0; border-bottom: 1px solid var(--line); }
+  table.res td.n { font-family: var(--f-num); text-align: right; }
+  table.res th.n { text-align: right; }
+  table.res tr.us td { font-weight: 600; }
+  .bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--blue); vertical-align: middle; margin-left: 10px; }
+  .callouts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
+  .callout { border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+  .callout.plain { background: #fffaf2; border-color: #f1dfc2; }
+  .callout p { margin: 0; color: var(--muted); }
+  .callout h3 { margin-bottom: 8px; }
+
+  /* cards */
+  .maps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; background: #fff; transition: border-color .15s, box-shadow .15s, transform .15s; }
+  .card:hover { border-color: #b9c2cd; box-shadow: 0 8px 26px rgba(15, 23, 42, .07); transform: translateY(-2px); }
+  .card .shot { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--soft); }
+  .card .shot img { width: 100%; height: 100%; object-fit: cover; object-position: 20% 50%; transform: scale(1.55); transform-origin: 22% 55%; transition: transform .4s; }
+  .card:hover .shot img { transform: scale(1.65); }
+  .card .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .card .body p { margin: 0; color: var(--muted); font-size: 15px; flex: 1; }
+  .card .body .btn { align-self: flex-start; margin-top: 8px; }
+  .tag { font-family: var(--f-num); font-size: 12px; color: var(--faint); letter-spacing: .04em; }
+
+  .explain { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .ex { display: grid; grid-template-columns: 54px 1fr auto; gap: 16px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; color: var(--ink); transition: border-color .15s, background .15s; }
+  .ex:hover { text-decoration: none; border-color: var(--blue); background: #fbfcff; }
+  .ex .i { width: 54px; height: 54px; border-radius: 10px; background: var(--blue-soft); display: grid; place-items: center; }
+  .ex .i svg { width: 28px; height: 28px; stroke: var(--blue); fill: none; stroke-width: 1.6; }
+  .ex p { margin: 2px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .ex .go { color: var(--blue); font-size: 20px; }
+  .ex.first { grid-column: 1 / -1; background: var(--soft); }
+
+  .links3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .res-card { border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .res-card p { margin: 0 0 10px; color: var(--muted); font-size: 15px; flex: 1; }
+  .res-card .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cite { position: relative; margin-top: 22px; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; font: 13.5px/1.6 var(--f-num); color: var(--muted); white-space: pre-wrap; overflow-x: auto; }
+  .cite button { position: absolute; top: 10px; right: 10px; font: 500 13px var(--f-text); padding: 5px 11px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; color: var(--ink); }
+
+  footer { margin-top: 90px; border-top: 1px solid var(--line); padding: 30px 0 40px; color: var(--faint); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 30px; justify-content: space-between; }
+
+  @media (max-width: 900px) {
+    .hero .wrap, .two, .callouts { grid-template-columns: 1fr; }
+    .maps, .links3 { grid-template-columns: 1fr; }
+    .explain { grid-template-columns: 1fr; }
+    .stats .wrap { grid-template-columns: 1fr 1fr; }
+    .stat:nth-child(3) { padding-left: 0; border-left: 0; }
+    .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+    nav.links { display: none; }
+  }
+  @media (max-width: 480px) {
+    .stats .wrap { grid-template-columns: 1fr; }
+    .stat + .stat { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+    ul.facts li { grid-template-columns: 1fr; gap: 2px; }
+    .ex { grid-template-columns: 44px 1fr; }
+    .ex .go { display: none; }
+    .ex .i { width: 44px; height: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">PCNME<span>MSc thesis · ELTE</span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#idea">Idea</a>
+      <a href="#results">Results</a>
+      <a href="#watch">Watch the runs</a>
+      <a href="#explained">Explained</a>
+      <a href="#paper">Paper &amp; data</a>
+    </nav>
+    <div class="spacer"></div>
+    <a class="btn primary small" href="viewer/#vfc/S3/pcnme/3000/fast/greedy">Open the viewer</a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Predictive Cloud-Native Mobile Edge</div>
+      <h1>Where should a moving car's computing task run?</h1>
+      <p class="lede">On the fog node beside the road, on a neighbouring one, or in the cloud. PCNME answers that question
+        for every task, in milliseconds, with a learning agent that an optimiser has taught before its first day on the road.</p>
+      <div class="cta">
+        <a class="btn primary" href="viewer/#vfc/S3/pcnme/3000/fast/greedy">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>Watch a run
+        </a>
+        <a class="btn" href="explain/pcnme-city.html">See how it works</a>
+        <a class="btn" href="paper/pcnme-paper.pdf">Read the paper</a>
+      </div>
+      <p class="byline"><b>Imed-eddin Benmadi</b> · supervised by <b>Ali Abosinnee</b> · Faculty of Informatics, Eötvös Loránd University, Budapest · 2026</p>
+    </div>
+    <div class="stage" aria-label="Animation: cars in four fog zones sending tasks to fog nodes and to the cloud">
+      <canvas id="city"></canvas>
+      <div class="legend"><span><i class="dot" style="background:var(--green)"></i>on time</span><span><i class="dot" style="background:var(--amber)"></i>late</span><span><i class="dot" style="background:var(--ink)"></i>car</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="stats" aria-label="Key numbers">
+  <div class="wrap">
+    <div class="stat"><div class="v">98.4 %</div><div class="k">of tasks on time under overload, against 92.3 % for the greedy rule</div></div>
+    <div class="stat"><div class="v">−16 %</div><div class="k">energy per task against greedy (2.36 J instead of 2.81 J)</div></div>
+    <div class="stat"><div class="v">89.8 %</div><div class="k">on time in its very first training episode; 79.3 % without the teacher</div></div>
+    <div class="stat"><div class="v">2 160</div><div class="k">evaluation runs: 8 methods, 6 scenarios, 2 maps, 20 seeds, plus 240 on Docker</div></div>
+  </div>
+</section>
+
+<section class="block" id="problem">
+  <div class="wrap two">
+    <div>
+      <div class="eyebrow">The problem</div>
+      <h2>A car produces more work than it can do, and the clock is short</h2>
+      <p class="intro">A connected car detects objects on every camera frame, follows lanes and reads plates. It cannot run all of
+        that itself, so it sends the tasks away. Each one must come back before its deadline, while the car keeps moving.
+        Two kinds of method exist, and each fails in its own way: optimisers find very good placements but need minutes
+        and the future; learning agents decide in microseconds but start from random weights and miss thousands of
+        deadlines before they learn.</p>
+    </div>
+    <ul class="facts">
+      <li><span class="num">76 kB</span><span>a compressed 720p camera frame</span></li>
+      <li><span class="num">100 ms</span><span>how long a detection of that frame stays useful</span></li>
+      <li><span class="num">22.6 ms</span><span>one run of YOLOv8 on a roadside GPU, measured on a GTX 1070</span></li>
+      <li><span class="num">50–200 ms</span><span>one round trip to the cloud</span></li>
+      <li><span class="num">2 slots</span><span>per processor on a fog node: when many cars send at once, the queue grows</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="block" id="idea">
+  <div class="wrap">
+    <div class="eyebrow">The idea</div>
+    <h2>Let the optimiser teach the agent before it goes live</h2>
+    <p class="intro">The slow optimiser works offline, in a simulator, where time is free. The fast agent learns from its plans
+      and then makes every real decision. A fixed rule and masks keep both away from options that cannot work.</p>
+    <div class="two">
+      <figure class="frame"><img src="img/overview.png" alt="PCNME overview: NSGA-II plans offline, the agent is pretrained on them, then decides online in every fog zone">
+        <figcaption>Offline, the optimiser plans and the agent studies its plans. Online, the agent decides and keeps learning.</figcaption></figure>
+      <ol class="steps">
+        <li><b>NSGA-II plans short windows of traffic.</b> For 2 seconds of a simulated city it searches 800 placements,
+          scored on time and on energy, and keeps the best trade-offs: a Pareto front.</li>
+        <li><b>The knee sets the goal.</b> The knee of each front is the point of best balance. Its slope gives the weight
+          between time and energy, w*, that the agent's reward uses. Teacher and student chase the same thing.</li>
+        <li><b>The agent studies the plans.</b> Every plan on every front is replayed and recorded. A D3QN network is
+          pretrained on these demonstrations with DQfD, then put in every fog zone, where it keeps learning.</li>
+        <li><b>A rule and masks go first.</b> The TOF-Broker sends tasks too heavy for any fog node straight to the cloud,
+          and masks remove options that cannot work. The agent chooses among the rest from 48 inputs, among them each
+          queue, its energy and how soon the car will leave the zone.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="results">
+  <div class="wrap">
+    <div class="eyebrow">What it achieves</div>
+    <h2>More tasks on time, less energy, and almost no cold start</h2>
+    <p class="intro">Eight methods, six scenarios, 20 seeds each, on a city grid and on real traffic from central Luxembourg (LuST).
+      Every method gets the same inputs, the same actions and the same training budget.</p>
+    <div style="max-width:720px">
+      <div class="table-wrap">
+        <table class="res">
+          <thead><tr><th>Grid map, overload (S3)</th><th class="n">On time</th><th class="n">Energy / task</th></tr></thead>
+          <tbody>
+            <tr class="us"><td>PCNME</td><td class="n">98.4 %<span class="bar" style="width:72px"></span></td><td class="n">2.36 J</td></tr>
+            <tr><td>Greedy: earliest finish, knows the run times</td><td class="n">92.3 %<span class="bar" style="width:52px;background:#9db6ec"></span></td><td class="n">2.81 J</td></tr>
+            <tr><td>Best published DRL agent (VFC PPO)</td><td class="n">86.3 %<span class="bar" style="width:33px;background:#c8d6f3"></span></td><td class="n">3.92 J</td></tr>
+          </tbody>
+        </table>
+        <p style="color:var(--faint);font-size:13.5px;margin-top:10px">Bars start at 75 %. Mean over 20 seeds; the 95 % intervals are in the paper.</p>
+      </div>
+    </div>
+    <figure class="frame" style="margin-top:28px"><img src="img/results.png" alt="Tasks on time and energy per task for every method, both maps">
+      <figcaption>Every method in every scenario, on both maps: tasks on time (top) and energy per task (bottom).</figcaption></figure>
+    <div class="callouts">
+      <div class="callout">
+        <h3>The cold start is mostly gone</h3>
+        <p>In its first training episode PCNME delivers 89.8 % of tasks on time. The same network trained from scratch
+          starts at 79.3 % and is still at 87.2 % after one million decisions.</p>
+      </div>
+      <div class="callout plain">
+        <h3>Where it does not win</h3>
+        <p>On Luxembourg's morning peak, the same network taught by the greedy rule does better (53.7 % against 49.4 %).
+          When half the fog nodes have no GPU, the greedy rule is best (96.9 % against 92.1 %). On the Docker testbed every
+          method loses ground, and PCNME ranks second of eight only under overload and with mixed hardware.</p>
+      </div>
+    </div>
+    <figure class="frame" style="margin-top:28px"><img src="img/training.png" alt="Training curves: pretrained PCNME starts high, the network from scratch starts low">
+      <figcaption>Training curves. The pretrained agent starts where the one from scratch is after many episodes.</figcaption></figure>
+  </div>
+</section>
+
+<section class="block" id="watch">
+  <div class="wrap">
+    <div class="eyebrow">Watch the runs</div>
+    <h2>Every run, replayed car by car and task by task</h2>
+    <p class="intro">The viewer replays real runs from their logs: nothing on screen is simulated in the page. Pick a map,
+      press play, put two methods side by side on the same seed, and click a zone to see what its agent decided.</p>
+    <div class="maps">
+      <a class="card" href="viewer/#vfc/S3/pcnme/3000/fast/greedy" style="color:inherit;text-decoration:none">
+        <div class="shot"><img src="img/viewer-grid-s3.png" alt="Viewer: a PCNME run on the grid"></div>
+        <div class="body"><span class="tag">MAP 1 · SIMULATION</span><h3>City grid</h3>
+          <p>A 1.2 km grid, 4 fog zones, 200 cars. Opens on PCNME next to Greedy under overload.</p>
+          <span class="btn primary small">Open the grid</span></div>
+      </a>
+      <a class="card" href="viewer/#lust/S3/pcnme/3000/fast/greedy" style="color:inherit;text-decoration:none">
+        <div class="shot"><img src="img/viewer-lust-s3.png" alt="Viewer: a run on the streets of Luxembourg"></div>
+        <div class="body"><span class="tag">MAP 2 · REAL TRAFFIC</span><h3>Luxembourg (LuST)</h3>
+          <p>A 1.2 km crop of central Luxembourg with SUMO traffic, here at the 08:00 peak.</p>
+          <span class="btn primary small">Open Luxembourg</span></div>
+      </a>
+      <a class="card" href="viewer/#vfc/S2/pcnme/3000/testbed/greedy" style="color:inherit;text-decoration:none">
+        <div class="shot"><img src="img/viewer-testbed-s2.png" alt="Viewer: a Docker testbed run"></div>
+        <div class="body"><span class="tag">REAL NETWORK · DOCKER</span><h3>The testbed</h3>
+          <p>The same code in containers, over real MQTT and HTTP on shaped links.</p>
+          <span class="btn primary small">Open the testbed</span></div>
+      </a>
+    </div>
+    <figure class="frame" style="margin-top:28px"><img src="img/viewer-zone-panel.png" alt="The viewer's details panel for zone z1: the agent's decisions, its rewards and its tasks">
+      <figcaption>Click a zone: its agent's 2 874 decisions in this run, where they went, the reward over time, and how its tasks ended.</figcaption></figure>
+  </div>
+</section>
+
+<section class="block" id="explained">
+  <div class="wrap">
+    <div class="eyebrow">Explained, one model at a time</div>
+    <h2>Animated pages with the real numbers</h2>
+    <p class="intro">Each page explains one part of PCNME with animations you can play with. The numbers are the real ones from
+      the design and the runs; where a motion only illustrates an idea, the page says so. Read them in this order.</p>
+    <div class="explain">
+      <a class="ex first" href="explain/pcnme-city.html">
+        <span class="i"><svg viewBox="0 0 28 28"><circle cx="9" cy="9" r="6"/><circle cx="19" cy="9" r="6"/><circle cx="9" cy="19" r="6"/><circle cx="19" cy="19" r="6"/></svg></span>
+        <span><h3>1 · The city</h3><p>The whole system at a glance: cars driving through four fog zones, tasks uploaded, placed and returned, with the reason behind every placement. Start here.</p></span>
+        <span class="go">→</span></a>
+      <a class="ex" href="explain/pcnme-latency-trace.html">
+        <span class="i"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="10"/><path d="M14 8v6l4 3"/></svg></span>
+        <span><h3>2 · Where the time goes</h3><p>100 tasks followed through upload, forwarding, queue, run and return.</p></span>
+        <span class="go">→</span></a>
+      <a class="ex" href="explain/pcnme-energy-trace.html">
+        <span class="i"><svg viewBox="0 0 28 28"><path d="M15 3 6 16h7l-2 9 9-13h-7z"/></svg></span>
+        <span><h3>3 · Where the energy goes</h3><p>Forwarding, execution and return for each task, and how the energy cost is capped.</p></span>
+        <span class="go">→</span></a>
+      <a class="ex" href="explain/fog-node-queue-lab.html">
+        <span class="i"><svg viewBox="0 0 28 28"><rect x="4" y="5" width="20" height="18" rx="2"/><path d="M8 10h12M8 14h12M8 18h7"/></svg></span>
+        <span><h3>4 · Inside a fog node</h3><p>GPU and CPU slots, the queue, skips and aborts. Raise the load and watch it break.</p></span>
+        <span class="go">→</span></a>
+      <a class="ex" href="explain/nsga/pcnme-nsga2-explained.html">
+        <span class="i"><svg viewBox="0 0 28 28"><path d="M4 24V4M4 24h20"/><path d="M7 7c2 9 7 13 15 14"/><circle cx="11" cy="15" r="2"/></svg></span>
+        <span><h3>5 · The teacher: NSGA-II</h3><p>Genes, plans, generations, ranks, crowding, the knee, w and the demonstrations.</p></span>
+        <span class="go">→</span></a>
+      <a class="ex" href="explain/nsga/pcnme-nsga2-link.html">
+        <span class="i"><svg viewBox="0 0 28 28"><circle cx="6" cy="14" r="3"/><circle cx="22" cy="7" r="3"/><circle cx="22" cy="21" r="3"/><path d="M9 13l10-5M9 15l10 5"/></svg></span>
+        <span><h3>6 · From a gene to w</h3><p>One picture linking gene, plan, Pareto front, knee, slope and w.</p></span>
+        <span class="go">→</span></a>
+      <a class="ex" href="explain/nsga/pcnme-nsga2-runs.html">
+        <span class="i"><svg viewBox="0 0 28 28"><rect x="3" y="4" width="6" height="20"/><rect x="11" y="9" width="6" height="15"/><rect x="19" y="13" width="6" height="11"/></svg></span>
+        <span><h3>7 · NSGA-II as it ran</h3><p>Six windows of 800 plans per scenario, their fronts and knees, and how they give one w*.</p></span>
+        <span class="go">→</span></a>
+      <a class="ex" href="explain/PCNME-NSGA2-windows-table.pdf">
+        <span class="i"><svg viewBox="0 0 28 28"><path d="M7 3h10l5 5v17H7z"/><path d="M17 3v5h5M10 14h9M10 18h9M10 22h6"/></svg></span>
+        <span><h3>8 · Every window, in a table</h3><p>Seed, tasks, front size, knee weight, demonstrations and time (PDF).</p></span>
+        <span class="go">→</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="built">
+  <div class="wrap">
+    <div class="two" style="align-items:start">
+      <div>
+      <div class="eyebrow">How it is built</div>
+      <h2>One code base, two ways to run it</h2>
+      <p class="intro" style="margin-bottom:18px"><b style="color:var(--ink)">Fast mode</b> is a discrete-event simulator. The same seed gives a
+        bit-identical run on Windows and Linux, which is what makes thousands of evaluation runs and the NSGA-II search possible.</p>
+      <p class="intro"><b style="color:var(--ink)">The testbed</b> runs the very same zone, car and cloud code in Docker containers, with real
+        MQTT and HTTP over links shaped with <span class="num">tc netem</span>, to measure how far the simulation is from a running system.</p>
+      </div>
+      <ul class="facts" style="margin-top:44px">
+        <li><span class="num">4 zones</span><span>each with an access point, a fog node (GPU and CPU slots, or CPU only in S6) and its own agent</span></li>
+        <li><span class="num">200 cars</span><span>on the grid or on SUMO traces of Luxembourg, each sending camera tasks</span></li>
+        <li><span class="num">6 options</span><span>per task: here, one of four neighbours, or the cloud</span></li>
+        <li><span class="num">48 inputs</span><span>per decision, from the state every neighbour reports ten times a second</span></li>
+      </ul>
+    </div>
+    <figure class="frame" style="margin-top:20px"><img src="img/architecture.png" alt="Architecture of PCNME: cars, fog zones with the TOF-Broker, masks and agent, the cloud, and the links between them">
+      <figcaption>Inside one fog zone: the access point, the TOF-Broker, the masks, the agent and the fog node, and the links to the neighbours and the cloud.</figcaption></figure>
+  </div>
+</section>
+
+<section class="block" id="paper">
+  <div class="wrap">
+    <div class="eyebrow">Paper, data and code</div>
+    <h2>Everything is open</h2>
+    <p class="intro">Every number above comes from files you can download, and every file can be rebuilt from the code, the config and the seeds.</p>
+    <div class="links3">
+      <div class="res-card"><span class="tag">PAPER</span><h3>The paper</h3>
+        <p>The method, the experiments and every result, with the figures generated from the result files.</p>
+        <div class="row"><a class="btn primary small" href="paper/pcnme-paper.pdf">Read the PDF</a></div></div>
+      <div class="res-card"><span class="tag">DATASET · CC BY 4.0</span><h3>The data</h3>
+        <p>Per-task logs of every run, NSGA-II fronts, demonstrations, trained agents and the LuST traces.</p>
+        <div class="row"><a class="btn small" href="https://doi.org/10.5281/zenodo.24500522">Zenodo</a><a class="btn small" href="https://www.kaggle.com/datasets/imedbenmadi/pcnme-dataset">Kaggle</a></div></div>
+      <div class="res-card"><span class="tag">CODE · MIT</span><h3>The code</h3>
+        <p>The simulator, the agent, NSGA-II, the testbed and this viewer, with the full design it implements.</p>
+        <div class="row"><a class="btn small" href="https://github.com/imadbenmadi/pcnme-src">GitHub</a><a class="btn small" href="https://doi.org/10.5281/zenodo.24526626">Zenodo</a></div></div>
+    </div>
+    <div class="cite" id="cite"><button type="button" id="copy">Copy</button>Benmadi, I. (2026). PCNME: Predictive Cloud-Native Mobile Edge. MSc thesis,
+Eötvös Loránd University, Faculty of Informatics. Supervisor: A. Abosinnee.
+Code: doi:10.5281/zenodo.24526626 · Data: doi:10.5281/zenodo.24500522</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>PCNME · Imed-eddin Benmadi · supervised by Ali Abosinnee · ELTE Faculty of Informatics, 2026</span>
+    <span>Code MIT · Data CC BY 4.0 · <a href="https://github.com/imadbenmadi/pcnme-history-viewer">Source of this site</a></span>
+  </div>
+</footer>
+
+<script>
+// Copy the citation.
+document.getElementById("copy").addEventListener("click", async (e) => {
+  const text = document.getElementById("cite").innerText.replace(/^Copy\s*/, "");
+  try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; }
+  catch { const r = document.createRange(); r.selectNodeContents(document.getElementById("cite")); getSelection().removeAllRanges(); getSelection().addRange(r); }
+  setTimeout(() => (e.target.textContent = "Copy"), 1600);
+});
+
+// The hero: cars drive a 2 x 2 grid of fog zones and send tasks to their zone, a neighbour or the cloud.
+// An illustration of the idea, not a replay: the viewer shows the real runs.
+(() => {
+  const cv = document.getElementById("city"), ctx = cv.getContext("2d");
+  const css = getComputedStyle(document.documentElement);
+  const C = (n) => css.getPropertyValue(n).trim();
+  const col = { ink: C("--ink"), line: C("--line"), blue: C("--blue"), green: C("--green"), amber: C("--amber"), muted: C("--faint") };
+  let W = 0, H = 0, S = 1;
+  const resize = () => {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = r.width; H = r.height; S = Math.min(W / 500, H / 400);
+  };
+  resize(); addEventListener("resize", resize);
+
+  let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const N = 5;                                   // roads per direction, in grid units 0..4
+  const X = (u) => (48 + u * 76) * S, Y = (v) => (48 + v * 76) * S + (H - 400 * S) / 2;
+  const zones = [[1, 1], [3, 1], [1, 3], [3, 3]];
+  const cloud = () => ({ x: W - 46 * S, y: H / 2 });
+  const cars = Array.from({ length: 26 }, () => {
+    const h = rnd() < 0.5, lane = Math.floor(rnd() * N);
+    return { h, lane, p: rnd() * 4, v: (0.18 + rnd() * 0.22) * (rnd() < 0.5 ? 1 : -1), next: rnd() * 3 };
+  });
+  const tasks = [];
+  const pos = (c) => (c.h ? { x: X(c.p), y: Y(c.lane) } : { x: X(c.lane), y: Y(c.p) });
+  const zoneOf = (p) => { let b = 0, d = 1e9; zones.forEach((z, i) => { const dd = (p.x - X(z[0])) ** 2 + (p.y - Y(z[1])) ** 2; if (dd < d) { d = dd; b = i; } }); return b; };
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    ctx.clearRect(0, 0, W, H);
+    // roads
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 9 * S; ctx.lineCap = "round";
+    for (let i = 0; i < N; i++) {
+      ctx.beginPath(); ctx.moveTo(X(0), Y(i)); ctx.lineTo(X(4), Y(i)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X(i), Y(0)); ctx.lineTo(X(i), Y(4)); ctx.stroke();
+    }
+    // zones
+    zones.forEach(([u, v], i) => {
+      ctx.beginPath(); ctx.arc(X(u), Y(v), 90 * S, 0, 7);
+      ctx.fillStyle = "rgba(37,99,235,0.07)"; ctx.fill(); ctx.strokeStyle = "rgba(37,99,235,0.28)"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(X(u), Y(v), 8 * S, 0, 7); ctx.fillStyle = col.blue; ctx.fill();
+      ctx.fillStyle = col.muted; ctx.font = `${11 * S + 2}px IBM Plex Mono, monospace`; ctx.fillText("z" + (i + 1), X(u) - 8 * S, Y(v) - 14 * S);
+    });
+    // cloud
+    const cl = cloud();
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = col.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(cl.x - 34 * S, cl.y - 18 * S, 68 * S, 36 * S, 8 * S); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col.ink; ctx.font = `600 ${12 * S + 2}px IBM Plex Sans, sans-serif`; ctx.textAlign = "center"; ctx.fillText("Cloud", cl.x, cl.y + 5 * S); ctx.textAlign = "start";
+    // cars and new tasks
+    cars.forEach((c) => {
+      if (!reduce) { c.p += c.v * dt; if (c.p < 0 || c.p > 4) { c.v = -c.v; c.p = Math.max(0, Math.min(4, c.p)); } }
+      c.next -= dt;
+      const p = pos(c);
+      if (c.next <= 0 && !reduce) {
+        c.next = 1.2 + rnd() * 2.6;
+        const z = zoneOf(p), r = rnd();
+        const to = r < 0.6 ? z : r < 0.92 ? (z + 1 + Math.floor(rnd() * 3)) % 4 : -1;   // here, a neighbour, the cloud
+        tasks.push({ x0: p.x, y0: p.y, via: z, to, t: 0, late: rnd() < 0.04 });
+      }
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.4 * S, 0, 7); ctx.fillStyle = col.ink; ctx.fill();
+    });
+    // tasks: car -> its zone -> the chosen node; then they fade
+    for (let i = tasks.length - 1; i >= 0; i--) {
+      const k = tasks[i]; k.t += dt;
+      const a = { x: X(zones[k.via][0]), y: Y(zones[k.via][1]) };
+      const b = k.to < 0 ? cl : { x: X(zones[k.to][0]), y: Y(zones[k.to][1]) };
+      const T1 = 0.35, T2 = k.to === k.via ? 0 : k.to < 0 ? 0.9 : 0.55, T = T1 + T2;
+      const c = k.late ? col.amber : col.green;
+      let x, y;
+      if (k.t < T1) { const f = k.t / T1; x = k.x0 + (a.x - k.x0) * f; y = k.y0 + (a.y - k.y0) * f; }
+      else if (k.t < T) { const f = (k.t - T1) / T2; x = a.x + (b.x - a.x) * f; y = a.y + (b.y - a.y) * f;
+        ctx.strokeStyle = c; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(x, y); ctx.stroke(); ctx.globalAlpha = 1; }
+      else if (k.t < T + 0.6) { x = b.x; y = b.y; ctx.globalAlpha = 1 - (k.t - T) / 0.6; }
+      else { tasks.splice(i, 1); continue; }
+      ctx.beginPath(); ctx.arc(x, y, 3.2 * S, 0, 7); ctx.fillStyle = c; ctx.fill(); ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

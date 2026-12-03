@@ -7,8 +7,10 @@
 The folder holds the page (static/), every chosen replay pre-built and gzipped (data/), and serve.py
 (standalone.py: standard library only). On the other machine: python serve.py.
 
-The same folder is a static site: its root index.html reads data/ directly (static/js/core/api.js), so a host
-with no server shows the replays (GitHub Pages: https://imadbenmadi.github.io/pcnme-history-viewer/).
+The same folder is the PCNME website (GitHub Pages: https://imadbenmadi.github.io/pcnme-history-viewer/):
+index.html is the home page (site/index.html), viewer/ the viewer reading data/ directly with no
+server (static/js/core/api.js), explain/ the animated explainers (visual/), img/ the figures (docs/img/) and
+paper/ the paper's PDF.
 """
 
 from __future__ import annotations
@@ -45,8 +47,9 @@ in the page. Exported {date}.
 
 {badges}
 
-**Open it in the browser: [{online}]({online})** (nothing to install).
-[This link]({online}#vfc/S3/pcnme/3000/fast/greedy) plays PCNME next to Greedy under overload (scenario S3).
+**Website: [{online}]({online})** (nothing to install): what PCNME is, the results, the animated
+explainers, the paper and the data, with a button for each map. **The viewer alone:**
+[{online}viewer/]({online}viewer/#vfc/S3/pcnme/3000/fast/greedy) plays PCNME next to Greedy in S3.
 
 ![PCNME and Greedy side by side]({image})
 
@@ -81,20 +84,66 @@ LAUNCHERS = {  # double-click on Windows; ./start.sh elsewhere
 }
 
 
+SITE = REPO / "site"  # the home page
+VISUAL = REPO / "visual"  # the explainers; "city v0" is an old draft
+PAPER = REPO / "paper" / "v1" / "main.pdf"
+IMAGES = REPO / "docs" / "img"
+
+
 def static_page() -> str:
-    """static/index.html for the folder's root: paths under static/, and the meta that makes api.js read data/
-    (its static mode)."""
+    """static/index.html for viewer/index.html: paths under ../static/, and the meta that makes api.js read
+    ../data/ (its static mode)."""
     page = (HERE / "static" / "index.html").read_text(encoding="utf-8")
     edits = (
-        ('href="css/', 'href="static/css/'),
-        ('src="js/', 'src="static/js/'),
-        ("<title>", '<meta name="pcnme-data" content="data/">\n  <title>'),
+        ('href="css/', 'href="../static/css/'),
+        ('src="js/', 'src="../static/js/'),
+        ("<title>", '<meta name="pcnme-data" content="../data/">\n  <title>'),
     )
     for old, new in edits:
         if old not in page:
             raise ValueError(f"static/index.html changed: {old!r} not found")
         page = page.replace(old, new)
     return page
+
+
+def with_home_link(html: str, home: str) -> str:
+    """An explainer page with a small fixed link back to the home page (`home`: its relative path)."""
+    link = (
+        f'<a href="{home}" style="position:fixed;left:14px;bottom:14px;z-index:9999;padding:7px 13px;'
+        "border-radius:8px;background:#fff;border:1px solid #d3d9e0;color:#0b0d10;font:500 13px "
+        "'IBM Plex Sans',system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.08)\">"
+        "&larr; PCNME</a>"
+    )
+    at = html.lower().find("<body")
+    end = html.find(">", at) + 1 if at >= 0 else 0
+    return html[:end] + link + html[end:]
+
+
+def write_site(out: Path) -> None:
+    """The home page, the explainers, the figures and the paper (whatever of them the repository has)."""
+    if (SITE / "index.html").exists():
+        (out / "index.html").write_text((SITE / "index.html").read_text(encoding="utf-8"), encoding="utf-8")
+    if VISUAL.is_dir():
+        if (out / "explain").exists():
+            shutil.rmtree(out / "explain")
+        for f in VISUAL.rglob("*"):
+            rel = f.relative_to(VISUAL)
+            if not f.is_file() or "city v0" in rel.parts or f.suffix not in (".html", ".pdf"):
+                continue
+            dest = out / "explain" / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if f.suffix == ".html":
+                home = "../" * len(rel.parts) + "index.html"
+                dest.write_text(with_home_link(f.read_text(encoding="utf-8"), home), encoding="utf-8")
+            else:
+                shutil.copy2(f, dest)
+    if IMAGES.is_dir():
+        (out / "img").mkdir(exist_ok=True)
+        for f in IMAGES.glob("*.png"):
+            shutil.copy2(f, out / "img" / f.name)
+    if PAPER.exists():
+        (out / "paper").mkdir(exist_ok=True)
+        shutil.copy2(PAPER, out / "paper" / "pcnme-paper.pdf")
 
 
 def export(out: Path, seeds: set[int] | None, registry: Registry | None = None, log: bool = True) -> int:
@@ -104,7 +153,9 @@ def export(out: Path, seeds: set[int] | None, registry: Registry | None = None, 
         shutil.rmtree(out / "static")
     shutil.copytree(HERE / "static", out / "static")
     shutil.copy2(HERE / "standalone.py", out / "serve.py")
-    (out / "index.html").write_text(static_page(), encoding="utf-8")
+    (out / "viewer").mkdir(exist_ok=True)
+    (out / "viewer" / "index.html").write_text(static_page(), encoding="utf-8")
+    write_site(out)
     (out / ".nojekyll").write_bytes(b"")  # GitHub Pages: serve the files as they are
     for name, text in LAUNCHERS.items():
         (out / name).write_bytes(text.encode())
