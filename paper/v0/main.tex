@@ -1,0 +1,341 @@
+% PCNME research paper. Compile: pdflatex main && bibtex main && pdflatex main && pdflatex main
+% With IEEEtran.cls installed (Overleaf, or `tlmgr install ieeetran`) the IEEE journal class is used;
+% without it, ieee-fallback.sty imitates the page so that the paper still compiles.
+\IfFileExists{IEEEtran.cls}
+  {\documentclass[journal]{IEEEtran}}
+  {\documentclass[10pt,twocolumn,letterpaper]{article}\usepackage{ieee-fallback}}
+
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+
+% The notation of the design (docs/NOTATION.md): one base letter per kind of quantity.
+\newcommand{\Trun}{\bar{T}^{\mathrm{run}}}
+\newcommand{\Wq}{\hat{W}^{\mathrm{queue}}}
+\newcommand{\Ctime}{C^{\mathrm{time}}}
+\newcommand{\Cen}{C^{\mathrm{en}}}
+\newcommand{\Cenmax}{C^{\mathrm{en}}_{\max}}
+\newcommand{\Cdrop}{C_{\mathrm{drop}}}
+\newcommand{\Eref}{E_{\mathrm{ref}}}
+\newcommand{\rok}{r_{\mathrm{ok}}}
+\newcommand{\aTOF}{\alpha_{\mathrm{TOF}}}
+
+\begin{document}
+
+\title{Pretraining Deep Q-Networks on NSGA-II Knee-Point Plans\\for Mobility-Aware Task Offloading in Vehicular Fog Computing}
+
+\author{\IEEEauthorblockN{Imed-eddin Benmadi}
+\IEEEauthorblockA{Faculty of Informatics, E\"otv\"os Lor\'and University (ELTE), Budapest, Hungary}}
+% Supervisor: add as second author before submission.
+\date{}
+
+\maketitle
+
+\begin{abstract}
+Connected vehicles produce computing tasks, such as object detection on every camera frame, whose results are useful only for tens of milliseconds. Placing such tasks on roadside fog nodes or in the cloud is a sequential decision under load, deadlines and vehicle mobility, and deep reinforcement learning (DRL) agents for it usually start from random weights, so they place tasks poorly until they have collected thousands of decisions. We present PCNME, a fog offloading framework in which the zone that receives a task decides once where it runs: on its own fog node, on one of up to four neighbouring zones, or in the cloud. A deadline rule sends tasks that no fog node can serve to the cloud, and a dueling double deep Q-network (D3QN) in every zone places the rest from 48 inputs, including the predicted time until the vehicle leaves the zone. Offline, NSGA-II plans windows of tasks against two unit-free costs, one for latency and one for energy; the knee point of each Pareto front is the expert, and the slope of the front at the knee sets the weight between the two costs in the agent's reward. The agent is pretrained on the knee plans with Deep Q-learning from Demonstrations and then keeps learning online. The models are calibrated with YOLOv8 inference on a GTX~1070 and frames of the BDD100K dataset. In a discrete-event simulation of eight methods, six scenarios and 20 seeds on a grid map and on traffic traces of central Luxembourg, pretraining removes most of the cold start: under overload, PCNME delivers 89.8\,\% of tasks on time in its first training episode, against 79.3\,\% for the same network trained from scratch, which reaches only 87.2\,\% after one million decisions. Under overload on the grid it delivers 98.4\,\% of tasks on time at 2.36\,J per task, against 78.4--97.2\,\% and 2.57--3.98\,J for the other methods, and it is also best under tight deadlines. On the Luxembourg traces and with heterogeneous fog nodes it is level with or behind the best baseline.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Vehicular fog computing, task offloading, deep reinforcement learning, learning from demonstrations, NSGA-II, knee point, mobility.
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+% =====================================================================
+\section{Introduction}
+% =====================================================================
+
+\IEEEPARstart{A}{} connected vehicle produces a stream of computing tasks: object detection on every camera frame, lane segmentation, plate reading, analysis of short video clips. The vehicle's own computer cannot run all of them in time, so the tasks are offloaded to fog nodes beside the road or to a remote cloud~\cite{mao2017}. Where a task should run depends on how loaded each fog node is, on how long the task may take, on how much energy each choice costs, and on where the vehicle will be when the result is ready. A frame with a 100\,ms deadline cannot go to a cloud that is 50--200\,ms away; a vehicle about to leave its zone may be better served by the zone it is heading to.
+
+Two families of methods address this problem. Multi-objective metaheuristics such as NSGA-II~\cite{deb2002} find good trade-offs between latency and energy for a known set of tasks~\cite{jafari2023,mokni2024,ali2022}, but they plan offline and must be rerun whenever the tasks change. Deep reinforcement learning (DRL) decides online, task by task~\cite{tang2022,rahmaty2025,toopchinezhad2024,yin2026}, but an agent that starts from random weights places tasks poorly until it has explored for thousands of decisions. In a live system that exploration costs missed deadlines. This is the \emph{cold-start} problem that warm-start methods address with an expert~\cite{wang2022il,zhang2025bc,lin2024o2o}.
+
+This paper joins the two families. NSGA-II computes Pareto-optimal plans offline; the knee point of each front, the plan where one objective can no longer be improved cheaply at the expense of the other~\cite{branke2004,das1999}, serves as the expert of a deep Q-network; and the slope of the front at the knee fixes the weight between latency and energy in the agent's reward. The agent therefore starts from good behaviour and optimises the same trade-off that the expert was chosen for. We call the resulting framework PCNME (Predictive Cloud-Native Mobile Edge). Its contributions are:
+
+\begin{enumerate}
+\item A system model for mobility-aware fog offloading in which every placement option of a task has an estimated latency and energy: first-in-first-out network pipes with explicit waiting, a queue-wait estimate per slot type, and run times and energies measured with real object-detection models. It extends the energy and delay model of~\cite{jafari2023}. Both quantities enter two unit-free costs under which dropping a task is worse than any delivery for every weight (Proposition~\ref{prop:drop}).
+\item A training pipeline that turns NSGA-II knee-point plans into demonstrations for a dueling double deep Q-network (D3QN), pretrained with Deep Q-learning from Demonstrations (DQfD)~\cite{hester2018}, with the knee slope setting the reward weight. The optimiser and the agent minimise the same per-task cost.
+\item An evaluation with eight methods (PCNME, two ablations of it, three published DRL agents reimplemented in the same setting, a greedy rule and a random rule), six load scenarios and 20 seeds on two maps, with paired statistical tests and a measurement of cold start from the training logs.
+\end{enumerate}
+
+The results are mixed and we report them as they are. Pretraining on demonstrations removes most of the cold start, and on the grid map PCNME is the best method under overload and tight deadlines. On real traffic traces and with heterogeneous fog nodes it is not, and a greedy rule that knows mean run times remains a strong competitor.
+
+Section~\ref{sec:related} reviews related work. Section~\ref{sec:model} gives the system model, Section~\ref{sec:method} the method, Section~\ref{sec:setup} the experimental setup and Section~\ref{sec:results} the results. Section~\ref{sec:limits} discusses limitations and Section~\ref{sec:conclusion} concludes.
+
+% =====================================================================
+\section{Related Work}\label{sec:related}
+% =====================================================================
+
+\subsection{Multi-objective metaheuristics for offloading}
+Jafari and Rezvani~\cite{jafari2023} model the energy and the delay of each IoT request in a fog--cloud system and minimise both with NSGA-II combined with a minimax differential evolution operator. Mokni and Yassa~\cite{mokni2024} split tasks between fog and cloud by fog capacity before applying NSGA-II (Tof-NSGAII). Ali et al.~\cite{ali2022} adapt NSGA-II to schedule tasks on fog and cloud nodes. Liu et al.~\cite{liu2025emdrl} combine an evolutionary algorithm with multi-objective DRL for industrial task offloading. These methods produce good trade-offs for a given set of tasks, but they plan offline; PCNME uses NSGA-II in the same offline role and passes its result to an online agent.
+
+\subsection{DRL for vehicular and mobile edge offloading}
+Tang and Wong~\cite{tang2022} use a dueling double DQN with an LSTM to offload deadline-constrained tasks in mobile edge computing. QECO~\cite{rahmaty2025} extends this design towards quality of experience and energy. Toopchinezhad and Ahmadi~\cite{toopchinezhad2024} train a PPO agent for delay-optimised offloading in vehicular fog computing, and their open environment is the basis of our grid map. Fan et al.~\cite{fan2024} let roadside units cooperate flexibly on offloaded tasks, Wu et al.~\cite{wu2024} use a multilayer DRL approach for cloud--edge--end offloading, Dai et al.~\cite{dai2024} use meta reinforcement learning for multi-task offloading, Liu et al.~\cite{liu2024gadrl} schedule DAG tasks with a DRL agent augmented by a graph neural network, and Mishra et al.~\cite{mishra2023} combine deep Q-learning with federated learning. Mobility-aware methods predict where the vehicle goes and migrate or place work accordingly~\cite{yin2026,zhao2025mapsm,ruan2026}. All of these agents learn from scratch, so their early decisions are poor.
+
+\subsection{Warm starts from an expert}
+Wang et al.~\cite{wang2022il} obtain an optimal scheduling policy by solving the problem offline on a few samples and train an online agent to imitate it. Yu et al.~\cite{yu2020dil} cast offloading as multi-label classification and train it by behaviour cloning. Zhang et al.~\cite{zhang2025bc} clone a fuzzy-logic expert to speed up the early stage of a double DQN, and Lin et al.~\cite{lin2024o2o} warm-start a DRL model from the logs of a heuristic and fine-tune it online. Outside offloading, Nahhas et al.~\cite{nahhas2024} use an evolutionary algorithm as the expert of an imitation-learning scheduler, and Maus et al.~\cite{maus2025} put genetic-algorithm demonstrations in the replay buffer of a DQN. DQfD~\cite{hester2018} gives the loss that combines demonstrations with temporal-difference learning. In the works we reviewed, none takes the expert from a multi-objective Pareto front or uses the front to set the weight of the reward; PCNME does both.
+
+% =====================================================================
+\section{System Model}\label{sec:model}
+% =====================================================================
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig-architecture.tex}
+\caption{Architecture of PCNME. The zone that receives a task is its anchor: it decides once where the task runs (here, a neighbour zone, or the cloud), keeps a copy of the input for retries, and computes the reward. Task inputs travel over HTTP; control messages and results go through an MQTT broker at the metro edge, so the result reaches the vehicle in whichever zone it is when the task finishes.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Zones, nodes and links}
+The city is covered by fog zones $z$. A zone is an access point (a roadside unit or a 5G base station) with a fog node beside it. A fog node has $c_{\mathrm{GPU}}$ GPU slots and $c_{\mathrm{CPU}}$ CPU slots; a task holds one slot for its whole run, and each slot type $q$ has its own queue. Queues serve hard tasks before soft ones and, within a class, the earliest deadline first~\cite{liu1973}. The cloud is the same executor with many slots and never fills; it is reached through one wide-area network (WAN) link shared by all zones (Fig.~\ref{fig:arch}).
+
+The zone that receives the whole upload of a task is its \emph{anchor}. It chooses one of six placement options $k$: its own node, one of up to four neighbour zones (indexed by position), or the cloud. The whole task, with its internal steps, runs on the chosen node. The executor publishes the result once; the zone that serves the vehicle at that moment delivers it, so a vehicle that has changed zones still receives its result.
+
+\subsection{Tasks}
+A task $i$ has a type, a class (hard or soft), an input size $S$ and a deadline length $D$ counted from its creation on the vehicle. A hard task is useless after $D$; a soft task may be delivered up to $L_{\max}=D$ late at a cost. Table~\ref{tab:tasks} lists the four task types. Their run times are not derived from instruction counts but measured (Section~\ref{sec:setup}).
+
+\begin{table}[t]
+\centering
+\caption{Task types: YOLOv8n (T1), YOLOv8n-seg (T3), YOLOv8n with text recognition (T4) and YOLOv8l on a 60-frame clip (T2). Fog: mean run time on a GPU slot of the calibrated fog node (GTX~1070); cloud: on an A100 slot.}
+\label{tab:tasks}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{llrrrr}
+\toprule
+Type & Work & Share & $D$ loose/tight & Fog & Cloud \\
+\midrule
+T1 & detection, frame (hard) & 74.2\,\% & 100 / 50 ms & 22.6 ms & 9.1 ms \\
+T3 & segmentation, frame (hard) & 15.2\,\% & 100 / 70 ms & 26.5 ms & 10.3 ms \\
+T4 & plate reading (soft) & 10.2\,\% & 1.0 / 0.5 s & 97.8 ms & 88.3 ms \\
+T2 & clip, 60 frames (soft) & 0.4\,\% & 6.0 / 4.3 s & 3.87 s & 0.66 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Latency model}
+The latency $L$ of a task is the time from its creation to the arrival of its result at the vehicle:
+\begin{equation}\label{eq:latency}
+L = T_{\mathrm{radio}} + T_{\mathrm{in},k} + W^{\mathrm{queue}}_{k,q} + T^{\mathrm{run}}_{k,q} + T_{\mathrm{ret},k}.
+\end{equation}
+
+\subsubsection{Radio upload}
+A vehicle at distance $\ell$ from its access point uploads at the rate given by free-space path loss and the Shannon capacity~\cite{shannon1948}, with the radio parameters of the VFC environment~\cite{toopchinezhad2024}:
+\begin{equation}
+R_{\mathrm{car}} = B_{\mathrm{radio}} \log_2\!\left(1 + \frac{P_{\mathrm{radio}}\, G}{PL(\ell)\, N_0 B_{\mathrm{radio}}}\right),\quad PL(\ell) = \left(\frac{4\pi \ell f_c}{c}\right)^{2}.
+\end{equation}
+The $n_{\mathrm{up}}$ uploads in progress in a zone share its airtime equally, and $T_{\mathrm{radio}} = S/R_{\mathrm{car}} + W_{\mathrm{radio}} + \delta_{\mathrm{radio}}$, where $W_{\mathrm{radio}}$ is the extra time caused by sharing and $\delta_{\mathrm{radio}}$ a delay.
+
+\subsubsection{Links}
+Every link that carries task inputs is a first-in-first-out pipe of bandwidth $B$. A transfer of $S$ bits waits until the pipe is free, is pushed at $B$, and travels for a random delay $\delta \sim \mathcal{U}(\delta_{\min},\delta_{\max})$:
+\begin{equation}\label{eq:link}
+T_{\mathrm{transfer}} = W_{\mathrm{pipe}} + \frac{S}{B} + \delta, \qquad W_{\mathrm{pipe}} = \max(0,\, t_{\mathrm{free}} - t_{\mathrm{now}}),
+\end{equation}
+after which $t_{\mathrm{free}}$ advances by $S/B$. A neighbour is reached over the zone's backhaul pipe; the cloud over the backhaul and then the shared WAN pipe, so $T_{\mathrm{in,cloud}} = W_{\mathrm{bh}} + \delta_{\mathrm{bh}} + W_{\mathrm{WAN}} + S/B_{\mathrm{WAN}} + \delta_{\mathrm{WAN}}$. Results are small (3\,KB), so their return $T_{\mathrm{ret},k}$ is the sum of the delays on the path executor--broker--serving zone--vehicle. The base paper~\cite{jafari2023} models delay as size times a per-byte transmission delay plus a processing time (its Eq.~10--16); \eqref{eq:link} keeps that structure and adds the propagation delay and the waiting time of a shared pipe, without which sending every task to the cloud would look free.
+
+\subsubsection{Queue wait}
+Each node publishes, per slot type $q$, its slot count $c_q$, the remaining mean run time $T^{\mathrm{rem}}_{q,j}$ of the task on each slot $j$ (zero if free) and its backlog $\Omega_q$, the sum of the mean run times of the queued tasks. The estimated wait of a new task is zero while a slot is free; otherwise it is the level $\Wq_q$ at which the backlog, poured onto the slots in the order they free up, fills them all:
+\begin{equation}\label{eq:queue}
+\sum_{j=1}^{c_q} \max\!\left(0,\; \Wq_q - T^{\mathrm{rem}}_{q,j}\right) = \Omega_q .
+\end{equation}
+A hard task counts only the hard backlog; a soft task counts both classes. For $c_q=1$ the estimate is $T^{\mathrm{rem}}+\Omega$, the exact mean wait of a single server.
+
+\subsubsection{Execution}
+The mean run time $\Trun_{k,q}$ comes from a time table with one row per (task type, hardware class, slot type), measured on real hardware. A simulated run draws its time from a lognormal distribution fitted to the row's mean and 95\,\% quantile. The executor uses the slot type that finishes first, $q^*_k = \arg\min_{q \in \mathcal{Q}_k} (\Wq_{k,q} + \Trun_{k,q})$, where $\mathcal{Q}_k$ is the set of slot types of option $k$ that can run the task.
+
+\subsection{Energy model}
+The energy of an attempt on option $k$ is the dynamic energy the task causes in the network and in the executing node:
+\begin{equation}\label{eq:energy}
+E_k = E^{\mathrm{fwd}}_k + E^{\mathrm{exec}}_{k,q} + E^{\mathrm{ret}}_k,
+\end{equation}
+with $E^{\mathrm{fwd}}_k = 0$ for the own node, $e_{\mathrm{bh}} S$ for a neighbour and $(e_{\mathrm{bh}}+e_{\mathrm{wan}})S$ for the cloud; $E^{\mathrm{exec}}_{k,q} = \mathrm{PUE}_k \, \bar{P}_{k,q}\, T^{\mathrm{run}}_{k,q}$; and $E^{\mathrm{ret}}_k$ the per-bit energy of the links that carry the result back, including the radio downlink $e_{\mathrm{down}}$. The per-bit energies ($e_{\mathrm{bh}}=0.141$, $e_{\mathrm{wan}}=0.228$, $e_{\mathrm{down}}=4.2$\,nJ/bit) and the cloud PUE (1.1) follow Behbehani et al.~\cite{behbehani2021}; the fog PUE is 1.5, near the 2023 industry average~\cite{uptime2023}; the fog slot power is measured, and the cloud slot power is an assumed 150\,W per GPU slot and 30\,W per CPU slot. The structure follows~\cite{jafari2023} (Eq.~1--9 there): transmission energy of the request, processing energy, forwarding to the cloud and the response. We replace the per-byte processing energy of~\cite{jafari2023}, a mix of idle and busy power, with the measured dynamic power of the slot times its run time; idle power does not depend on the decision and is reported separately. A task's energy $E_i$ is the sum over all its attempts, so a retry is never free.
+
+Energies of different task types differ by a factor of 250, so each is related to a reference: the energy of running the task's type on its own zone's node,
+\begin{equation}
+\Eref(\text{type}) = \mathrm{PUE}_{\mathrm{fog}} \,\bar{P}_{\mathrm{ref}}\, \Trun_{\mathrm{ref}} + E^{\mathrm{ret}}_{\mathrm{here}} .
+\end{equation}
+For one T1 frame the execution term dominates: 1.37\,J on a fog GPU slot, 4.35\,J on a fog CPU slot and 1.50\,J in the cloud, while all network terms together are about $10^{-4}$\,J. The trade-off between latency and energy therefore comes from the slot type and from the cloud, not from distance.
+
+\subsection{Costs and the drop property}
+Each task is scored by two unit-free costs. With $w_3=1$ the weight of lateness, $C_{\mathrm{pen}}=2$ the penalty of a drop and $\Cenmax$ the largest energy ratio any option can reach (9.2 with the calibrated time table):
+\begin{align}
+\Ctime_i &= \begin{cases} \dfrac{L}{D} + w_3 \dfrac{\max(0,L-D)}{D} & \text{delivered,}\\[2mm] \Cdrop = 1 + (1+w_3)\dfrac{L_{\max}}{D} + C_{\mathrm{pen}} & \text{dropped,}\end{cases}\label{eq:ctime}\\
+\Cen_i &= \begin{cases} \min\!\left(E_i/\Eref,\; \Cenmax\right) & \text{delivered,}\\ \Cenmax & \text{dropped.}\end{cases}\label{eq:cen}
+\end{align}
+
+\begin{proposition}\label{prop:drop}
+For every weight $w \in [0,1]$, a dropped task costs at least as much as any delivered task, $w \Ctime + (1-w)\Cen$, and strictly more when $w>0$.
+\end{proposition}
+\begin{IEEEproof}
+A delivered task has $L \le D + L_{\max}$, so $\Ctime \le 1 + (1+w_3)L_{\max}/D < \Cdrop$, and $\Cen \le \Cenmax$ by the cap. A dropped task has $\Ctime = \Cdrop$ and $\Cen = \Cenmax$. Both terms of the weighted sum are therefore at least as large for the drop, and the first is strictly larger.
+\end{IEEEproof}
+The property matters because both the optimiser and the agent minimise these costs: neither can learn to give up on tasks to save energy. Charging a failed task for energy follows QECO~\cite{rahmaty2025}; the cap makes the property hold for any energy.
+
+\subsection{Problem}
+For a window of $N_{\mathrm{task}}$ tasks, the offline problem is to choose the placements $\mathbf{a} \in \{0,\dots,5\}^{N_{\mathrm{task}}}$ that minimise
+\begin{equation}\label{eq:objectives}
+f_1(\mathbf{a}) = \frac{1}{N_{\mathrm{task}}}\sum_i \Ctime_i, \qquad f_2(\mathbf{a}) = \frac{1}{N_{\mathrm{task}}}\sum_i \Cen_i ,
+\end{equation}
+a two-objective problem in the form of~\cite{jafari2023} (Eq.~27 there) with per-task, unit-free costs. Online, each anchor faces a sequential decision problem: at each placement it observes a state $s$, chooses an option $a$, and receives the reward of Section~\ref{sec:method} when the task closes. Decisions do not come at fixed intervals, so the problem is a semi-Markov decision process~\cite{bradtke1995}.
+
+% =====================================================================
+\section{PCNME}\label{sec:method}
+% =====================================================================
+
+\subsection{Decision order}
+The anchor decides in three steps. (i) The \emph{TOF-Broker} rule sends a task to the cloud when even the strongest fog class would use most of its deadline,
+\begin{equation}
+\Trun_{\mathrm{strong}} \ge \aTOF \cdot D, \qquad \aTOF = 0.8 ;
+\end{equation}
+such tasks (\emph{boulders}) never enter a fog queue. The idea of sorting tasks before optimisation comes from Tof-NSGAII~\cite{mokni2024}, which sorts by fog capacity; PCNME sorts by deadline. (ii) \emph{Masks} remove options that cannot work: an empty neighbour position, a zone that is offline or whose state is older than 300\,ms, a full queue, a node that cannot run the task, and any option that fails the deadline test
+\begin{equation}\label{eq:mask}
+\hat{T}_{\mathrm{in},k} + \Wq_{k,q^*} + \Trun_{k,q^*} + \hat{T}_{\mathrm{ret},k} \le t_{\mathrm{left}} \;(+L_{\max} \text{ if soft}),
+\end{equation}
+with $t_{\mathrm{left}}$ the time left before the deadline on the anchor's own clock. (iii) The \emph{agent} chooses among the remaining options. If none remains, the task is dropped.
+
+\subsection{The agent}
+\subsubsection{State}
+The state is 48 numbers built from the zone's own memory without any network call: 5 about the task (input size, mean run time on the reference class, slack, class and deadline length), 6 for each of the 6 options (present, estimated queue wait, run time, network time, energy ratio and the age of the information), 6 about mobility (the predicted exit time $T_{\mathrm{exit}}$ from the zone and a one-hot next zone), and the weight $w$. Times are divided by $D$ and energies by $\Eref$, so every input is unit-free. The exit time is the positive root of $\lVert x_{\mathrm{car}} + v t - x_z\rVert = \ell_z$ for the vehicle at $x_{\mathrm{car}}$ with velocity $v$ in the zone of centre $x_z$ and radius $\ell_z$; a stopped vehicle never leaves.
+
+\subsubsection{Reward}
+Each attempt receives one reward when the task closes,
+\begin{equation}\label{eq:reward}
+r = \rok - w\, \Ctime - (1-w)\, \Cen , \qquad \rok = 1 ,
+\end{equation}
+with the costs \eqref{eq:ctime}--\eqref{eq:cen}. An attempt that is refused, lost or cancelled receives the waste of time and energy it caused, $-(w\, T_{\mathrm{waste}}/D + (1-w)\min(E_{\mathrm{waste}}/\Eref,\Cenmax))$. The reward is the bonus minus the same per-task cost that NSGA-II minimises, so the expert and the agent pursue one goal.
+
+\subsubsection{Network and target}
+A dueling network~\cite{wang2016dueling} with two hidden layers of 256 units outputs one value per option, $Q(s,a) = V(s) + A(s,a) - \tfrac{1}{6}\sum_{a'}A(s,a')$; the chosen option is the unmasked one with the largest value. The target is a double-DQN target~\cite{vanhasselt2016} restricted to valid actions and discounted by the real time $\Delta t$ between two decisions of the same anchor~\cite{bradtke1995}:
+\begin{equation}\label{eq:target}
+y = r + \gamma^{\Delta t/\tau}\, Q_{\mathrm{target}}\big(s', \arg\max_{a' \in \mathcal{A}(s')} Q(s',a')\big),
+\end{equation}
+with $\gamma=0.9$ per $\tau=100$\,ms as in~\cite{tang2022,rahmaty2025}. A fixed discount per decision would look less far ahead exactly when the load is high and decisions come fast.
+
+\subsection{The expert: NSGA-II knee plans}
+\begin{figure}[t]
+\centering
+\input{figures/fig-pipeline.tex}
+\caption{Training pipeline. Offline, NSGA-II plans windows of tasks; the knee of each front gives a demonstration and a weight; the agent is pretrained on the demonstrations and then learns online in every zone.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsubsection{Plans}
+A window holds all tasks that arrive in the city during $T_{\mathrm{win}}=2$\,s of a scenario. A chromosome has one gene per task, its placement relative to its anchor. A plan is evaluated by one simulation of the window with the genes as decisions, so queues, refusals and retries happen as they would online; every plan sees the same random draws, keyed by task. The objectives are \eqref{eq:objectives}, without a hard constraint: under overload some drops are unavoidable, and the drop cost does the work of a constraint (Proposition~\ref{prop:drop}). We use plain NSGA-II~\cite{deb2002} in pymoo~\cite{blank2020} with tournament selection, uniform crossover (probability 0.9) and a mutation that moves a task to another valid option (probability $1/N_{\mathrm{task}}$ per gene). Half of the initial population is seeded with a latency-greedy plan, an energy-greedy plan and mutated copies of both. The differential-evolution mutation of~\cite{jafari2023} is not used because it computes with gene values, and our genes are categories.
+
+\subsubsection{Knee point and weight}
+Each front is normalised to the unit square, $\tilde f_i = (f_i - f_i^{\min})/\Delta f_i$ with $\Delta f_i = f_i^{\max}-f_i^{\min}$. The knee is the front point farthest from the line through the two extreme points~\cite{das1999,zhang2015knea}, which on normalised axes is the point with the smallest $\tilde f_1 + \tilde f_2$. The slope of the front at the knee, from its two neighbours $p^-$ and $p^+$, is the rate at which the front exchanges energy for latency there:
+\begin{equation}
+\sigma = \frac{\tilde f_2(p^-) - \tilde f_2(p^+)}{\tilde f_1(p^+) - \tilde f_1(p^-)}, \qquad \tilde w = \frac{\sigma}{1+\sigma}.
+\end{equation}
+At $\tilde w$ the knee is a local minimum of $\tilde w \tilde f_1 + (1-\tilde w)\tilde f_2$. The reward uses the costs before normalisation, so the weight is mapped back through the ranges,
+\begin{equation}\label{eq:wstar}
+w = \frac{\tilde w/\Delta f_1}{\tilde w/\Delta f_1 + (1-\tilde w)/\Delta f_2}, \qquad w^* = \operatorname{median}_{\text{windows}} w ,
+\end{equation}
+and the deployed agent uses $w^*$. Using the slope at the knee to set the reward weight is, to our knowledge, new.
+
+\subsubsection{Demonstrations}
+Each knee plan is replayed in the simulator with the agent's state builder switched on. At every decision we record $(s, a, r, s', \Delta t)$, where $a$ is the plan's gene and $r$ comes from \eqref{eq:reward}; the replay therefore shows exactly what the agent would see, including stale state and masks. A planned action that is masked or refused at replay time is replaced by the greedy choice and stored without the expert flag.
+
+\subsection{Pretraining and online learning}
+The network is pretrained with the DQfD loss~\cite{hester2018},
+\begin{equation}\label{eq:dqfd}
+J = J_{\mathrm{DQ}} + \lambda_1 J_n + \lambda_2 J_E + \lambda_3 J_{L2},
+\end{equation}
+where $J_{\mathrm{DQ}}$ is the one-step loss on the target \eqref{eq:target}, $J_n$ the same with a 10-step return, $J_{L2}$ weight decay, and
+\begin{equation}
+J_E = \max_{a \in \mathcal{A}(s)}\big[Q(s,a) + m_E\, \mathbb{1}(a \neq a_E)\big] - Q(s,a_E)
+\end{equation}
+the margin loss that pushes the expert's action $a_E$ above every other action by $m_E = 0.8$; $\lambda_1=\lambda_2=1$ and $\lambda_3=10^{-5}$ as in~\cite{hester2018}. Without $J_E$ the network learns values only for the actions the expert took; without $J_{\mathrm{DQ}}$ it would copy the expert without learning what the actions are worth and could not improve online. After pretraining, every zone keeps learning from its own closed attempts. The demonstrations stay in a part of the replay buffer that is never overwritten, and prioritised replay decides how often they are drawn~\cite{hester2018}. Exploration is $\epsilon=0.01$, the optimiser Adam~\cite{kingma2015} with learning rate $10^{-4}$ and batch 64, and the target network is copied every 1\,000 updates. A federated averaging phase~\cite{mcmahan2017} is implemented but not evaluated in this paper.
+
+\subsection{Messaging}
+Task inputs move over HTTP; small control messages (state, attachment of a vehicle to a zone, results, confirmations) go through an MQTT broker at the metro edge. Vehicles talk only to their serving zone. No decision compares the clocks of two machines: messages carry time budgets, durations and version numbers, so the anchor's deadline is $d_A = t_{\mathrm{rx}} + T^{\mathrm{bud}}_{\mathrm{car}} - \hat{T}_{\mathrm{radio}}$ on its own clock.
+
+% =====================================================================
+\section{Experimental Setup}\label{sec:setup}
+% =====================================================================
+
+\subsection{Calibration}
+Run times and energies were measured on an NVIDIA GTX~1070 (FP32) with 300 frames of BDD100K~\cite{yu2020bdd} and YOLOv8 models~\cite{ultralytics2023}, two inference streams at once; a run includes decoding, pre-processing, inference and post-processing. The mean JPEG frame is 76\,KB. Cloud runs use the published A100 inference times of the same models~\cite{ultralytics2023} plus the measured pre- and post-processing. The dynamic power of a fog GPU slot was measured with NVML (31--58\,W by task type); the dynamic power of a CPU slot, 41.7\,W, is estimated from the processor's power rating.
+
+\subsection{Environment}
+A discrete-event simulator runs the same zone, vehicle and cloud code as a Docker testbed, with a seeded random stream for every source of randomness. Four zones of radius 350\,m~\cite{yin2026} cover a $1.2\times1.2$\,km area with 200 vehicles. Radio parameters follow~\cite{toopchinezhad2024}: 40\,MHz, 1\,W, 5.9\,GHz, which gives 540--930\,Mbit/s between 300\,m and 10\,m; the radio delay is 1--5\,ms. The backhaul has 1\,Gbit/s and 1--5\,ms; the WAN 25--100\,ms each way~\cite{toopchinezhad2024} and about 36\,Mbit/s. Each fog node has two GPU and two CPU slots.
+
+Two maps are used: the grid with random turns of the VFC environment~\cite{toopchinezhad2024}, and a $1.2\times1.2$\,km crop of the Luxembourg SUMO scenario (LuST)~\cite{codeca2015,lopez2018}, whose recorded trajectories are replayed. Six scenarios vary the load $\rho_{\mathrm{fog}}$ (the arrival rate per zone times the mean GPU run time of the task mix, divided by the GPU slots), the deadlines, the mobility and the fog hardware (Table~\ref{tab:scen}); on LuST the low-load scenario uses off-peak traffic and the overload and high-mobility scenarios the 08:00 peak.
+
+\begin{table}[t]
+\centering
+\caption{Scenarios. At $\rho_{\mathrm{fog}}=0.9$ a zone receives 38.9 tasks per second.}
+\label{tab:scen}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllll}
+\toprule
+ & $\rho_{\mathrm{fog}}$ & Deadlines & Mobility & Fog nodes \\
+\midrule
+S1 Light & 0.5 & loose & low & 4 GPU nodes \\
+S2 Critical & 0.9 & loose & low & 4 GPU nodes \\
+S3 Overload & 1.5 & loose & low & 4 GPU nodes \\
+S4 Tight & 0.9 & tight & low & 4 GPU nodes \\
+S5 Mobility & 0.9 & tight & high & 4 GPU nodes \\
+S6 Mixed fog & 0.9 & loose & low & 2 GPU, 2 CPU-only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Methods}
+Every learning method runs its own algorithm in the anchor's seat with the same 48 inputs, six actions, masks, reward and training budget, so the baselines are algorithm-level reimplementations in our setting, not their original systems. The eight methods are: \textbf{PCNME}; \textbf{D3QN + greedy demos}, the same pretraining with the greedy rule as the expert, which isolates the value of the knee; \textbf{D3QN (scratch)}, the same network without pretraining; \textbf{VFC PPO}~\cite{toopchinezhad2024,schulman2017}; \textbf{Tang \& Wong}~\cite{tang2022}, a dueling double DQN with an LSTM over the last ten inputs; \textbf{QECO}~\cite{rahmaty2025}, its D3QN and LSTM design; \textbf{Greedy}, the earliest estimated finish among the unmasked options, ties broken by energy; and \textbf{Random}, uniform among the unmasked options.
+
+\subsection{Budget, metrics and statistics}
+NSGA-II planned 6 windows per scenario with a population of 40 for 20 generations. The resulting weight is $w^*=0.414$ on the grid (27 of 36 windows have a knee) and $w^*=0.344$ on LuST (22 of 36). Each learning method was trained for one million decisions per scenario. Each method was then evaluated on 20 seeds per scenario and map (960 runs per map), disjoint from the seeds used for planning and training; a run lasts 60\,s. We report the share of tasks delivered on time, the latency $L$ (mean and 99th percentile), the dynamic energy per task, and, for cold start, the on-time share of each training episode (about 15\,000 decisions under overload) and the number of decisions until the on-time share of the last 1\,000 tasks of an evaluation run stays at or above 95\,\% to its end. Means are given with paired $t$ tests over the same seeds.
+
+% =====================================================================
+\section{Results}\label{sec:results}
+% =====================================================================
+
+\input{tables/tab-ontime.tex}
+
+\subsection{On-time delivery}
+Table~\ref{tab:ontime} gives the share of tasks delivered on time. Under light and medium load (S1, S2) every method is near its ceiling and the differences are fractions of a percent. On the grid, PCNME is the best method in the three scenarios that stress the system: under overload (S3) it delivers 98.4\,\% of tasks on time, 1.2 points more than the same network pretrained on the greedy rule and 6.2 points more than Greedy itself; under tight deadlines (S4) it beats all seven other methods; with tight deadlines and high mobility (S5) it beats six and ties with the D3QN trained from scratch ($p=0.051$). The three published DRL agents, trained from scratch with the same budget, deliver 78.4--86.3\,\% in S3.
+
+\input{tables/tab-s3.tex}
+
+Table~\ref{tab:s3} shows the overload case in detail. PCNME also has the lowest drop share, the lowest latency and the lowest energy per task. Its placements are refused by a full node about half as often as those of Greedy (0.6\,\% against 1.3\,\%). A likely reason is that Greedy sends every task to the node that finishes first by the published state, so several anchors that read the same state send their tasks to the same node; we have not measured this directly.
+
+\subsection{Cold start}
+\input{tables/tab-cold.tex}
+
+Table~\ref{tab:cold} compares the learning methods at the start and at the end of training under overload. The two pretrained agents start where the others end: on the grid, PCNME delivers 89.8\,\% of tasks on time in its first training episode, while the same network trained from scratch starts at 79.3\,\% and reaches only 87.2\,\% after one million decisions; the three published agents start at 77.7--83.0\,\%. The same pattern holds on LuST at a lower level (51.2\,\% against 40.4\,\% in the first episode). Pretraining on demonstrations, from either expert, is what removes most of the cold start; the knee expert starts 1.5 points higher than the greedy expert on the grid and 4.3 points higher on LuST. In the other loaded scenarios PCNME also starts above the scratch D3QN on both maps, by 0.6 to 2.5 points under tight deadlines (S4, S5) and by 9.3 to 11.3 points with mixed fog (S6).
+
+The trained policies also differ in how quickly they settle within an evaluation run. On the grid under overload, the on-time share of the last 1\,000 tasks stays at or above 95\,\% from the first 1\,000 decisions onward in 17 of 20 seeds for PCNME and 14 of 20 for the greedy-pretrained D3QN; for the other learned methods it gets there in at most 3 of 20 seeds, after about 14\,000 decisions.
+
+The NSGA-II fronts dominate the greedy plan in every scenario: the hypervolume of the front is 1.05 to 4.26 times that of the greedy plan alone on the grid, and the gap is largest where the load or the deadlines make placement hard (S3--S6).
+
+\subsection{Where PCNME does not win}
+\subsubsection{Heterogeneous fog nodes}
+In S6, two of the four zones have no GPU. Greedy is the best method on the grid (96.9\,\% against 92.1\,\% for PCNME) and level with it on LuST. PCNME's placements are refused more often there (2.9\,\% against 1.2\,\% on the grid). The agent still beats the three published DRL agents in S6 on both maps.
+
+\subsubsection{Real traffic traces}
+On LuST the grid's advantage does not carry over. Under the 08:00 peak (S3) every method falls to about half of its tasks on time and PCNME (49.4\,\%) is behind the greedy-pretrained D3QN (53.7\,\%) and Greedy (52.6\,\%). The mobility predictor's next-zone accuracy drops from 85.8\,\% at midday to 57.9\,\% at the peak, so the mobility inputs carry less information there; we have not established that this is the cause. Under tight deadlines (S4, S5) VFC PPO is ahead of PCNME by 0.3--0.4 points.
+
+\subsubsection{Testbed}
+On a Docker testbed with real MQTT and HTTP over shaped links, 40 vehicles, 60\,s runs and 5 seeds per scenario on the grid, every method loses on-time share against the simulation, little at light load and much under tight deadlines: in S4, PCNME delivers 39.8\,\% of tasks on time on the testbed against 94.2\,\% in simulation, and Greedy 61.9\,\%. PCNME ranks second of eight under overload (S3) and with mixed fog (S6) but fifth or sixth in the other scenarios. This gap between simulation and testbed is not yet explained and is part of future work.
+
+% =====================================================================
+\section{Limitations}\label{sec:limits}
+% =====================================================================
+The study has five limits that bound its claims. First, the budget is small: NSGA-II ran with a population of 40 for 20 generations on 6 windows per scenario, and several learners were still improving after one million decisions, so the ranking of the learned methods may change with more training. Second, no ablation study was run: the contribution of the mobility inputs, the neighbour options, the TOF-Broker and the individual DQfD loss terms is not measured, and only the comparison with the greedy-pretrained D3QN isolates the role of the knee expert. Third, the expert is clairvoyant: a plan is evaluated on the window's actual future arrivals and run times, which the agent never sees; the temporal-difference terms and online learning correct for this only in part. Fourth, one median weight $w^*$ summarises windows whose knee weights range from about 0.0005 to 0.72 (quartiles on the grid). Fifth, the main results come from simulation; the testbed runs are small and show a large gap.
+
+% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+% =====================================================================
+PCNME pretrains the offloading agent of every fog zone on the knee-point plans of NSGA-II and sets the agent's reward weight from the slope of the Pareto front at the knee, so that the offline expert and the online agent minimise the same two costs. Pretraining on demonstrations removes most of the cold start: under overload, PCNME delivers 89.8\,\% of tasks on time in its first training episode, more than the same network trained from scratch reaches after one million decisions (87.2\,\%). On the grid map PCNME is the best of eight methods under overload and tight deadlines, with the lowest energy per task under overload. On real traffic traces, with heterogeneous fog nodes, and on the testbed it is not, and a greedy rule that knows mean run times remains strong. Future work is the ablation study, a larger training and planning budget, the evaluation of federated averaging across zones, and the cause of the gap on real traces and on the testbed.
+
+\bibliographystyle{IEEEtran-doi}
+\bibliography{refs}
+
+\end{document}

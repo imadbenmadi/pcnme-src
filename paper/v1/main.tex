@@ -1,0 +1,72 @@
+% PCNME research paper, version 1.
+% Build:  latexmk -pdf main.tex      (or: pdflatex main && bibtex main && pdflatex main && pdflatex main)
+% Plot data and result tables are generated from the repository's result files:
+%   python paper/v1/scripts/build_data.py      (run from the repository root)
+% With IEEEtran.cls installed (Overleaf, or `tlmgr install ieeetran`) the IEEE journal class is used; without it,
+% ieee-fallback.sty imitates the page so that the paper still compiles for checking length and layout.
+\IfFileExists{IEEEtran.cls}
+  {\documentclass[journal]{IEEEtran}}
+  {\documentclass[10pt,twocolumn,letterpaper]{article}\usepackage{ieee-fallback}}
+
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array}
+\usepackage[detect-all]{siunitx}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{pcnme-figures}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+% references to subsections read ``Section II-A'', as in IEEEtran
+\makeatletter
+\renewcommand*{\p@subsection}{\thesection-}
+\renewcommand*{\p@subsubsection}{\thesection-\thesubsection}
+\makeatother
+\sisetup{group-minimum-digits=4, group-separator={\,}, per-mode=symbol}
+\newtheorem{proposition}{Proposition}
+\crefname{proposition}{Proposition}{Propositions}
+
+% Notation of the design (docs/NOTATION.md in the repository): one base letter per kind of quantity.
+\newcommand{\Trun}{\bar{T}^{\mathrm{run}}}
+\newcommand{\Wq}{\hat{W}^{\mathrm{queue}}}
+\newcommand{\Ctime}{C^{\mathrm{time}}}
+\newcommand{\Cen}{C^{\mathrm{en}}}
+\newcommand{\Cenmax}{C^{\mathrm{en}}_{\max}}
+\newcommand{\Cdrop}{C_{\mathrm{drop}}}
+\newcommand{\Cpen}{C_{\mathrm{pen}}}
+\newcommand{\Eref}{E_{\mathrm{ref}}}
+\newcommand{\rok}{r_{\mathrm{ok}}}
+\newcommand{\aTOF}{\alpha_{\mathrm{TOF}}}
+\newcommand{\rhofog}{\rho_{\mathrm{fog}}}
+\newcommand{\Texit}{T_{\mathrm{exit}}}
+\newcommand{\Ntask}{N_{\mathrm{task}}}
+
+\begin{document}
+
+\title{PCNME: Pretraining Deep Q-Networks on NSGA-II Knee-Point Plans for Mobility-Aware Task Offloading in Vehicular Fog Computing}
+
+\author{\IEEEauthorblockN{Imed-eddin Benmadi}
+\IEEEauthorblockA{Faculty of Informatics, E\"otv\"os Lor\'and University (ELTE), Budapest, Hungary}}
+% Supervisor: add as the second author before submission.
+\date{}
+
+\maketitle
+
+\input{sections/00-abstract}
+\input{sections/01-introduction}
+\input{sections/02-background}
+\input{sections/03-related}
+\input{sections/04-system}
+\input{sections/05-expert}
+\input{sections/06-agent}
+\input{sections/07-setup}
+\input{sections/08-results}
+\input{sections/09-discussion}
+\input{sections/10-conclusion}
+
+\bibliographystyle{IEEEtran-doi}
+\bibliography{refs}
+
+\end{document}

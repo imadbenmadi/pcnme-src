@@ -1,0 +1,13 @@
+# LaTeX build files (the PDF of each version is committed on purpose)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+build.log
+v1/main.log

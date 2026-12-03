@@ -1,0 +1,36 @@
+% Fig.: the Docker testbed as it was run (VFC grid, 40 cars in 2 car containers, 4 zones). The same zone, car and
+% cloud code as the simulator; real MQTT (EMQX) and HTTP; links shaped with tc netem. Test equipment (runner,
+% metrics) sits on an unshaped management network that no decision uses.
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{c/.style={pbox, font=\tiny, text width=#1, minimum height=0.62cm}, c/.default=1.25cm}
+\providecommand\ttl[1]{{\scriptsize\bfseries #1}}
+% networks as horizontal buses
+\foreach \y/\n/\t in {2.2/radio\_net/{netem 1--5\,ms; Shannon-rate pipe in software at each zone},
+                      0.75/backhaul\_net/{netem 1--5\,ms, 1\,Gbit/s per zone},
+                      -0.7/wan\_net/{netem 25--100\,ms each way, 36\,Mbit/s}} {
+  \draw[cGreedyDemo, line width=1.2pt] (0,\y) -- (8.6,\y);
+}
+\node[c=1.6cm, fill=fCar] (car1) at (1.4,3.05) {\ttl{car-1}\\20 virtual cars};
+\node[c=1.6cm, fill=fCar] (car2) at (3.4,3.05) {\ttl{car-2}\\20 virtual cars};
+\foreach \i/\x in {1/1.0,2/2.75,3/4.5,4/6.25} {
+  \node[c, fill=fZone] (z\i) at (\x,1.5) {\ttl{zone-\i}\\agent, queues, slots};
+  \draw[ink, line width=0.4pt] (z\i.north) -- (\x,2.2);
+  \draw[ink, line width=0.4pt] (z\i.south) -- (\x,0.75);
+}
+\draw[ink, line width=0.4pt] (car1.south) -- (1.4,2.2);
+\draw[ink, line width=0.4pt] (car2.south) -- (3.4,2.2);
+\node[c, fill=fNet] (broker) at (7.85,1.5) {\ttl{broker}\\EMQX};
+\draw[ink, line width=0.4pt] (broker.south) -- (7.85,0.75);
+\node[c, fill=fNet] (gw) at (5.3,0.0) {\ttl{wan-gw}\\router to the cloud};
+\draw[ink, line width=0.4pt] (gw.north) -- (5.3,0.75);
+\draw[ink, line width=0.4pt] (gw.south) -- (5.3,-0.7);
+\node[c, fill=fCloud] (cloud) at (7.2,-1.45) {\ttl{cloud}\\executor, 32+32 slots};
+\draw[ink, line width=0.4pt] (cloud.north) -- (7.2,-0.7);
+\node[c=1.6cm, fill=white] (run) at (1.4,-1.45) {\ttl{runner, metrics}\\unshaped mgmt\_net};
+\node[pnote, anchor=north west, align=left] at (2.35,-1.15) {60\,s per run, 5 seeds;\\one PC (i7-6850K, GTX 1070)};
+\foreach \y/\n/\t in {2.2/radio\_net/{netem 1--5\,ms; Shannon-rate pipe in software at each zone},
+                      0.75/backhaul\_net/{netem 1--5\,ms, 1\,Gbit/s per zone},
+                      -0.7/wan\_net/{netem 25--100\,ms each way, 36\,Mbit/s}} {
+  \node[plab, anchor=south west, text=cGreedyDemo, fill=white, inner sep=0.6pt] at (0,\y+0.03) {\textbf{\n}: \t};
+}
+\end{tikzpicture}

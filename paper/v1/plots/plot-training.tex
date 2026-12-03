@@ -1,0 +1,26 @@
+% Training curves: on-time share per training episode (5-episode moving mean) against the decisions used, for the
+% six learning methods (data/train/*.csv from data/<map>/train/<S>-<method>/episodes.csv). One episode = one 60 s
+% run on a training seed (2000-2999), about 15 000 decisions under overload.
+\providecommand\trainplots[2]{% #1 map, #2 scenario
+  \addplot[m-pcnme, mark repeat=6] table[x=mdec, y=ma5, col sep=comma] {data/train/#1-#2-pcnme.csv};
+  \addplot[m-greedydemo, mark repeat=6, mark phase=2] table[x=mdec, y=ma5, col sep=comma] {data/train/#1-#2-d3qn-greedy.csv};
+  \addplot[m-scratch, mark repeat=6, mark phase=3] table[x=mdec, y=ma5, col sep=comma] {data/train/#1-#2-d3qn-scratch.csv};
+  \addplot[m-ppo, mark repeat=6, mark phase=4] table[x=mdec, y=ma5, col sep=comma] {data/train/#1-#2-vfc-ppo.csv};
+  \addplot[m-tang, mark repeat=6, mark phase=5] table[x=mdec, y=ma5, col sep=comma] {data/train/#1-#2-tang-wong.csv};
+  \addplot[m-qeco, mark repeat=6, mark phase=6] table[x=mdec, y=ma5, col sep=comma] {data/train/#1-#2-qeco.csv};
+}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=3 by 1, horizontal sep=1.0cm},
+  pcnme axis, width=0.355\textwidth, height=4.4cm, xmin=0, xmax=1.0, xlabel={decisions ($\times 10^6$)},
+  xtick={0,0.25,0.5,0.75,1}, xticklabels={0,0.25,0.5,0.75,1}]
+  \nextgroupplot[title={VFC grid, S3 overload}, ylabel={on time (\%), training}, ymin=72, ymax=99.5,
+    legend to name=trainlegend, legend columns=6, legend style={/tikz/every even column/.append style={column sep=6pt}}]
+    \trainplots{vfc}{S3}
+    \legend{PCNME, D3QN + greedy demos (A2), D3QN scratch (A1), VFC PPO, Tang \& Wong, QECO}
+  \nextgroupplot[title={LuST, S3 (08:00 peak)}, ymin=38, ymax=58]
+    \trainplots{lust}{S3}
+  \nextgroupplot[title={VFC grid, S6 mixed fog}, ymin=64, ymax=99]
+    \trainplots{vfc}{S6}
+\end{groupplot}
+\node[anchor=north] at ($(group c2r1.south)+(0,-0.75)$) {\pgfplotslegendfromname{trainlegend}};
+\end{tikzpicture}

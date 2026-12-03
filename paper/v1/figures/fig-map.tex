@@ -1,0 +1,28 @@
+% Fig.: the evaluation area. 1.2 x 1.2 km, roads every 200 m (VFC grid), four active zones of radius 350 m and a
+% fifth position at the centre (off in all reported runs). Adjacent centres are 600 m apart, so the circles overlap
+% by 100 m for handover; z1 is the hotspot (40 % of the covered load).
+\begin{tikzpicture}[x=0.038mm, y=0.038mm]
+  \fill[paper] (0,0) rectangle (1200,1200);
+  \foreach \v in {0,200,...,1200} {
+    \draw[rule, line width=0.6pt] (\v,0) -- (\v,1200);
+    \draw[rule, line width=0.6pt] (0,\v) -- (1200,\v);
+  }
+  \begin{scope}
+    \clip (0,0) rectangle (1200,1200);
+    \foreach \x/\y/\n in {300/300/z1,900/300/z2,300/900/z3,900/900/z4} {
+      \fill[fZone, opacity=0.55] (\x,\y) circle (350);
+      \draw[cGreedyDemo, line width=0.6pt] (\x,\y) circle (350);
+    }
+    \draw[mute, line width=0.5pt, densely dashed] (600,600) circle (350);
+  \end{scope}
+  \foreach \x/\y/\n in {300/300/z1,900/300/z2,300/900/z3,900/900/z4} {
+    \fill[ink] (\x,\y) circle (14);
+    \node[plab, anchor=south west, font=\scriptsize\bfseries] at (\x,\y) {\n};
+  }
+  \fill[mute] (600,600) circle (12);
+  \node[plab, text=mute, anchor=north] at (600,585) {z5 (off)};
+  \node[plab, text=knee, anchor=north, align=center] at (300,280) {hotspot:\\40\,\% of load};
+  \draw[<->, ink, line width=0.4pt] (900,900) -- node[plab, fill=white, sloped] {350 m} (1147,1147);
+  \draw[<->, ink, line width=0.4pt] (0,-60) -- node[plab, below] {1.2 km} (1200,-60);
+  \draw[<->, ink, line width=0.4pt] (300,1260) -- node[plab, above] {600 m} (900,1260);
+\end{tikzpicture}
