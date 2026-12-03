@@ -4,52 +4,124 @@
 [![Code DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24526626.svg)](https://doi.org/10.5281/zenodo.24526626)
 [![Kaggle](https://img.shields.io/badge/Kaggle-dataset-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/imedbenmadi/pcnme-dataset)
 
-**Predictive Cloud-Native Mobile Edge** — predictive task offloading for connected vehicles across fog zones and
-the cloud. MSc thesis implementation, Imed-eddin Benmadi, Eötvös Loránd University (ELTE).
+**Predictive Cloud-Native Mobile Edge.** Where should a moving car's computing task run: on the fog node beside the
+road, on a neighbouring one, or in the cloud? PCNME answers that question for every task, in milliseconds, with a learning agent that is already good on its first day.
 
-A rule-based TOF-Broker sends tasks that no fog node can finish in time to the cloud. In every fog zone, a D3QN
-agent places the remaining tasks on its own node, a neighbouring zone or the cloud. The agent is pretrained with
-DQfD on NSGA-II knee-point plans and keeps learning online. It is evaluated against five learning baselines and two
-rules in a deterministic simulator on two city maps (VFC grid, LuST Luxembourg) and on a Docker testbed.
+This is the code, data and paper of my MSc thesis at Eötvös Loránd University (ELTE), Faculty of Informatics,
+supervised by Ali Abosinnee. — Imed-eddin Benmadi
 
-## Quick start
+---
 
-Requires [uv](https://docs.astral.sh/uv/).
+## The problem
+
+A connected car produces a steady stream of work: object detection on every camera frame, lane segmentation, plate
+reading. The car cannot run all of it, so it sends the tasks away. The numbers leave little room:
+
+- a compressed 720p frame is about **76 kB**, and detecting objects in it is useful for about **100 ms**;
+- one run of a small YOLOv8 detector takes **22.6 ms** on a roadside GPU, but the cloud is **50–200 ms** away for one round trip;
+- a roadside fog node has only a few slots, and when many cars send frames at once, its queue grows;
+- and the car keeps moving: a task placed in the zone it is about to leave may finish after it has gone.
+
+Two kinds of methods exist. Optimisers such as NSGA-II find very good placements, but they need minutes and the
+future. Reinforcement-learning agents decide in microseconds, but they start from random weights and make bad
+decisions for thousands of tasks before they learn. In a real city, many of those are missed deadlines.
+
+## The idea
+
+Let the optimiser teach the agent before it goes live.
+
+![PCNME in one picture](docs/img/overview.png)
+
+1. **Offline**, in a simulator, NSGA-II plans short windows of city traffic against two costs: time and energy.
+   Every plan on each Pareto front is replayed and recorded as a demonstration.
+2. The **knee** of each front, the point of best balance, gives the weight between time and energy that the agent
+   will use in its reward. The optimiser and the agent therefore chase the same goal.
+3. A **D3QN** agent is pretrained on the demonstrations with Deep Q-learning from Demonstrations (DQfD), then deployed
+   in every fog zone, where it keeps learning from the tasks it closes.
+4. In each zone, a fixed rule (the **TOF-Broker**) first sends tasks that no fog node could finish in time straight to
+   the cloud, and **masks** remove options that cannot work. The agent chooses among the rest, using 48 inputs that
+   include each option's queue, its energy and how soon the car will leave the zone.
+
+## What it achieves
+
+Eight methods, six scenarios, 20 seeds each, on two maps: a city grid and a real traffic crop of central Luxembourg
+(LuST). Every method uses the same inputs, actions and training budget.
+
+| Under overload on the grid (S3) | On time | Energy per task |
+| --- | --- | --- |
+| **PCNME** | **98.4 %** | **2.36 J** |
+| Greedy (earliest finish, knows the run times) | 92.3 % | 2.81 J |
+| Best published DRL agent (VFC PPO) | 86.3 % | 3.92 J |
+
+**The cold start is mostly gone.** In its first training episode, PCNME delivers 89.8 % of tasks on time. The same
+network trained from scratch starts at 79.3 % and reaches only 87.2 % after one million decisions.
+
+![Tasks on time and energy per task, both maps](docs/img/results.png)
+
+**Where it does not win, said plainly.** On the real Luxembourg traffic at the morning peak, PCNME (49.4 %) trails
+the same network pretrained on the greedy rule (53.7 %). When half the fog nodes have no GPU, the greedy rule is best
+(96.9 % against 92.1 %). On the Docker testbed every method loses ground against the simulation, and PCNME ranks
+second of eight only under overload and with mixed hardware. All of it is in the paper and in
+[`docs/RESULTS.md`](docs/RESULTS.md).
+
+![Training curves](docs/img/training.png)
+
+## See it
+
+| What | How |
+| --- | --- |
+| **The results viewer**: replay any run, car by car and task by task, two methods side by side | double-click `start.bat` (Windows) or `uv run python start.py`, then open http://127.0.0.1:8765 |
+| **A live testbed run** in the viewer (Docker) | `start.bat --live` or `uv run python start.py --live` |
+| **Animated explainers** of every model: latency, energy, the fog queue, the city, NSGA-II | the pages in [`visual/`](visual/README.md); download one and open it in a browser |
+| **The paper** | [`paper/v1/main.pdf`](paper/v1/main.pdf) |
+
+Stop everything with `stop.bat` or `uv run python stop_all.py`. Setup needs [uv](https://docs.astral.sh/uv/) and
+nothing else:
 
 ```bash
 uv sync --locked --all-extras
 ```
 
-| Action | Windows | Any system |
-| --- | --- | --- |
-| Open the results viewer (http://127.0.0.1:8765) | double-click `start.bat` | `uv run python start.py` |
-| Viewer with a live testbed run (Docker required) | `start.bat --live` | `uv run python start.py --live` |
-| Stop everything | double-click `stop.bat` | `uv run python stop_all.py` |
+## How it is built
 
-## Documentation
+![Architecture](docs/img/architecture.png)
 
-| | |
+One Python code base runs in two ways. **Fast mode** is a deterministic discrete-event simulator: the same seed gives
+a bit-identical run on Windows and Linux, which is what makes 1 920 evaluation runs and the NSGA-II search possible.
+The **testbed** runs the very same zone, car and cloud code in Docker containers, with real MQTT (EMQX) and HTTP over
+links shaped with `tc netem`, to measure how far the simulation is from a running system.
+
+| Folder | What is in it |
 | --- | --- |
-| [`READ.md`](READ.md) | Code structure and where to start reading |
-| [`RUN_TRAINING.md`](RUN_TRAINING.md) | Training, evaluation and testbed commands |
-| [`docs/RESULTS.md`](docs/RESULTS.md) | Results for both maps |
-| [`docs/final-design.md`](docs/final-design.md) | Design specification |
-| [`docs/DATASHEET.md`](docs/DATASHEET.md) | The archived dataset |
-| [`docs/METRICS.md`](docs/METRICS.md), [`data/DATA.md`](data/DATA.md) | Log schema and data layout |
+| [`src/pcnme/`](src/pcnme) | the system: links, queues, zones, cars, mobility, the agent, NSGA-II, the viewer, the testbed |
+| [`config/default.yaml`](config/default.yaml) | every number, each with its source (paper, measurement or reason) |
+| [`docs/final-design.md`](docs/final-design.md) | the full design; the code cites its sections |
+| [`data/`](data/DATA.md) | calibration, NSGA-II fronts, training logs and results per map |
+| [`paper/`](paper/README.md) | the LaTeX paper; its plots are generated from the result files |
+| [`visual/`](visual/README.md) | the animated explainers |
 
-## Development
+New to the code? [`READ.md`](READ.md) is a reading guide that takes you through it in order.
+
+## Reproduce
+
+[`RUN_TRAINING.md`](RUN_TRAINING.md) has every command. In short: `train.py` runs NSGA-II, the demonstrations,
+pretraining and training for a map; `evaluate.py` runs the 960 evaluation runs and writes the tables and figures;
+`run_testbed.py` runs the Docker testbed. Each has a `--smoke` option that finishes in a few minutes. The full
+pipeline took about 36 hours for the grid map on one desktop (i7-6850K, GTX 1070).
 
 ```bash
-uv run pytest -q -n auto
-uv run ruff check src tests tools
-uv run mypy
+uv run pytest -q -n auto          # tests
+uv run ruff check src tests tools # lint
+uv run mypy                       # types
 ```
 
-All environments install the exact versions pinned in `uv.lock`.
+## Data, licence and citation
 
-## Licence and citation
+- **Dataset** (per-task logs of every run, NSGA-II fronts, demonstrations, trained agents, LuST traces):
+  [doi:10.5281/zenodo.24500522](https://doi.org/10.5281/zenodo.24500522), CC BY 4.0, mirrored on
+  [Kaggle](https://www.kaggle.com/datasets/imedbenmadi/pcnme-dataset). What each file holds:
+  [`docs/DATASHEET.md`](docs/DATASHEET.md).
+- **Code**: MIT ([`LICENSE`](LICENSE)), [doi:10.5281/zenodo.24526626](https://doi.org/10.5281/zenodo.24526626).
+- To cite, use [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button).
 
-Code: MIT ([`LICENSE`](LICENSE)), [doi:10.5281/zenodo.24526626](https://doi.org/10.5281/zenodo.24526626).
-Data: CC BY 4.0 ([`LICENSE-DATA.txt`](LICENSE-DATA.txt)),
-[doi:10.5281/zenodo.24500522](https://doi.org/10.5281/zenodo.24500522), mirrored on [Kaggle](https://www.kaggle.com/datasets/imedbenmadi/pcnme-dataset).
-See [`CITATION.cff`](CITATION.cff).
+Questions, ideas or a bug: open an issue. I read them.
