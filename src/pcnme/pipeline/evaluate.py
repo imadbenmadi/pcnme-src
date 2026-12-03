@@ -159,7 +159,8 @@ def write_outputs(
     screen: Any, paths: MapPaths, early: int, models_from: str | None = None, doc: Path | None = None
 ) -> None:
     """report.md and figures, paired.md, across-*.png (archived scenarios included under their own name);
-    `doc`: a results page whose generated tables are refreshed (docs/RESULTS_VFC.md)."""
+    `doc`: a results page whose generated tables are refreshed, if it exists (the per-map pages were merged
+    into docs/RESULTS.md, written by tools/results_doc.py, on 3 Dec)."""
     from pcnme.metrics import compare
     from pcnme.metrics.report import report
     from pcnme.pipeline.revision import archived

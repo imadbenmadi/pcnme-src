@@ -77,3 +77,20 @@ def test_the_export_starts_and_stops_with_its_launchers(tmp_path: Path) -> None:
     finally:
         if proc.poll() is None:
             proc.kill()
+
+
+def test_an_export_is_also_a_static_site_for_github_pages(tmp_path: Path) -> None:
+    """3 Dec: the export is hosted on GitHub Pages, which has no server. The root index.html is the page with
+    its paths under static/ and the meta that makes api.js read data/ directly; .nojekyll serves the files as
+    they are."""
+    out = tmp_path / "viewer"
+    export(out, {3000}, registry(), log=False)
+    page = (out / "index.html").read_text(encoding="utf-8")
+    assert '<meta name="pcnme-data" content="data/">' in page
+    assert 'href="static/css/style.css"' in page and 'src="static/js/main.js"' in page
+    assert 'href="css/' not in page and 'src="js/' not in page
+    served = (out / "static" / "index.html").read_text(encoding="utf-8")
+    assert "pcnme-data" not in served  # the page serve.py sends keeps the API
+    assert (out / ".nojekyll").exists()
+    for name in ("runs/demo.json", "status/demo.json", "sources.json"):  # every file the static mode reads
+        json.loads((out / "data" / name).read_text(encoding="utf-8"))

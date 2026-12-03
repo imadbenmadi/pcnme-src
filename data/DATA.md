@@ -1,9 +1,21 @@
-# data/: what each folder is, where it comes from, how to rebuild it
+# What is in `data/`
 
-`PCNME_DATA_DIR` defaults to this folder (`src/pcnme/paths.py`). Downloaded maps live in `data/maps/`
-(`PCNME_MAPS_DIR`). Big files are git-ignored (`.gitignore`, section `data/`); the small ones that record what
-was done are committed. Every output names its producer: the run's `manifest.json` holds the commit, the config
-hash, the seeds and the budgets. Commands run in cmd from the repository root.
+Everything the experiments read and wrote, one folder per map:
+
+- **`calibration/`**: the measurements that set the simulator's numbers: how long real YOLO models take on
+  a GTX 1070, how much energy they use, how big a camera frame is.
+- **`vfc/`**: the grid map. Its NSGA-II fronts and w\*, the demonstrations, the training curves and the
+  evaluation results (`results/summary.csv` has one row per run; `results/report.md` has the tables), and the
+  Docker testbed's results (`testbed/`).
+- **`lust/`**: the same for the Luxembourg map, plus the recorded SUMO traffic.
+
+Small files that record what was done are committed. Big ones (trained models, per-task logs of every run) are
+not: they are in the [dataset on Zenodo](https://doi.org/10.5281/zenodo.24500522). Every output can be rebuilt
+from the code, the config and the seeds, and each map's `manifest.json` says which commit and config produced it.
+
+The rest of this page is the reference: every file, what it holds and the command that rebuilds it.
+`PCNME_DATA_DIR` moves this folder elsewhere (`src/pcnme/paths.py`); downloaded maps live in `data/maps/`
+(`PCNME_MAPS_DIR`). The commands are for cmd on Windows, from the repository root.
 
 ## Datasets
 
