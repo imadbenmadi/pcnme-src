@@ -9,8 +9,8 @@ The folder holds the page (static/), every chosen replay pre-built and gzipped (
 
 The same folder is the PCNME website (GitHub Pages: https://imadbenmadi.github.io/pcnme-history-viewer/):
 index.html is the home page (site/index.html), viewer/ the viewer reading data/ directly with no
-server (static/js/core/api.js), explain/ the animated explainers (visual/), img/ the figures (docs/img/) and
-paper/ the paper's PDF.
+server (static/js/core/api.js), explain/ the animated explainers (visual/) and img/ the figures
+(docs/img/). The paper is linked where it lives, in pcnme-src (paper/v1/main.pdf): one copy.
 """
 
 from __future__ import annotations
@@ -86,7 +86,6 @@ LAUNCHERS = {  # double-click on Windows; ./start.sh elsewhere
 
 SITE = REPO / "site"  # the home page
 VISUAL = REPO / "visual"  # the explainers; "city v0" is an old draft
-PAPER = REPO / "paper" / "v1" / "main.pdf"
 IMAGES = REPO / "docs" / "img"
 
 
@@ -120,7 +119,7 @@ def with_home_link(html: str, home: str) -> str:
 
 
 def write_site(out: Path) -> None:
-    """The home page, the explainers, the figures and the paper (whatever of them the repository has)."""
+    """The home page, the explainers and the figures (whatever of them the repository has)."""
     if (SITE / "index.html").exists():
         (out / "index.html").write_text((SITE / "index.html").read_text(encoding="utf-8"), encoding="utf-8")
     if VISUAL.is_dir():
@@ -141,9 +140,6 @@ def write_site(out: Path) -> None:
         (out / "img").mkdir(exist_ok=True)
         for f in IMAGES.glob("*.png"):
             shutil.copy2(f, out / "img" / f.name)
-    if PAPER.exists():
-        (out / "paper").mkdir(exist_ok=True)
-        shutil.copy2(PAPER, out / "paper" / "pcnme-paper.pdf")
 
 
 def export(out: Path, seeds: set[int] | None, registry: Registry | None = None, log: bool = True) -> int:
