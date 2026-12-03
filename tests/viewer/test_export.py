@@ -79,18 +79,28 @@ def test_the_export_starts_and_stops_with_its_launchers(tmp_path: Path) -> None:
             proc.kill()
 
 
-def test_an_export_is_also_a_static_site_for_github_pages(tmp_path: Path) -> None:
-    """3 Dec: the export is hosted on GitHub Pages, which has no server. The root index.html is the page with
-    its paths under static/ and the meta that makes api.js read data/ directly; .nojekyll serves the files as
-    they are."""
+def test_an_export_is_also_the_website_for_github_pages(tmp_path: Path) -> None:
+    """3 Dec: the export is hosted on GitHub Pages, which has no server. viewer/index.html is the page with
+    its paths under ../static/ and the meta that makes api.js read ../data/ directly; the root is the home
+    page; the explainers link back to it; .nojekyll serves the files as they are."""
     out = tmp_path / "viewer"
     export(out, {3000}, registry(), log=False)
-    page = (out / "index.html").read_text(encoding="utf-8")
-    assert '<meta name="pcnme-data" content="data/">' in page
-    assert 'href="static/css/style.css"' in page and 'src="static/js/main.js"' in page
+    page = (out / "viewer" / "index.html").read_text(encoding="utf-8")
+    assert '<meta name="pcnme-data" content="../data/">' in page
+    assert 'href="../static/css/style.css"' in page and 'src="../static/js/main.js"' in page
     assert 'href="css/' not in page and 'src="js/' not in page
     served = (out / "static" / "index.html").read_text(encoding="utf-8")
     assert "pcnme-data" not in served  # the page serve.py sends keeps the API
+    home = (out / "index.html").read_text(encoding="utf-8")
+    assert 'href="viewer/#vfc/' in home
+    assert 'location.replace("viewer/"' in home  # old links (#vfc/...) still open the viewer
+    city = (out / "explain" / "pcnme-city.html").read_text(encoding="utf-8")
+    assert 'href="../index.html"' in city
+    nsga = (out / "explain" / "nsga" / "pcnme-nsga2-explained.html").read_text(encoding="utf-8")
+    assert 'href="../../index.html"' in nsga
+    assert not any("city v0" in str(f) for f in (out / "explain").rglob("*"))
+    for ref in ("img/overview.png", "img/viewer-grid-s3.png", "paper/pcnme-paper.pdf"):
+        assert ref in home and (out / ref).exists()
     assert (out / ".nojekyll").exists()
     for name in ("runs/demo.json", "status/demo.json", "sources.json"):  # every file the static mode reads
         json.loads((out / "data" / name).read_text(encoding="utf-8"))
