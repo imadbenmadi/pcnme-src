@@ -1,0 +1,26 @@
+% ieee-fallback.sty: used only when IEEEtran.cls is not installed (main.tex picks it automatically).
+% It imitates the IEEE journal page closely enough to check layout and length; submit with IEEEtran.cls.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ieee-fallback}[2026/11/17 stand-in for IEEEtran]
+\RequirePackage[T1]{fontenc}
+\RequirePackage{mathptmx}
+\RequirePackage[letterpaper,top=0.75in,bottom=1in,left=0.65in,right=0.65in,columnsep=0.2in]{geometry}
+\RequirePackage[font=footnotesize,labelsep=period]{caption}
+\RequirePackage{titlesec}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\renewcommand{\thesubsubsection}{\arabic{subsubsection}}
+\titleformat{\section}{\centering\normalsize\scshape}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}[runin]{\normalsize\itshape}{\thesubsubsection)}{0.5em}{}[:]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\newcommand{\IEEEPARstart}[2]{#1#2}
+\newcommand{\IEEEauthorblockN}[1]{#1\\}
+\newcommand{\IEEEauthorblockA}[1]{{\small\itshape #1}}
+\newcommand{\IEEEpeerreviewmaketitle}{}
+\newcommand{\IEEEmembership}[1]{, \textit{#1}}
+\newenvironment{IEEEkeywords}{\noindent\small\bfseries\itshape Index Terms\/---\normalfont\bfseries}{\par}
+\renewenvironment{abstract}{\noindent\small\bfseries\itshape Abstract\/---\normalfont\bfseries}{\par\vspace{4pt}}
+\newenvironment{IEEEproof}{\par\noindent\textit{Proof:}\ }{\hfill$\square$\par}
+\endinput

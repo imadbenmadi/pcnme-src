@@ -1,0 +1,48 @@
+% Fig.: the architecture of PCNME. One fog zone (the anchor of a task) in detail, its neighbours, the metro edge
+% (MQTT broker and the WAN router) and the cloud. Solid: task data; dashed green: results; dotted blue: state and
+% learning. Link numbers are the defaults of the experiments.
+\begin{tikzpicture}[x=1cm,y=1cm]
+\tikzset{w/.style={pbox, font=\tiny, text width=#1}, w/.default=2.05cm}
+\providecommand\ttl[1]{{\scriptsize\bfseries #1}}
+% ---------- the anchor zone
+\node[w=1.25cm, fill=fCar] (car) at (0.75,0.0) {\ttl{Vehicle}\\camera task\\($S$, $D$, class),\\GPS every 100\,ms};
+\node[w, fill=fZone] (ap) at (3.55,1.55) {\ttl{Access point}\\radio uplink, airtime\\shared by the uploads};
+\node[w, fill=fRule] (tof) at (6.25,1.55) {\ttl{Intake + TOF-Broker}\\deadline $d_A$ on own clock;\\boulder if $\bar T^{\mathrm{run}}_{\mathrm{strong}} \ge 0.8D$};
+\node[w, fill=white] (pred) at (8.95,1.55) {\ttl{Mobility predictor}\\exit time $T_{\mathrm{exit}}$,\\next zone};
+\node[w, fill=white] (store) at (3.55,0.0) {\ttl{State store}\\own queues (exact),\\neighbours' snapshots};
+\node[w, fill=fRule] (mask) at (6.25,0.0) {\ttl{Masks}\\empty, offline, stale, full,\\cannot run, too late};
+\node[w, fill=fAgent, line width=0.9pt] (agent) at (8.95,0.0) {\ttl{D3QN agent}\\48 inputs $\to$ 6 options:\\here, Nb1--Nb4, cloud};
+\node[w, fill=white] (rep) at (3.55,-1.6) {\ttl{Replay + trainer}\\closed attempts and\\demonstrations};
+\node[w=4.75cm, fill=fExec] (exec) at (7.6,-1.6) {\ttl{Fog node}\\GPU queue $\to$ 2 GPU slots, CPU queue $\to$ 2 CPU slots;\\hard tasks first, then earliest deadline};
+\begin{scope}[on background layer]
+  \node[group, fit=(ap)(pred)(rep)(exec), inner sep=6pt, label={[ptitle, anchor=south west, inner sep=1pt]north west:Fog zone (anchor of the task)}] (zone) {};
+\end{scope}
+% ---------- right side
+\node[w=1.85cm, fill=fZone] (nb) at (12.45,0.45) {\ttl{Neighbour zones}\\up to 4, same parts};
+\node[w=2.0cm, fill=fNet] (broker) at (15.9,1.55) {\ttl{MQTT broker}\\state, results,\\confirmations};
+\node[w=2.0cm, fill=fNet] (router) at (15.9,0.0) {\ttl{WAN router}\\one uplink shared\\by all zones};
+\begin{scope}[on background layer]
+  \node[group, fill=white, fit=(broker)(router), inner sep=5pt, label={[ptitle, anchor=south west, inner sep=1pt]north west:Metro edge}] (metro) {};
+\end{scope}
+\node[w=2.0cm, fill=fCloud] (cloud) at (15.9,-1.75) {\ttl{Cloud}\\many slots, never full};
+% ---------- task data
+\draw[flow] (car.north) |- node[plab, pos=0.75, above] {upload} (ap.west);
+\draw[flow] (ap) -- (tof);
+\draw[flow] (tof.south) -- node[plab, right] {pebble} (mask.north);
+\draw[flow] (store) -- (mask);
+\draw[flow] (pred) -- (agent);
+\draw[flow] (mask) -- (agent);
+\draw[flow] (agent.south) -- node[plab, right] {here} (agent.south |- exec.north);
+\draw[flow] ($(agent.east)+(0,0.3)$) -- node[plab, above] {to Nb$k$ (backhaul)} (nb.west |- 0,0.3);
+\draw[flow] ($(agent.east)+(0,-0.25)$) -- node[plab, below, pos=0.35] {to the cloud (backhaul, then WAN)} (router.west |- 0,-0.25);
+\draw[flow] (tof.north) -- ++(0,0.3) -| node[plab, pos=0.2, above] {boulder: straight to the cloud} (14.35,0.2) -- ($(router.west)+(0,0.2)$);
+\draw[flow] (router) -- node[plab, right, align=left] {WAN\\25--100\,ms\\36\,Mbit/s} (cloud);
+% ---------- results and state
+\draw[resflow] (exec.south) -- ++(0,-0.45) -| ($(broker.east)+(0.45,0)$) -- (broker.east);
+\draw[resflow] (cloud.east) -- ++(0.45,0);
+\draw[resflow] (broker.north) -- ++(0,0.9) -| node[plab, pos=0.25, above] {result to the vehicle, through the zone that serves it at that moment} (car.north west);
+\draw[ctlflow] (nb.north) |- node[plab, pos=0.3, left] {state, 100\,ms} (broker.west);
+\draw[ctlflow] (exec.west) -- (rep.east);
+\draw[ctlflow] (rep.north) -- (3.55,-0.8) -- node[plab, below, pos=0.5] {updated weights} (8.55,-0.8) -- (8.55,-0.5);
+\node[pnote, anchor=north west, align=left] at (2.3,-2.65) {solid: task data \quad dashed: results \quad dotted: state and learning};
+\end{tikzpicture}

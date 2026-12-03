@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Overload on the VFC grid (S3, $\rho_{\mathrm{fog}}=1.5$), mean of 20 seeds. On time, dropped and refused in \% (refused: share of placements a full node turned away), latency $L$ in ms, dynamic energy per task in J. Bold: best in the column.}
+\label{tab:s3}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & On time & Dropped & Mean $L$ & p99 $L$ & $E$/task & Refused \\
+\midrule
+PCNME & \textbf{98.4} & \textbf{1.2} & \textbf{106} & \textbf{605} & \textbf{2.36} & \textbf{0.6} \\
+D3QN + greedy & 97.2 & 2.3 & 108 & 751 & 2.57 & 0.9 \\
+D3QN scratch & 86.4 & 11.3 & 163 & 1597 & 3.71 & 4.2 \\
+VFC PPO & 86.3 & 12.2 & 147 & 1409 & 3.92 & 4.4 \\
+Tang \& Wong & 80.1 & 17.4 & 176 & 1702 & 3.97 & 5.0 \\
+QECO & 78.4 & 18.9 & 181 & 1742 & 3.96 & 4.9 \\
+Greedy & 92.3 & 6.9 & 114 & 932 & 2.81 & 1.3 \\
+Random & 81.3 & 16.9 & 159 & 1528 & 3.98 & 5.1 \\
+\bottomrule
+\end{tabular}
+\end{table}

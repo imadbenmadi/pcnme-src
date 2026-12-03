@@ -1,0 +1,15 @@
+% Knee weight w of every NSGA-II window that has a knee (data/kneew-*.csv from data/<map>/nsga/fronts.csv).
+\begin{tikzpicture}
+\begin{axis}[pcnme axis, width=\columnwidth, height=4.6cm, xmin=-0.6, xmax=5.6, ymin=-0.05, ymax=1.05,
+  xtick={0,1,2,3,4,5}, xticklabels={S1,S2,S3,S4,S5,S6}, ylabel={knee weight $w$},
+  legend columns=2, legend style={at={(0.0,1.02)}, anchor=south west}]
+  \addplot[only marks, mark=*, mark size=1.6pt, cGreedyDemo] table[x=x, y=w, col sep=comma] {data/kneew-vfc.csv};
+  \addlegendentry{grid window}
+  \addplot[only marks, mark=triangle*, mark size=1.9pt, cQECO] table[x=x, y=w, col sep=comma] {data/kneew-lust.csv};
+  \addlegendentry{LuST window}
+  \addplot[cGreedyDemo, densely dashed, line width=0.6pt, domain=-0.6:5.6, samples=2] {0.41389};
+  \addlegendentry{$w^*$ grid $=0.414$}
+  \addplot[cQECO, densely dotted, line width=0.7pt, domain=-0.6:5.6, samples=2] {0.34394};
+  \addlegendentry{$w^*$ LuST $=0.344$}
+\end{axis}
+\end{tikzpicture}

@@ -1,0 +1,107 @@
+% =====================================================================
+\section{The Online Agent}\label{sec:agent}
+% =====================================================================
+
+The expert of \cref{sec:expert} needs the future of a window and minutes of computing; a zone must decide in a fraction of a millisecond. This section describes what the zone does instead: the fixed decision order in which the agent sits (\cref{sec:agent-order}), the agent's inputs and network (\cref{sec:agent-state}), its reward and learning target (\cref{sec:agent-reward}), and how it is pretrained on the demonstrations and then keeps learning (\cref{sec:agent-pretrain}).
+
+\subsection{Decision order}\label{sec:agent-order}
+The anchor decides in three steps, of which only the last is learned.
+
+\paragraph*{TOF-Broker}
+A task is a \emph{boulder}, sent straight to the cloud, when even the strongest fog hardware would use most of its deadline:
+\begin{equation}\label{eq:tof}
+\Trun_{\mathrm{strong}} \;\ge\; \aTOF \cdot D, \qquad \aTOF = 0.8 .
+\end{equation}
+Every other task is a \emph{pebble} and goes on to the next step. A 60-frame clip (T2) runs \SI{3.87}{\second} on a fog GPU slot. With its loose deadline of \SI{6}{\second} the threshold is \SI{4.8}{\second}, so it is a pebble; with its tight deadline of \SI{4.26}{\second} the threshold is \SI{3.40}{\second}, so it is a boulder and runs in the cloud in \SI{0.66}{\second}. Sorting tasks before the optimiser comes from Tof-NSGAII~\cite{mokni2024}, which sorts by fog capacity; PCNME sorts by deadline, because a task can fit a fog node and still miss its deadline there.
+
+\paragraph*{Masks}
+Next, the anchor removes every option that cannot work right now: an empty neighbour position; a zone that is offline or whose state is older than \SI{300}{\milli\second}; a queue that is full; a node that cannot run the task type; and any option that fails the deadline test. With $t_{\mathrm{left}}$ the time left before the deadline on the anchor's own clock, option $k$ stays only if
+\begin{equation}\label{eq:mask}
+\hat{T}_{\mathrm{in},k} + \Wq_{k,q^*} + \Trun_{k,q^*} + \hat{T}_{\mathrm{ret},k} \;\le\; t_{\mathrm{left}}
+\end{equation}
+for a hard task, and the same with $t_{\mathrm{left}} + L_{\max}$ on the right for a soft one. Each term comes from one model of \cref{sec:model}. Under the loose deadlines, a hard frame cannot reach the cloud in time (about \SI{140}{\milli\second} mean round trip against \SI{100}{\milli\second}), so the cloud serves soft tasks and boulders only.
+
+\paragraph*{Agent}
+The agent chooses among the options that remain. If none remains, the task is dropped at once, and no transition is stored because no decision was made.
+
+\subsection{Inputs, actions and network}\label{sec:agent-state}
+The state is 48 numbers that the zone builds from its own memory, without any network call (\cref{tab:inputs}). Times are divided by the task's deadline $D$ and energies by $\Eref$, so every input is unit-free and one network serves all task types. Time inputs are capped at 2 and energy ratios at $\Cenmax$, so a congested pipe cannot blow up the inputs.
+
+\begin{table}[t]
+\centering
+\caption{The agent's 48 inputs. The six options are, in order: here, neighbour positions 1--4, cloud.}
+\label{tab:inputs}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+Group & Count & Inputs \\
+\midrule
+Task & 5 & input size; mean run time on the reference fog node $\div D$; slack $\div D$; hard or soft; $D$ relative to the longest deadline \\
+Each option & $6 \times 6$ & usable; estimated queue wait $\div D$; run time $\div D$; network time there and back $\div D$; energy $\div \Eref$; age of the node's state \\
+Mobility & 6 & exit time $\Texit \div D$, capped at 1; next zone, one-hot over ``stays'' and the four positions \\
+Trade-off & 1 & the reward weight $w$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The exit time is the time until the vehicle, going straight on, leaves its zone's coverage circle. With the vehicle at $\mathbf x_{\mathrm{car}}$ moving with velocity $\mathbf v$, in a zone of centre $\mathbf x_z$ and radius $\ell_z$, it is the positive root of
+\begin{equation}\label{eq:texit}
+\bigl\lVert \mathbf x_{\mathrm{car}} + \mathbf v\, \Texit - \mathbf x_z \bigr\rVert = \ell_z ,
+\end{equation}
+and infinite for a stopped vehicle. The predictor also names the zone the vehicle is likely to enter next. These two inputs let the agent place a task in the zone the vehicle is heading to when it would leave before the result is ready.
+
+The six outputs are the values $Q(s,a)$ of the six options, and the agent takes the unmasked option with the largest value. The network has two hidden layers of 256 units and a dueling head~\cite{wang2016dueling} that adds a state value $V$ and an advantage $A$ per action:
+\begin{equation}\label{eq:dueling}
+Q(s,a) = V(s) + A(s,a) - \frac{1}{6}\sum_{a'} A(s,a') .
+\end{equation}
+
+\subsection{Reward and learning target}\label{sec:agent-reward}
+Each attempt of a task receives one reward when the task closes. A delivered attempt receives a bonus minus the weighted per-task cost of \cref{sec:model-costs}:
+\begin{equation}\label{eq:reward}
+r = \rok - w\, \Ctime - (1-w)\, \Cen , \qquad \rok = 1 .
+\end{equation}
+The weight $w$ is the knee weight $w^*$ of \cref{eq:wstar}, so the reward is the bonus minus the same cost that NSGA-II minimised. A dropped task uses \cref{eq:reward} with $\Cdrop$ and $\Cenmax$. An attempt that is refused, lost or cancelled receives the time and energy it wasted, as a cost:
+\begin{equation}\label{eq:waste}
+r_{\mathrm{waste}} = -\left( w\, \frac{T_{\mathrm{waste}}}{D} + (1-w) \min\!\left(\frac{E_{\mathrm{waste}}}{\Eref},\, \Cenmax\right)\right).
+\end{equation}
+Two values with $w^*=0.414$ show the scale. A T1 frame run on its own fog node with $L=\SI{60}{\milli\second}$ and $E=\Eref$ has $\Ctime=0.6$ and $\Cen=1$, so $r=0.166$. A dropped frame receives $r=-6.459$.
+
+The learning target is a double-DQN target~\cite{vanhasselt2016} restricted to the valid actions $\mathcal A(s')$ of the next state. Decisions do not come at fixed intervals, so the discount depends on the real time $\Delta t$ between two decisions of the same anchor~\cite{bradtke1995}:
+\begin{equation}\label{eq:target}
+y = r + \gamma^{\Delta t/\tau}\; Q_{\mathrm{target}}\Bigl(s',\, \arg\max_{a' \in \mathcal{A}(s')} Q(s',a')\Bigr),
+\end{equation}
+with $\gamma=0.9$ per $\tau=\SI{100}{\milli\second}$, as in~\cite{tang2022,rahmaty2025}. The horizon is about one second, the time a queue needs to drain. A fixed discount per decision would look less far ahead exactly when the load is high and decisions come fast; under critical load an anchor decides every \SI{13.5}{\milli\second}, which gives a factor of 0.986 per step.
+
+\subsection{Pretraining and online learning}\label{sec:agent-pretrain}
+Before deployment the network is pretrained on the demonstrations of \cref{sec:expert-demo} with the DQfD loss~\cite{hester2018}:
+\begin{equation}\label{eq:dqfd}
+J = J_{\mathrm{DQ}} + \lambda_1 J_n + \lambda_2 J_E + \lambda_3 J_{L2} .
+\end{equation}
+$J_{\mathrm{DQ}}$ is the squared error to the target of \cref{eq:target}. $J_n$ is the same error with a 10-step return, which carries a late reward back faster. $J_{L2}$ is weight decay, which keeps the network from fitting the demonstrations too closely. $J_E$ is the margin loss on the transitions with the expert flag:
+\begin{equation}\label{eq:je}
+J_E = \max_{a \in \mathcal{A}(s)}\bigl[Q(s,a) + m_E\, \mathbf{1}(a \neq a_E)\bigr] - Q(s,a_E) .
+\end{equation}
+It pushes the expert's action $a_E$ above every other valid action by at least $m_E = 0.8$ and is zero once that holds. We use $\lambda_1=\lambda_2=1$ and $\lambda_3=10^{-5}$ as in~\cite{hester2018}. Without $J_E$, the network would learn values only for the actions the expert took and could rate the others arbitrarily high. Without $J_{\mathrm{DQ}}$, it would copy the expert without learning what the actions are worth and could not improve online.
+
+Pretraining runs for up to \num{200000} updates and stops early when the agreement with the expert's actions on held-out windows stops rising. One agent is pretrained per scenario and map, on the demonstrations of that scenario's windows; a scenario with fewer than two such windows (LuST S5, whose fronts all have a single plan) uses the windows of the whole map. After pretraining, the agent learns online from the tasks its zone closes (\cref{alg:online}). The demonstrations stay in a part of the replay buffer that is never overwritten, and prioritised replay~\cite{schaul2016} decides how often they are drawn. Exploration is $\epsilon=0.01$; the optimiser is Adam~\cite{kingma2015} with a learning rate of $10^{-4}$ and batches of 64; the target network is copied every \num{1000} updates; and one update is made for every four new transitions.
+
+\begin{algorithm}[t]
+\caption{Online loop of one fog zone}\label{alg:online}
+\begin{algorithmic}[1]
+\footnotesize
+\State load the pretrained network; keep the demonstrations in the replay buffer
+\For{each task whose upload completes at this zone}
+  \If{\cref{eq:tof} holds} send it to the cloud \Comment{boulder}
+  \Else
+    \State remove masked options (\cref{eq:mask}); if none is left, drop the task
+    \State build the 48 inputs $s$; take the unmasked $a$ with the largest $Q(s,a)$
+    \State send the task to option $a$; keep a copy of its input for a retry
+  \EndIf
+\EndFor
+\For{each attempt that closes}
+  \State compute $r$ by \cref{eq:reward} or \cref{eq:waste}; store $(s,a,r,s',\Delta t)$
+  \State every fourth transition: one update of $J_{\mathrm{DQ}} + \lambda_1 J_n + \lambda_2 J_E + \lambda_3 J_{L2}$
+\EndFor
+\end{algorithmic}
+\end{algorithm}

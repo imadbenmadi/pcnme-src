@@ -1,0 +1,33 @@
+% Training pipeline (offline planning, pretraining, online learning), after page 7 of PCNME-V4.excalidraw.
+\definecolor{offC}{HTML}{EBFBEE}\definecolor{agC}{HTML}{FFE3E3}\definecolor{inC}{HTML}{FFE8CC}\definecolor{edgeC}{HTML}{495057}
+\begin{tikzpicture}[
+  font=\scriptsize, >={Stealth[length=1.8mm]}, node distance=3.5mm,
+  box/.style={draw=edgeC, rounded corners=2pt, align=center, inner sep=2.5pt, line width=0.5pt, text width=5.3cm, fill=offC},
+  half/.style={box, text width=2.45cm},
+  lab/.style={font=\tiny, text=edgeC},
+  data/.style={->, line width=0.6pt, draw=edgeC}]
+\node[box, fill=inC] (cal) {\textbf{Calibration}: YOLOv8 on a GTX 1070,\\BDD100K frames $\to$ time table};
+\node[box, below=of cal] (win) {\textbf{Windows}: all tasks of 2\,s of a scenario};
+\node[box, below=of win] (nsga) {\textbf{NSGA-II}: genes = placements;\\minimise $f_1$ (time cost), $f_2$ (energy cost)};
+\node[box, below=of nsga] (knee) {\textbf{Knee point} of each front; slope $\sigma \to w$};
+\node[half, below=of knee.south west, anchor=north west] (demo) {\textbf{Demonstrations}\\replay of the knee plan:\\$(s,a,r,s',\Delta t)$};
+\node[half, below=of knee.south east, anchor=north east] (wstar) {\textbf{Weight $w^*$}\\median over the windows,\\used in the reward};
+\node[box, fill=agC, anchor=north] (pre) at ($(knee.south |- wstar.south)+(0,-0.35)$) {\textbf{DQfD pretraining}: TD, 10-step, margin, L2};
+\node[box, fill=agC, line width=1pt, below=of pre] (on) {\textbf{Online D3QN in every zone}: learns from its own\\closed tasks; demonstrations stay in replay};
+\draw[data] (cal) -- (win); \draw[data] (win) -- (nsga); \draw[data] (nsga) -- (knee);
+\draw[data] (knee.south -| demo.north) -- (demo.north);
+\draw[data] (knee.south -| wstar.north) -- (wstar.north);
+\draw[data] (demo.south) -- (demo.south |- pre.north);
+\draw[data] (wstar.south) -- (wstar.south |- pre.north);
+\draw[data] (pre) -- (on);
+% illustrative front beside the knee box
+\begin{scope}[shift={($(knee.east)+(0.35,-0.55)$)}, x=1.1cm, y=1.1cm]
+  \draw[->, edgeC, line width=0.4pt] (0,0) -- (1.05,0) node[lab, below] {$f_1$};
+  \draw[->, edgeC, line width=0.4pt] (0,0) -- (0,1.05) node[lab, left] {$f_2$};
+  \draw[edgeC, line width=0.6pt] plot[smooth] coordinates {(0.08,0.95) (0.16,0.55) (0.28,0.3) (0.5,0.17) (0.95,0.08)};
+  \foreach \p in {(0.08,0.95),(0.16,0.55),(0.5,0.17),(0.95,0.08)} \fill[edgeC] \p circle (0.9pt);
+  \draw[densely dashed, edgeC!70] (0.08,0.95) -- (0.95,0.08);
+  \fill[red!70!black] (0.28,0.3) circle (1.6pt) node[lab, above right=-1pt] {knee};
+  \node[lab] at (0.55,-0.32) {illustration};
+\end{scope}
+\end{tikzpicture}
