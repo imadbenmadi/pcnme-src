@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PCNME NSGA-II Runs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:light;--line:#d9d9d9;--soft:#f5f5f3;--mut:#555}
+body{background:#fff;color:#111;font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding-block:22px 50px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:26px;margin:0 0 4px;font-weight:600}
+h2{font-size:18px;margin:26px 0 8px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:5px}
+.sub{color:var(--mut);margin:0 0 12px;max-width:95ch}
+.n{font-family:"IBM Plex Mono",monospace;font-size:.92em}
+.m{font-family:"STIX Two Text",serif;font-style:italic}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.flow div{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;flex:1 1 130px;min-width:0}
+.flow b{display:block;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button{font:14px "IBM Plex Sans",sans-serif;padding:6px 13px;border:1px solid #888;background:#fff;color:#111;border-radius:6px;cursor:pointer}
+button:hover{background:var(--soft)}button.on{background:#111;color:#fff;border-color:#111}
+input[type=range]{flex:1;min-width:160px}
+.big{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.big div{background:var(--soft);border-radius:8px;padding:8px 14px;min-width:150px;flex:1 1 150px}
+.big span{display:block;font-size:12px;color:var(--mut)}.big b{font-family:"IBM Plex Mono",monospace;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.card h3{margin:0;font-size:14px;font-weight:600}
+.card .meta{font-size:12px;color:var(--mut)}
+.card .cv{position:relative;height:230px}
+canvas{width:100%;height:100%;display:block}
+.card .foot{font-size:12.5px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);margin:6px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.note{background:var(--soft);border-left:3px solid #1f5fbf;padding:8px 12px;font-size:13.5px;margin:10px 0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;min-width:640px;width:100%}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:left}th{background:var(--soft)}
+td.r{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.wcv{position:relative;height:150px;border:1px solid var(--line);border-radius:8px}
+</style>
+</head><body><div class="wrap">
+<h1>NSGA-II run per scenario: 6 windows × 800 plans = 4 800</h1>
+<p class="sub">Pick a scenario and press Run. All 6 windows of that scenario run side by side: 20 generations, 40 plans each, so 800 plans per window and 4 800 per scenario. At the end each window shows its front, its knee and its weight <span class="m">w</span>. Grid map (VFC).</p>
+<div class="flow">
+<div><b>Scenario</b>a recipe (load, deadlines…)</div>
+<div><b>6 seeds → 6 windows</b>6 different traffic situations</div>
+<div><b>Window</b>N tasks in 2 s → plan = N genes</div>
+<div><b>20 generations × 40</b>= 800 plans tried</div>
+<div><b>Front</b>the unbeaten plans</div>
+<div><b>Knee → w</b>one weight per window</div>
+<div><b>All windows</b>median → <span class="m">w</span>* = 0.414</div>
+</div>
+<div class="bar" id="scen"></div>
+<div class="bar">
+<button id="run">▶ Run</button><button id="next">Next generation</button><button id="reset">Reset</button>
+<input type="range" id="gen" min="1" max="20" step="1" value="1" aria-label="Generation">
+<span id="glab" class="n" style="font-weight:600;min-width:120px">Generation 1 / 20</span>
+</div>
+<div class="big">
+<div><span>plans tried per window</span><b id="bw">40 / 800</b></div>
+<div><span>plans tried in this scenario (6 windows)</span><b id="bs">240 / 4 800</b></div>
+<div><span>plans tried on the map (6 scenarios)</span><b>28 800</b></div>
+<div><span>computing time of this scenario</span><b id="bt">–</b></div>
+</div>
+<div class="legend">
+<span><i class="dot" style="background:#dedcd6"></i>plans tried earlier (thrown away)</span>
+<span><i class="dot" style="background:#8f8c84"></i>the 40 plans kept now</span>
+<span><i class="dot" style="background:#12875c"></i>rank 1 now (unbeaten)</span>
+<span><i class="dot" style="border:2px solid #1f5fbf;border-radius:2px"></i>greedy plan</span>
+<span><i class="dot" style="background:#d2521d;border-radius:0;transform:rotate(45deg);width:8px;height:8px"></i>knee (after generation 20)</span>
+</div>
+<div class="grid" id="grid"></div>
+<div class="note"><b>What is real and what is drawn.</b> Real, from <span class="n">fronts.csv</span>: seed, tasks per window, the greedy plan's (<span class="m">f</span>₁, <span class="m">f</span>₂) and drops, the knee's (<span class="m">f</span>₁, <span class="m">f</span>₂), the knee weight <span class="m">w</span>, the number of distinct front plans, the computing time. Drawn to illustrate: where the other tried plans landed and the exact shape of the front between the real points (each window's full front is in <span class="n">nsga/&lt;S&gt;-w&lt;k&gt;.json</span> in the dataset). Windows with 1 distinct plan have no knee; that plan's position is not in <span class="n">fronts.csv</span> and is drawn next to greedy.</div>
+<h2>This scenario's 6 windows</h2>
+<div class="tw"><table id="tab"></table></div>
+<h2>From all windows to w*</h2>
+<p class="sub">Each window with a knee gives one <span class="m">w</span> (a dot). <span class="m">w</span>* is the median of the 27 knee weights used (S1–S5 and the first S6 run): 0.414. Dots of the selected scenario are larger.</p>
+<div class="wcv"><canvas id="ws" role="img" aria-label="Knee weight per window, all scenarios, with the median w*"></canvas></div>
+</div>
+
+<script>const WIN=[{"s": "S1", "k": 0, "seed": 1000, "n": 163, "g1": 0.35391369745751466, "g2": 0.9906954733698692, "gd": 0, "pts": 40, "d": 26, "k1": 0.3542479951648735, "k2": 0.9906911499077867, "w": 0.001910666493916899, "sec": 1807.3, "dt": 4238}, {"s": "S1", "k": 1, "seed": 1001, "n": 176, "g1": 0.35187291660597464, "g2": 0.9887812185771744, "gd": 0, "pts": 16, "d": 15, "k1": 0.35281664386089945, "k2": 0.9887757149913079, "w": 0.00035842077987359433, "sec": 2057.8, "dt": 2640}, {"s": "S1", "k": 2, "seed": 1002, "n": 182, "g1": 0.3518441385167873, "g2": 1.002999057312888, "gd": 0, "pts": 19, "d": 16, "k1": 0.35152408020866754, "k2": 1.0029937870237438, "w": 0.0010515045018884657, "sec": 1687.8, "dt": 2912}, {"s": "S1", "k": 3, "seed": 1003, "n": 190, "g1": 0.3592846485004096, "g2": 1.021941589213675, "gd": 0, "pts": 9, "d": 9, "k1": 0.361517440126846, "k2": 1.0219342207391982, "w": 0.00011261411233768884, "sec": 1753.8, "dt": 1710}, {"s": "S1", "k": 4, "seed": 1004, "n": 191, "g1": 0.36291774251271297, "g2": 0.9890784067730446, "gd": 0, "pts": 34, "d": 30, "k1": 0.3669457425067612, "k2": 0.9890682995920808, "w": 0.0003587850827122635, "sec": 1769.9, "dt": 5730}, {"s": "S1", "k": 5, "seed": 1005, "n": 179, "g1": 0.3560278802680412, "g2": 1.011710594230824, "gd": 0, "pts": 26, "d": 18, "k1": 0.36649881187769207, "k2": 0.9992613623825035, "w": 0.000693069382562721, "sec": 1650.4, "dt": 3222}, {"s": "S2", "k": 0, "seed": 1100, "n": 294, "g1": 0.3981487987152164, "g2": 1.0400599442680842, "gd": 1, "pts": 28, "d": 25, "k1": 0.40023419127602794, "k2": 0.9991333907503476, "w": 0.41389148056905384, "sec": 2810.7, "dt": 7350}, {"s": "S2", "k": 1, "seed": 1101, "n": 326, "g1": 0.3976229728322602, "g2": 1.0240266741899504, "gd": 1, "pts": 29, "d": 24, "k1": 0.39800029816157395, "k2": 0.9986719580201676, "w": 0.643811928744739, "sec": 2328.8, "dt": 7824}, {"s": "S2", "k": 2, "seed": 1102, "n": 341, "g1": 0.39391208613114803, "g2": 0.9991465630265874, "gd": 0, "pts": 13, "d": 13, "k1": 0.3881375067768092, "k2": 0.9991464528958958, "w": 0.0002764704261236905, "sec": 2296.9, "dt": 4433}, {"s": "S2", "k": 3, "seed": 1103, "n": 297, "g1": 0.3700073476141284, "g2": 0.9928752706998308, "gd": 0, "pts": 9, "d": 9, "k1": 0.3689661693644123, "k2": 0.9924984508027099, "w": 0.21969038608315422, "sec": 2409.9, "dt": 2676}, {"s": "S2", "k": 4, "seed": 1104, "n": 333, "g1": 0.39138647008844163, "g2": 1.0200591923348563, "gd": 0, "pts": 29, "d": 28, "k1": 0.42502855719456545, "k2": 0.9995465140005159, "w": 0.0005118603401541374, "sec": 3280.3, "dt": 9324}, {"s": "S2", "k": 5, "seed": 1105, "n": 321, "g1": 0.39491908093685507, "g2": 1.0171351815348355, "gd": 1, "pts": 7, "d": 7, "k1": 0.3823855660854711, "k2": 0.991407343752383, "w": 0.00015541569232882402, "sec": 2646.9, "dt": 2247}, {"s": "S3", "k": 0, "seed": 1200, "n": 513, "g1": 0.5639631426441587, "g2": 1.1203987900228645, "gd": 1, "pts": 6, "d": 6, "k1": 0.5496403615880919, "k2": 1.0905449252364912, "w": 0.5226659316321853, "sec": 4272.5, "dt": 3095}, {"s": "S3", "k": 1, "seed": 1201, "n": 519, "g1": 0.5948931040066932, "g2": 1.173810350357512, "gd": 1, "pts": 2, "d": 2, "k1": 0.5645356935075735, "k2": 1.1443849171491365, "w": 0.4765627283130959, "sec": 3491.0, "dt": 1044}, {"s": "S3", "k": 2, "seed": 1202, "n": 510, "g1": 0.5205597749617307, "g2": 1.077565597698161, "gd": 1, "pts": 2, "d": 2, "k1": 0.5010181438177976, "k2": 1.0466606089209851, "w": 0.32450564015923417, "sec": 3361.1, "dt": 1020}, {"s": "S3", "k": 3, "seed": 1203, "n": 507, "g1": 0.5615010942472025, "g2": 1.1114701860576743, "gd": 3, "pts": 10, "d": 9, "k1": 0.4913016306360462, "k2": 1.1033048972741886, "w": 0.573434914740711, "sec": 4072.5, "dt": 4582}, {"s": "S3", "k": 4, "seed": 1204, "n": 534, "g1": 0.6103524421639882, "g2": 1.1845777559021688, "gd": 1, "pts": 18, "d": 16, "k1": 0.5970806963669099, "k2": 1.1801170082160122, "w": 0.8634908645954628, "sec": 7576.8, "dt": 8612}, {"s": "S3", "k": 5, "seed": 1205, "n": 530, "g1": 0.6808144283706493, "g2": 1.3050367028884067, "gd": 7, "pts": 11, "d": 11, "k1": 0.6213157151759938, "k2": 1.2767417562559578, "w": 0.7978839092857439, "sec": 5083.1, "dt": 5852}, {"s": "S4", "k": 0, "seed": 1300, "n": 292, "g1": 0.9445218783284999, "g2": 1.4992117098757003, "gd": 18, "pts": 2, "d": 2, "k1": 0.7036954337481222, "k2": 1.0627781428572665, "w": 0.9389014552189333, "sec": 2210.9, "dt": 604}, {"s": "S4", "k": 1, "seed": 1301, "n": 292, "g1": 0.9053363786510618, "g2": 1.4172447987663728, "gd": 15, "pts": 2, "d": 2, "k1": 0.7509796939425389, "k2": 1.109139901899003, "w": 0.7594940539044189, "sec": 2292.5, "dt": 621}, {"s": "S4", "k": 2, "seed": 1302, "n": 277, "g1": 0.8617364274429143, "g2": 1.2941416593438397, "gd": 10, "pts": 1, "d": 1, "k1": null, "k2": null, "w": null, "sec": 2245.8, "dt": 0}, {"s": "S4", "k": 3, "seed": 1303, "n": 284, "g1": 0.9129378889773518, "g2": 1.4282448034066917, "gd": 15, "pts": 3, "d": 3, "k1": 0.7244820499987713, "k2": 1.0677706308742332, "w": 0.7237326918571526, "sec": 2238.1, "dt": 880}, {"s": "S4", "k": 4, "seed": 1304, "n": 324, "g1": 1.1867268472520545, "g2": 1.9395959466421622, "gd": 37, "pts": 2, "d": 2, "k1": 0.9178307815178564, "k2": 1.3868429537206308, "w": 0.4979142497468118, "sec": 2321.0, "dt": 671}, {"s": "S4", "k": 5, "seed": 1305, "n": 344, "g1": 1.067065285802838, "g2": 1.7170779477277354, "gd": 30, "pts": 1, "d": 1, "k1": null, "k2": null, "w": null, "sec": 2447.9, "dt": 0}, {"s": "S5", "k": 0, "seed": 1400, "n": 342, "g1": 1.1359345919266455, "g2": 1.8568695368676091, "gd": 36, "pts": 1, "d": 1, "k1": null, "k2": null, "w": null, "sec": 2547.9, "dt": 0}, {"s": "S5", "k": 1, "seed": 1401, "n": 287, "g1": 0.9299076848867508, "g2": 1.473903555276918, "gd": 17, "pts": 1, "d": 1, "k1": null, "k2": null, "w": null, "sec": 2419.5, "dt": 0}, {"s": "S5", "k": 2, "seed": 1402, "n": 268, "g1": 0.8186254799555645, "g2": 1.250538028380882, "gd": 8, "pts": 15, "d": 14, "k1": 0.7111182382649894, "k2": 1.0306768201659782, "w": 0.32924331155993347, "sec": 2248.9, "dt": 3881}, {"s": "S5", "k": 3, "seed": 1403, "n": 309, "g1": 0.8953668489114449, "g2": 1.373460789915099, "gd": 14, "pts": 3, "d": 3, "k1": 0.7325879524142102, "k2": 1.053198717016754, "w": 0.7294424013931373, "sec": 2240.3, "dt": 952}, {"s": "S5", "k": 4, "seed": 1404, "n": 309, "g1": 0.9156543186876358, "g2": 1.418918432730622, "gd": 16, "pts": 2, "d": 2, "k1": 0.7302297943592919, "k2": 1.0672439741193303, "w": 9.576077688024329e-05, "sec": 2298.5, "dt": 632}, {"s": "S5", "k": 5, "seed": 1405, "n": 260, "g1": 0.8127412451178267, "g2": 1.2680714323982054, "gd": 8, "pts": 7, "d": 7, "k1": 0.6921020262252429, "k2": 1.0576446696292043, "w": 0.9585592750101061, "sec": 2179.7, "dt": 1862}, {"s": "S6", "k": 0, "seed": 1500, "n": 302, "g1": 0.6994112602842567, "g2": 1.568587944785474, "gd": 5, "pts": 10, "d": 8, "k1": 0.5274505372634563, "k2": 1.407398223759068, "w": 0.4614118615184584, "sec": 1614.4, "dt": 2471}, {"s": "S6", "k": 1, "seed": 1501, "n": 278, "g1": 0.5806576023757182, "g2": 1.2563207702766042, "gd": 1, "pts": 8, "d": 7, "k1": 0.5065170825219234, "k2": 1.2422273685885925, "w": 0.7269736862152649, "sec": 1546.6, "dt": 1947}, {"s": "S6", "k": 2, "seed": 1502, "n": 276, "g1": 0.6722752425524096, "g2": 1.4957303214885287, "gd": 4, "pts": 7, "d": 7, "k1": 0.5659141441043068, "k2": 1.3761861954864179, "w": 0.47451504575444864, "sec": 1536.4, "dt": 1961}, {"s": "S6", "k": 3, "seed": 1503, "n": 306, "g1": 0.7839877358589364, "g2": 1.6834693010763653, "gd": 8, "pts": 2, "d": 2, "k1": 0.5174617277684848, "k2": 1.463072900960046, "w": 0.9949789262928084, "sec": 1718.5, "dt": 634}, {"s": "S6", "k": 4, "seed": 1504, "n": 295, "g1": 0.6972221432985569, "g2": 1.5052185869762813, "gd": 4, "pts": 9, "d": 9, "k1": 0.5382644090562555, "k2": 1.417396065227833, "w": 0.7676358361517801, "sec": 1585.6, "dt": 2694}, {"s": "S6", "k": 5, "seed": 1505, "n": 335, "g1": 0.7488129947136535, "g2": 1.6265811699496364, "gd": 6, "pts": 9, "d": 6, "k1": 0.6467480690457567, "k2": 1.583161545501826, "w": 0.04419998845006077, "sec": 1839.5, "dt": 2051}];
+const SN={S1:'S1 light',S2:'S2 critical',S3:'S3 overload',S4:'S4 tight deadlines',S5:'S5 tight + fast cars',S6:'S6 CPU fog nodes'};
+const G=20,POP=40;
+function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>{s=s*16807%2147483647;return(s-1)/2147483646}}
+function dominates(a,b){return a.x<=b.x&&a.y<=b.y&&(a.x<b.x||a.y<b.y)}
+function ranks(P){const r=new Array(P.length).fill(0);let left=P.map((_,i)=>i),k=0;while(left.length){k++;const f=left.filter(i=>!left.some(j=>j!==i&&dominates(P[j],P[i])));f.forEach(i=>r[i]=k);left=left.filter(i=>!f.includes(i))}return r}
+function select(pool){const r=ranks(pool);let kept=[];for(let k=1;kept.length<POP;k++){const f=pool.map((p,i)=>i).filter(i=>r[i]===k);if(!f.length)break;if(kept.length+f.length<=POP){kept=kept.concat(f);continue}
+ const cd={};f.forEach(i=>cd[i]=0);['x','y'].forEach(a=>{const s=f.slice().sort((i,j)=>pool[i][a]-pool[j][a]),rg=(pool[s[s.length-1]][a]-pool[s[0]][a])||1;cd[s[0]]=cd[s[s.length-1]]=1e9;for(let t=1;t<s.length-1;t++)cd[s[t]]+=(pool[s[t+1]][a]-pool[s[t-1]][a])/rg});
+ kept=kept.concat(f.sort((i,j)=>cd[j]-cd[i]).slice(0,POP-kept.length))}return kept.map(i=>pool[i])}
+function build(w){
+ const R=rng(w.seed*7+13),Gp={x:w.g1,y:w.g2};let K,front=[];
+ if(w.k1!=null){K={x:w.k1,y:w.k2}}else{K={x:w.g1*0.985,y:w.g2*0.985}}
+ const dx=Math.max(Math.abs(w.g1-K.x),0.004*K.x),dy=Math.max(Math.abs(w.g2-K.y),0.012*K.y);
+ const gOnFront=w.g1<K.x&&w.g2>K.y;
+ const L=gOnFront?{x:w.g1,y:w.g2}:{x:K.x-0.45*dx,y:K.y+0.9*dy};
+ const Rr={x:K.x+1.6*dx,y:K.y-0.3*dy};
+ const n=w.d;
+ if(n===1)front=[{x:K.x,y:K.y}];
+ else if(n===2)front=[{x:K.x,y:K.y},{x:Rr.x,y:Rr.y}];
+ else{let nl=Math.floor((n-1)/2);if((L.y-K.y)<0.15*(K.y-Rr.y))nl=Math.min(nl,1);const nr=n-1-nl;front=[];
+  for(let i=0;i<nl;i++){const u=i/nl;front.push({x:L.x+(K.x-L.x)*u,y:K.y+(L.y-K.y)*Math.pow(1-u,2)})}
+  front.push({x:K.x,y:K.y});
+  for(let i=1;i<=nr;i++){const u=i/nr;front.push({x:K.x+(Rr.x-K.x)*u,y:K.y-(K.y-Rr.y)*(1-Math.pow(1-u,2))})}}
+ front.forEach(p=>p.front=true);
+ const xs=front.map(p=>p.x).concat([Gp.x]),ys=front.map(p=>p.y).concat([Gp.y]);
+ let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const Wd=(x1-x0)||dx,Hd=(y1-y0)||dy;
+ const box={x0:x0-0.12*Wd,x1:x1+0.75*Wd,y0:y0-0.12*Hd,y1:y1+0.75*Hd};
+ const off=(g)=>{const k=Math.pow(0.76,g-1);return [Wd*(0.02+R()*0.7)*k+Wd*0.004,Hd*(0.02+R()*0.7)*k+Hd*0.004]};
+ const child=(g)=>{const p=front[Math.floor(R()*front.length)],[a,b]=off(g);return {x:p.x+a,y:p.y+b}};
+ const lastF=front.reduce((m,p)=>p.x>m.x?p:m,front[0]);const E={x:lastF.x+0.35*Wd,y:lastF.y+0.15*Hd};
+ let pop=[{x:Gp.x,y:Gp.y,greedy:true},{x:E.x,y:E.y}];
+ for(let i=0;i<9;i++){pop.push({x:Gp.x+Wd*(0.01+R()*0.12),y:Gp.y+Hd*(0.01+R()*0.12)});pop.push({x:E.x+Wd*(0.01+R()*0.12),y:E.y+Hd*(0.01+R()*0.12)})}
+ while(pop.length<POP){const p=front[Math.floor(R()*front.length)],[a,b]=off(1);pop.push({x:p.x+a*1.3,y:p.y+b*1.3})}
+ const gens=[{pop:pop.slice(),tried:pop.slice()}];let tried=pop.slice();
+ const inject=new Set();for(let i=0;i<front.length;i++)inject.add(i);
+ for(let g=2;g<=G;g++){const kids=[];
+  if(g>=11){const per=Math.ceil(front.length/(G-10));for(let t=0;t<per&&inject.size;t++){const i=[...inject][0];inject.delete(i);kids.push({...front[i]})}}
+  while(kids.length<POP)kids.push(child(g));
+  tried=tried.concat(kids);pop=select(pop.concat(kids));gens.push({pop:pop.slice(),tried:tried.slice()})}
+ return {w,gens,box,front,K:w.k1!=null?K:null,Gp}}
+let cur='S2',g=1,timer=null,RUNS=[];
+function nf(v){return v.toLocaleString('en').replace(/,/g,' ')}
+function setupScen(){const b=document.getElementById('scen');b.innerHTML=Object.keys(SN).map(s=>'<button data-s="'+s+'">'+SN[s]+'</button>').join('');
+ b.onclick=e=>{const x=e.target.closest('button');if(x)load(x.dataset.s)}}
+function load(s){stop();cur=s;g=1;document.querySelectorAll('#scen button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+ const ws=WIN.filter(w=>w.s===s);RUNS=ws.map(build);
+ document.getElementById('grid').innerHTML=ws.map((w,i)=>'<div class="card"><h3>Window '+w.k+' · seed '+w.seed+'</h3><div class="meta">'+w.n+' tasks in 2 s → each plan = '+w.n+' genes</div><div class="cv"><canvas id="c'+i+'"></canvas></div><div class="foot"><span id="f'+i+'"></span><span id="k'+i+'"></span></div></div>').join('');
+ const sec=ws.reduce((a,w)=>a+w.sec,0);document.getElementById('bt').textContent=(sec/3600).toFixed(1)+' h';
+ let h='<tr><th>Window</th><th>Seed</th><th>Tasks = genes</th><th>Plans tried</th><th>Greedy (f₁, f₂)</th><th>Greedy drops</th><th>Front plans (distinct)</th><th>Knee (f₁, f₂)</th><th>Knee w</th><th>Demo transitions</th><th>Time</th></tr>';
+ ws.forEach(w=>{h+='<tr><td>'+w.k+'</td><td class=r>'+w.seed+'</td><td class=r>'+w.n+'</td><td class=r>800</td><td class=r>('+w.g1.toFixed(4)+', '+w.g2.toFixed(4)+')</td><td class=r>'+w.gd+'</td><td class=r>'+w.pts+' ('+w.d+')</td><td class=r>'+(w.k1==null?'–':'('+w.k1.toFixed(4)+', '+w.k2.toFixed(4)+')')+'</td><td class=r>'+(w.w==null?'no knee':w.w<0.001?'≈0':w.w.toFixed(3))+'</td><td class=r>'+nf(w.dt)+'</td><td class=r>'+(w.sec/60).toFixed(0)+' min</td></tr>'});
+ h+='<tr><td><b>Total</b></td><td></td><td></td><td class=r><b>4 800</b></td><td></td><td></td><td></td><td></td><td class=r>'+ws.filter(w=>w.w!=null).length+' knees</td><td class=r><b>'+nf(ws.reduce((a,w)=>a+w.dt,0))+'</b></td><td class=r>'+(sec/3600).toFixed(1)+' h</td></tr>';
+ document.getElementById('tab').innerHTML=h;draw();drawW()}
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,r.width,r.height]}
+function draw(){RUNS.forEach((run,i)=>{const cv=document.getElementById('c'+i);if(!cv)return;const[x,W,H]=fit(cv),b=run.box,L=44,B=30,T=8,Rm=8;
+ const X=v=>L+(v-b.x0)/(b.x1-b.x0)*(W-L-Rm),Y=v=>H-B-(v-b.y0)/(b.y1-b.y0)*(H-B-T),inb=p=>p.x<=b.x1&&p.y<=b.y1;
+ x.clearRect(0,0,W,H);x.strokeStyle='#333';x.beginPath();x.moveTo(L,T);x.lineTo(L,H-B);x.lineTo(W-Rm,H-B);x.stroke();
+ x.fillStyle='#555';x.font='10px "IBM Plex Mono",monospace';x.textAlign='center';[0.15,0.5,0.85].forEach(t=>{const v=b.x0+t*(b.x1-b.x0);x.fillText(v.toFixed(3),X(v),H-B+12)});
+ x.textAlign='right';[0.15,0.5,0.85].forEach(t=>{const v=b.y0+t*(b.y1-b.y0);x.fillText(v.toFixed(3),L-4,Y(v)+3)});
+ x.fillStyle='#111';x.font='italic 12px "STIX Two Text",serif';x.textAlign='center';x.fillText('f₁ time cost',(L+W)/2,H-3);x.save();x.translate(10,(T+H-B)/2);x.rotate(-Math.PI/2);x.fillText('f₂ energy cost',0,0);x.restore();
+ const st=run.gens[g-1];x.save();x.beginPath();x.rect(L,T,W-L-Rm,H-B-T);x.clip();
+ st.tried.forEach(p=>{if(!inb(p))return;x.beginPath();x.arc(X(p.x),Y(p.y),2,0,7);x.fillStyle='#e2e0da';x.fill()});
+ const r=ranks(st.pop);st.pop.forEach((p,j)=>{x.beginPath();x.arc(X(Math.min(p.x,b.x1)),Y(Math.min(p.y,b.y1)),r[j]===1?4.2:3,0,7);x.fillStyle=r[j]===1?'#12875c':'#8f8c84';x.fill()});
+ if(g===G){const f=run.front.slice().sort((a,c)=>a.x-c.x);x.strokeStyle='#12875c';x.lineWidth=2;x.beginPath();f.forEach((p,j)=>j?x.lineTo(X(p.x),Y(p.y)):x.moveTo(X(p.x),Y(p.y)));x.stroke();x.lineWidth=1;
+  if(run.K){x.save();x.translate(X(run.K.x),Y(run.K.y));x.rotate(Math.PI/4);x.fillStyle='#d2521d';x.fillRect(-6,-6,12,12);x.restore();x.fillStyle='#d2521d';x.font='600 12px "IBM Plex Sans",sans-serif';x.textAlign='left';const lab='knee  w '+(run.w.w<0.001?'≈ 0':'= '+run.w.w.toFixed(3));const tx=Math.min(X(run.K.x)+10,W-Rm-x.measureText(lab).width-2);x.fillText(lab,tx,Math.max(Y(run.K.y)-10,T+12))}}
+ x.restore();x.strokeStyle='#1f5fbf';x.lineWidth=2;x.strokeRect(X(run.Gp.x)-5,Y(run.Gp.y)-5,10,10);x.lineWidth=1;
+ const nr=new Set(st.pop.filter((p,j)=>r[j]===1).map(p=>p.x.toFixed(9)+','+p.y.toFixed(9))).size;document.getElementById('f'+i).textContent='tried '+(40*g)+' / 800 · rank 1: '+nr;
+ document.getElementById('k'+i).innerHTML=g===G?(run.w.w==null?'<b>1 distinct plan → no knee</b>':'<b style="color:#d2521d">front '+run.w.d+' plans · w '+(run.w.w<0.001?'≈ 0':'= '+run.w.w.toFixed(3))+'</b>'):''});
+ document.getElementById('glab').textContent='Generation '+g+' / 20';document.getElementById('gen').value=g;
+ document.getElementById('bw').textContent=(40*g)+' / 800';document.getElementById('bs').textContent=nf(240*g)+' / 4 800'}
+function drawW(){const cv=document.getElementById('ws'),[x,W,H]=fit(cv),L=60,R=20,X=v=>L+v*(W-L-R);
+ x.clearRect(0,0,W,H);const S=Object.keys(SN),rowH=(H-30)/6;
+ x.strokeStyle='#ddd';[0,0.25,0.5,0.75,1].forEach(v=>{x.beginPath();x.moveTo(X(v),6);x.lineTo(X(v),H-22);x.stroke();x.fillStyle='#555';x.font='10px "IBM Plex Mono",monospace';x.textAlign='center';x.fillText(v,X(v),H-8)});
+ S.forEach((s,i)=>{const y=10+rowH*(i+0.5);x.fillStyle=s===cur?'#111':'#888';x.font=(s===cur?'600 ':'')+'12px "IBM Plex Sans",sans-serif';x.textAlign='right';x.fillText(s,L-10,y+4);
+  WIN.filter(w=>w.s===s&&w.w!=null).forEach(w=>{x.beginPath();x.arc(X(w.w),y,s===cur?5.5:3.5,0,7);x.fillStyle=s===cur?'#d2521d':'#9a978f';x.fill()})});
+ x.setLineDash([5,4]);x.strokeStyle='#111';x.beginPath();x.moveTo(X(0.41389),4);x.lineTo(X(0.41389),H-22);x.stroke();x.setLineDash([]);x.fillStyle='#111';x.font='600 12px "IBM Plex Sans",sans-serif';x.textAlign='left';x.fillText('w* = 0.414',X(0.41389)+5,14)}
+function stop(){if(timer){clearInterval(timer);timer=null;document.getElementById('run').textContent='▶ Run'}}
+function setG(v){g=Math.max(1,Math.min(G,v));draw()}
+document.getElementById('run').onclick=()=>{if(timer){stop();return}if(g===G)setG(1);document.getElementById('run').textContent='❚❚ Pause';timer=setInterval(()=>{if(g>=G){stop();return}setG(g+1)},550)};
+document.getElementById('next').onclick=()=>{stop();setG(g+1)};document.getElementById('reset').onclick=()=>{stop();setG(1)};
+document.getElementById('gen').oninput=e=>{stop();setG(+e.target.value)};
+addEventListener('resize',()=>{draw();drawW()});
+setupScen();load('S2');document.fonts&&document.fonts.ready.then(()=>{draw();drawW()});
+</script>
+</body></html>
