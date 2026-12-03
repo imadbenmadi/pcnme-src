@@ -68,10 +68,30 @@ second of eight only under overload and with mixed hardware. All of it is in the
 
 ## See it
 
+**Open the viewer in your browser: [imadbenmadi.github.io/pcnme-history-viewer](https://imadbenmadi.github.io/pcnme-history-viewer/#vfc/S3/pcnme/3000/fast/greedy)**.
+Nothing to install. It replays real runs, car by car and task by task, from their logs: every scenario and method
+on both maps (seed 3000) and the testbed runs. Nothing in the page is simulated.
+
+![PCNME and Greedy side by side under overload (S3), same seed](docs/img/viewer-compare-s3.png)
+
+Each dot is a car; the circles are the fog zones' radio coverage; a coloured line is a task travelling to where it
+was placed, green if it will be on time, amber if late, red if dropped. Click a zone to see what its agent decided:
+
+![The details panel of zone z1: the agent's decisions and rewards](docs/img/viewer-zone-panel.png)
+
+| Real Luxembourg traffic (LuST, morning peak) | The Docker testbed, PCNME against Greedy |
+| --- | --- |
+| ![LuST](docs/img/viewer-lust-s3.png) | ![Testbed](docs/img/viewer-testbed-s2.png) |
+
+Keys: Space play or pause, arrows step, `[` `]` speed, F full screen. The address keeps the selection, so a view
+can be shared as a link.
+
+On your own machine you also get every seed, the training curves and live testbed runs:
+
 | What | How |
 | --- | --- |
-| **The results viewer**: replay any run, car by car and task by task, two methods side by side | double-click `start.bat` (Windows) or `uv run python start.py`, then open http://127.0.0.1:8765 |
-| **A live testbed run** in the viewer (Docker) | `start.bat --live` or `uv run python start.py --live` |
+| **The viewer**, with all your local runs | double-click `start.bat` (Windows) or `uv run python start.py`, then http://127.0.0.1:8765 |
+| **A live testbed run** (Docker) | `start.bat --live` or `uv run python start.py --live` |
 | **Animated explainers** of every model: latency, energy, the fog queue, the city, NSGA-II | the pages in [`visual/`](visual/README.md); download one and open it in a browser |
 | **The paper** | [`paper/v1/main.pdf`](paper/v1/main.pdf) |
 
@@ -100,7 +120,7 @@ links shaped with `tc netem`, to measure how far the simulation is from a runnin
 | [`paper/`](paper/README.md) | the LaTeX paper; its plots are generated from the result files |
 | [`visual/`](visual/README.md) | the animated explainers |
 
-New to the code? [`READ.md`](READ.md) is a reading guide that takes you through it in order.
+New to the code? [`docs/CODE.md`](docs/CODE.md) follows one task through it, file by file.
 
 ## Reproduce
 
