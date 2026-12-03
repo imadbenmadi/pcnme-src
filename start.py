@@ -1,4 +1,4 @@
-"""Start the PCNME website (the viewer) with one command. See READ.md.
+"""Start the PCNME website (the viewer) with one command. See docs/CODE.md.
 
 uv run python start.py            the website: VFC, LuST, testbed runs, training (no live run)
 uv run python start.py --live     the same, plus a live testbed run (Docker Desktop must be running)

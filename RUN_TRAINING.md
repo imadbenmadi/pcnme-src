@@ -1,10 +1,25 @@
-# Training, evaluation and the testbed
+# Running the experiments yourself
 
-All commands run from the repository root. Outputs go to `data/<map>/` (the layout is defined in
-`src/pcnme/paths.py` and described in `data/DATA.md`). Each script prints its plan and an estimate, then waits
-for Enter (`--yes` skips the prompt). Every script is resumable: rerunning the same command continues where it
-stopped. A script refuses to mix its outputs with those of another config or commit; `--fresh` archives the old
-outputs to `data/_archive/` and starts again.
+You do not need to run anything to see the results: the
+[online viewer](https://imadbenmadi.github.io/pcnme-history-viewer/) replays the runs, and the
+[dataset](https://doi.org/10.5281/zenodo.24500522) holds every log. This page is for rerunning them, to check a
+number, change a setting or try a new method.
+
+Everything below ran on one desktop (Intel i7-6850K, GTX 1070, Windows 10). Plan for this:
+
+| Step | Command | Time |
+| --- | --- | --- |
+| Check that everything works | the smoke checks below | 2–3 minutes each |
+| Train every method on the grid map | `train.py --maps vfc` | about 36 hours |
+| Evaluate them (960 runs) | `evaluate.py --maps vfc` | about 5.5 hours |
+| The same on Luxembourg (LuST) | `--maps lust` | longer: NSGA-II alone took 41 hours |
+| The Docker testbed | `run_testbed.py --maps vfc` | about 13 hours |
+
+You can stop any script and run the same command again: it continues where it stopped. Each one first prints its
+plan and an estimate and waits for Enter (`--yes` skips that). Outputs go to `data/<map>/`
+([`data/DATA.md`](data/DATA.md) says what each file is). A script refuses to mix its outputs with those of another
+config or commit; `--fresh` moves the old ones to `data/_archive/` and starts again. All commands run from the
+repository root.
 
 ## Setup
 

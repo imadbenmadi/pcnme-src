@@ -6,6 +6,9 @@
 
 The folder holds the page (static/), every chosen replay pre-built and gzipped (data/), and serve.py
 (standalone.py: standard library only). On the other machine: python serve.py.
+
+The same folder is a static site: its root index.html reads data/ directly (static/js/core/api.js), so a host
+with no server shows the replays (GitHub Pages: https://imadbenmadi.github.io/pcnme-history-viewer/).
 """
 
 from __future__ import annotations
@@ -24,6 +27,8 @@ from pcnme.viewer.sources.base import Registry, ReplaySource
 
 HERE = Path(__file__).parent
 DEFAULT_OUT = REPO.parent / "pcnme-history-viewer"
+ONLINE = "https://imadbenmadi.github.io/pcnme-history-viewer/"
+IMAGE = "https://raw.githubusercontent.com/imadbenmadi/pcnme-src/main/docs/img/viewer-compare-s3.png"
 
 ZENODO = "https://zenodo.org/badge/DOI/10.5281/zenodo"
 BADGES = (
@@ -32,12 +37,24 @@ BADGES = (
 )
 README = """# PCNME results viewer
 
-Interactive replays of the PCNME experiments: every scenario and method on the VFC grid and LuST maps
-(seeds {seeds}) and the Docker testbed runs. Exported {date}.
+Replays of the PCNME experiments, as they happened: cars moving through the fog zones, every task
+travelling to where it was placed and coming back on time, late or not at all, the queues filling, the
+agent's decisions. Every scenario and method on the VFC grid and on real Luxembourg traffic (LuST), seeds
+{seeds}, and the Docker testbed runs. Everything on screen comes from the runs' logs; nothing is simulated
+in the page. Exported {date}.
 
 {badges}
 
-## Run
+**Open it in the browser: [{online}]({online})** (nothing to install).
+[This link]({online}#vfc/S3/pcnme/3000/fast/greedy) plays PCNME next to Greedy under overload (scenario S3).
+
+![PCNME and Greedy side by side]({image})
+
+Click a zone, a car or a task to see its details. **Keys:** Space play/pause · arrow keys step ·
+`[` `]` speed · H hide the bar · F full screen · Esc close the panel. The address keeps the selection, so a
+view can be shared as a link.
+
+## Run it on your machine
 
 Requires Python 3.9 or newer; nothing else is installed.
 
@@ -46,15 +63,12 @@ Requires Python 3.9 or newer; nothing else is installed.
 | Start | double-click `start.bat` | `./start.sh` |
 | Stop | double-click `stop.bat` | `./stop.sh` |
 
-The viewer opens at http://127.0.0.1:8765. Example: `#vfc/S3/pcnme/3000/fast/greedy` shows PCNME next to
-Greedy in scenario S3.
-
-**Keys:** Space play/pause · arrow keys step · `[` `]` speed · H hide the bar · F full screen ·
-Esc close the panel.
+It opens at http://127.0.0.1:8765.
 
 ## Source
 
-Generated from [pcnme-src](https://github.com/imadbenmadi/pcnme-src) with
+PCNME is the MSc thesis of Imed-eddin Benmadi (ELTE, supervised by Ali Abosinnee). The code, the paper and how
+it all works: [pcnme-src](https://github.com/imadbenmadi/pcnme-src). This folder was generated from it with
 `uv run python -m pcnme.viewer.export`. Code: MIT. Data: CC BY 4.0.
 """
 
@@ -67,6 +81,22 @@ LAUNCHERS = {  # double-click on Windows; ./start.sh elsewhere
 }
 
 
+def static_page() -> str:
+    """static/index.html for the folder's root: paths under static/, and the meta that makes api.js read data/
+    (its static mode)."""
+    page = (HERE / "static" / "index.html").read_text(encoding="utf-8")
+    edits = (
+        ('href="css/', 'href="static/css/'),
+        ('src="js/', 'src="static/js/'),
+        ("<title>", '<meta name="pcnme-data" content="data/">\n  <title>'),
+    )
+    for old, new in edits:
+        if old not in page:
+            raise ValueError(f"static/index.html changed: {old!r} not found")
+        page = page.replace(old, new)
+    return page
+
+
 def export(out: Path, seeds: set[int] | None, registry: Registry | None = None, log: bool = True) -> int:
     """Write the folder; returns the number of runs. seeds=None: every seed (testbed runs always go)."""
     out.mkdir(parents=True, exist_ok=True)
@@ -74,6 +104,8 @@ def export(out: Path, seeds: set[int] | None, registry: Registry | None = None, 
         shutil.rmtree(out / "static")
     shutil.copytree(HERE / "static", out / "static")
     shutil.copy2(HERE / "standalone.py", out / "serve.py")
+    (out / "index.html").write_text(static_page(), encoding="utf-8")
+    (out / ".nojekyll").write_bytes(b"")  # GitHub Pages: serve the files as they are
     for name, text in LAUNCHERS.items():
         (out / name).write_bytes(text.encode())
     registry = registry or default_registry()
@@ -108,7 +140,8 @@ def export(out: Path, seeds: set[int] | None, registry: Registry | None = None, 
     (data / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
     label = "all" if seeds is None else ", ".join(map(str, sorted(seeds)))
     (out / "README.md").write_text(
-        README.format(date=time.strftime("%d %b %Y"), seeds=label, badges=BADGES), encoding="utf-8"
+        README.format(date=time.strftime("%d %b %Y"), seeds=label, badges=BADGES, online=ONLINE, image=IMAGE),
+        encoding="utf-8",
     )
     return n
 

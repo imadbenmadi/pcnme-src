@@ -1,4 +1,4 @@
-"""Stop everything PCNME runs on this machine: containers, networks, the entry points, the ports. See READ.md.
+"""Stop everything PCNME runs on this machine: containers, networks, entry points, ports (docs/CODE.md).
 
 uv run python stop_all.py [--images] [--volumes] [--dry-run]
 """

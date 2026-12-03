@@ -1,19 +1,27 @@
 # PCNME viewer
 
+The viewer replays a finished run as it happened: the cars moving, each task travelling to where it was placed and
+coming back on time, late or not at all, the queues filling, the WAN pipe, the agent's decisions. Two runs on the
+same seed can play side by side. Everything on screen comes from the run's logs ([METRICS.md](../../../docs/METRICS.md));
+nothing is simulated in the page.
+
+**Online:** [imadbenmadi.github.io/pcnme-history-viewer](https://imadbenmadi.github.io/pcnme-history-viewer/)
+(seed 3000 of every run, and the testbed runs).
+
+![PCNME and Greedy side by side](../../../docs/img/viewer-compare-s3.png)
+
+On your machine it also shows every seed, the training curves of a `train.py` that is running, and live testbed
+runs:
+
 ```bash
 uv run python view.py            # http://127.0.0.1:8765, opens the browser
 uv run python view.py --port 9000 --no-browser
 ```
 
-It replays finished runs: every scenario, method and seed under `data/<map>/results/runs/`, and the
-testbed runs under `data/<map>/testbed/results/`. Two runs on the same seed can be compared side by side. Everything
-on screen comes from a run's logs (METRICS.md); nothing is simulated in the page.
-
-It shows what exists and says what does not. In fast mode the picker lists the whole design (every scenario,
-method and seed, from `/api/status`); a choice without a run is marked "not evaluated" or "not trained" and its
-pane explains why (for example a scenario being rerun, QUESTIONS Q60). A trace map with traces but no results
-(LuST before its training) shows a traffic preview per time of day: the crop's real roads, the zones and SUMO's
-vehicles, with no tasks. A map with neither is listed "in development".
+It lists the whole design and says what is missing. The picker shows every scenario, method and seed; a choice
+without a run is marked "not evaluated" or "not trained", and its pane says why (for example a scenario being
+rerun, QUESTIONS Q60). A trace map with traces but no results (LuST before its training) shows a traffic preview:
+the real roads, the zones and SUMO's vehicles, with no tasks. A map with neither is listed "in development".
 
 No build step and no new dependency: a standard-library HTTP server and plain ES modules with Canvas 2D.
 
@@ -28,6 +36,14 @@ The folder holds the page, the replays pre-built and gzipped, and `serve.py` (`s
 only). Copy it anywhere and run `python serve.py`; on Windows, double-click `start.bat` to open it and `stop.bat` to stop it
 (`start.sh` and `stop.sh` elsewhere). No repository, uv or packages are needed.
 Export again after new runs; replays already in the folder are kept.
+
+The same folder is also a static website. Its root `index.html` sets `<meta name="pcnme-data" content="data/">`,
+which makes `core/api.js` read the exported files directly and unzip the replays in the browser
+(`DecompressionStream`), so it needs no server. That is how it is hosted on GitHub Pages: push the folder to a
+repository and turn on Pages (Settings → Pages → Deploy from a branch, `main`, `/ (root)`). Pages allows 1 GB per
+site and 100 MB per file, which fits seed 3000 (about 160 MB). Every seed (several GB) needs a bigger static host
+such as Cloudflare R2 or Hugging Face; the files are the same. Live runs and training curves need the local
+server and are not exported.
 
 ## Layout
 
@@ -45,7 +61,7 @@ viewer/
     index.html, css/style.css
     js/main.js           the shell: source switcher, view by kind, clock, panel, keyboard
     js/core/             no DOM views here
-      api.js             fetch helpers for the API
+      api.js             fetch helpers: the server's API, or the exported files (static mode)
       sources.js         page-side adapters, one per source kind (replay now)
       model.js           the city-model contract every view reads, and ReplayModel
       clock.js           play / pause / speed / seek; views draw "the state at clock.t"
