@@ -1,0 +1,134 @@
+% =====================================================================
+\section{Experimental Setup}\label{sec:setup}
+% =====================================================================
+
+This section describes how PCNME was evaluated: where its numbers come from (\cref{sec:setup-cal}), the simulated city (\cref{sec:setup-env}), the six scenarios (\cref{sec:setup-scen}), how scenarios, seeds and runs relate (\cref{sec:setup-seeds}), the eight methods (\cref{sec:setup-methods}), the budgets and metrics (\cref{sec:setup-metrics}) and the testbed (\cref{sec:setup-testbed}).
+
+\subsection{Calibration}\label{sec:setup-cal}
+Run times and energies were measured on an NVIDIA GTX~1070 (FP32) with 300 frames of BDD100K~\cite{yu2020bdd} and YOLOv8 models~\cite{ultralytics2023}, with two inference streams running at once as on a fog node with two GPU slots. A run includes decoding, pre-processing, inference and post-processing. As JPEG (quality 80) the frames are \SI{76}{\kilo\byte} on average (\SIrange{34}{127}{\kilo\byte} between the 5th and 95th percentiles). Plate reading (T4) runs the detector and a text recogniser on up to three crops. Cloud run times use the published A100 inference times of the same models~\cite{ultralytics2023} plus the measured decoding and processing steps. The dynamic power of a fog GPU slot was measured with NVML: 40.5, 42.4, 31.2 and \SI{58.3}{\watt} for T1, T3, T4 and T2. The power of a CPU slot, \SI{41.7}{\watt}, is estimated from the processor's power rating, because the machine offers no direct measurement.
+
+\subsection{Environment}\label{sec:setup-env}
+A discrete-event simulator runs the same zone, vehicle and cloud code as the testbed of \cref{sec:setup-testbed}, with a seeded random stream for every source of randomness, so the same configuration and seed give a bit-identical run. Four zones of radius \SI{350}{\metre}~\cite{yin2026} cover a $1.2 \times \SI{1.2}{\kilo\metre}$ area with 200 vehicles (\cref{fig:map}). Adjacent centres are \SI{600}{\metre} apart, so neighbouring circles overlap by \SI{100}{\metre} for handover, and every zone has the other three as neighbours. Forty percent of the load passes through zone z1, which makes it a hotspot at 1.6 times the mean load; without uneven load, sending a task to a neighbour would never be needed. A fifth zone position at the centre stays off in all reported runs. \Cref{tab:env} lists the other parameters.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig-map.tex}
+\caption{The evaluation area: $1.2 \times \SI{1.2}{\kilo\metre}$ with roads every \SI{200}{\metre} (VFC grid), four zones of radius \SI{350}{\metre}, and z1 as the hotspot. The LuST map uses the same zone layout on a crop of central Luxembourg.}
+\label{fig:map}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Environment parameters.}
+\label{tab:env}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{7.1cm}@{}}
+\toprule
+Part & Value \\
+\midrule
+Area, zones & $1.2\times\SI{1.2}{\kilo\metre}$; 4 zones, radius \SI{350}{\metre}; 200 vehicles \\
+Speeds & low: \{10, 20, 25, 40\}\,km/h; high: \{30, 40, 50, 60\}\,km/h \\
+Radio & \SI{40}{\mega\hertz}, \SI{1}{\watt}, 5\,+\,\SI{5}{dBi}, \SI{5.9}{\giga\hertz}; 540--\SI{930}{\mega\bit\per\second}; delay 1--\SI{5}{\milli\second} \\
+Backhaul & \SI{1}{\giga\bit\per\second} per zone; delay 1--\SI{5}{\milli\second} \\
+WAN & about \SI{36}{\mega\bit\per\second}, shared; delay 25--\SI{100}{\milli\second} each way \\
+Fog node & 2 GPU slots and 2 CPU slots; queues of 32 (GPU) and 16 (CPU) \\
+Cloud & 32 GPU and 32 CPU slots; PUE 1.1 \\
+State & every \SI{100}{\milli\second}; stale after \SI{300}{\milli\second} \\
+Retries & 1 for a hard task, 2 for a soft task \\
+Run & \SI{60}{\second} per episode or evaluation run \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two maps are used. The \emph{grid} is the road grid of the VFC environment~\cite{toopchinezhad2024}, with random turns, traffic lights and random stops. \emph{LuST} is a $1.2\times\SI{1.2}{\kilo\metre}$ crop of the Luxembourg SUMO scenario~\cite{codeca2015,lopez2018}: SUMO runs once per time of day, and its vehicle trajectories, recorded every \SI{100}{\milli\second}, are replayed. The grid is simple and controlled; LuST has real streets, real routes and real traffic peaks.
+
+\subsection{Scenarios}\label{sec:setup-scen}
+Scenarios are defined by load, not by the number of vehicles. The fog load is the arrival rate per zone $\lambda_{\mathrm{zone}}$ times the mean GPU run time of the task mix, \SI{46.3}{\milli\second}, divided by the number of GPU slots:
+\begin{equation}\label{eq:rho}
+\rhofog = \frac{\lambda_{\mathrm{zone}} \cdot \Trun_{\mathrm{mix}}}{c_{\mathrm{GPU}}} .
+\end{equation}
+It is the share of time the GPU slots would be busy if every task ran on its anchor's GPU. Below 1 the queues keep up; above 1 they grow without limit. With two GPU slots, $\rhofog = 0.9$ means 38.9 tasks per second per zone. The WAN bandwidth is set so that its load equals $\rhofog$ when every cloud-eligible task is sent to the cloud. \Cref{tab:scen} lists the six scenarios.
+
+\begin{table*}[t]
+\centering
+\caption{The six scenarios. All use the same task mix (\cref{tab:tasks}) and 200 vehicles. Tasks per window: the number of tasks in the 2-second NSGA-II windows of \cref{sec:expert-window} on the grid and on LuST.}
+\label{tab:scen}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c c l l l c c l@{}}
+\toprule
+& & Tasks/s & & & & LuST & Tasks per window & \\
+Scenario & $\rhofog$ & per zone & Deadlines & Mobility & Fog nodes & time & grid / LuST & What it tests \\
+\midrule
+S1 Light & 0.5 & 21.6 & loose & low & 4 GPU nodes & 11:00 & 163--191 / 126--210 & every method should work \\
+S2 Critical & 0.9 & 38.9 & loose & low & 4 GPU nodes & 15:00 & 294--341 / 187--375 & queues start to matter \\
+S3 Overload & 1.5 & 64.9 & loose & low & 4 GPU nodes & 08:00 & 507--534 / 841--969 & more work than the fog can do \\
+S4 Tight & 0.9 & 38.9 & tight & low & 4 GPU nodes & 15:00 & 277--344 / 272--338 & feasibility separates methods \\
+S5 Mobility & 0.9 & 38.9 & tight & high & 4 GPU nodes & 08:00 & 260--342 / 317--356 & vehicles leave zones sooner \\
+S6 Mixed fog & 0.9 & 38.9 & loose & low & 2 GPU, 2 CPU & 15:00 & 276--335 / 192--337 & unequal nodes \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\emph{S1} is a sanity check: the fog has capacity to spare. \emph{S2} brings the load close to capacity, so queues start to shape latency. \emph{S3} offers 1.5 times more GPU work than the fog can run; some tasks must go to neighbours or be dropped, and this is where placement matters most. \emph{S4} keeps the load of S2 but tightens every deadline (\cref{tab:tasks}); a clip (T2) now becomes a boulder, and a frame has only \SI{50}{\milli\second}. \emph{S5} adds faster vehicles to S4, so the exit time matters. \emph{S6} keeps the load and deadlines of S2 but gives zones z2 and z4 CPU-only nodes, which run a frame three times slower at three times the energy. On LuST the times of day set the traffic: 11:00 for S1, the 08:00 peak for S3 and S5, and 15:00 otherwise. S6 was first run with tight deadlines; every method then sat near the same capacity ceiling, so S6 was re-run with loose deadlines, and the loose version is reported.
+
+\subsection{Scenarios, seeds and runs}\label{sec:setup-seeds}
+A \emph{scenario} is a recipe: the load, the deadlines, the speeds and the fog hardware. A \emph{seed} is one random draw of that recipe: which vehicle drives where, when each task arrives, of which type, how long each run takes, and every link delay. The same scenario with the same seed gives the same run, so all methods are compared on exactly the same tasks. A \emph{run} (or training \emph{episode}) lasts \SI{60}{\second}. The seeds are split into three disjoint ranges (\cref{tab:seeds}), so the agent is never evaluated on traffic it learned from or that the expert planned.
+
+\begin{table}[t]
+\centering
+\caption{Seed ranges. Every stage uses its own seeds.}
+\label{tab:seeds}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Seeds & Stage & Used \\
+\midrule
+1000--1999 & NSGA-II windows, demonstrations & 6 windows per scenario \\
+2000--2999 & training episodes & one seed per 60\,s episode \\
+3000--3999 & evaluation & 3000--3019 (simulation), 3000--3004 (testbed) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Methods}\label{sec:setup-methods}
+Every learning method runs its own algorithm in the anchor's seat, with the same 48 inputs, six actions, masks, reward, time-based discount and training budget. The baselines are therefore reimplementations of their algorithms in our setting, not of their original systems. \Cref{tab:methods} lists the eight methods. Two of them are ablations of PCNME and form the ablation study of \cref{sec:res-ablation}.
+
+\begin{table}[t]
+\centering
+\caption{The eight methods. A1 and A2 are ablations of PCNME.}
+\label{tab:methods}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.95cm} >{\raggedright\arraybackslash}p{3.55cm} >{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+Method & Algorithm & Role \\
+\midrule
+PCNME & D3QN, DQfD on NSGA-II front plans, then online & the proposal \\
+D3QN + greedy demos & the same, with greedy plans as the expert & A2: is the knee a better teacher? \\
+D3QN (scratch) & the same network, no pretraining & A1: what does pretraining add? \\
+VFC PPO~\cite{toopchinezhad2024,schulman2017} & PPO actor-critic & open vehicular baseline \\
+Tang \& Wong~\cite{tang2022} & dueling double DQN, LSTM over the last 10 inputs & offloading DQN \\
+QECO~\cite{rahmaty2025} & its D3QN and LSTM design & energy-aware DQN \\
+Greedy & earliest estimated finish among the unmasked options, ties by energy & strong rule; also the A2 expert \\
+Random & uniform among the unmasked options & floor \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Budgets, metrics and statistics}\label{sec:setup-metrics}
+NSGA-II planned 6 windows per scenario with a population of 40 for 20 generations (\cref{sec:expert-search}). Each learning method was trained for one million decisions per scenario and map, with one agent per scenario and map; generalisation to an unseen scenario is not tested. Each method was then evaluated on 20 seeds per scenario and map, which makes 960 runs per map.
+
+We report the share of tasks delivered on time, late, dropped or failed; the latency $L$ (mean and 99th percentile); the dynamic energy per task; and the share of placements a full node refused. For cold start we report the on-time share of each training episode, about \num{15000} decisions under overload, and the number of decisions until the on-time share of the last \num{1000} tasks of an evaluation run stays at or above \SI{95}{\percent} until its end. For NSGA-II we report the hypervolume of each front relative to that of the greedy plan alone. Means are given with 95\,\% Student $t$ intervals, and every comparison with PCNME is a paired $t$ test over the same seeds.
+
+\subsection{Testbed}\label{sec:setup-testbed}
+To measure how far the simulation is from a running system, the same code also runs on a Docker testbed with real MQTT (EMQX) and HTTP over links shaped with \texttt{tc netem} (\cref{fig:testbed}). Every testbed run has a fast-mode twin with the same scenario, method, seed and fleet. Because the testbed runs in real time on one PC, it uses 40 vehicles, 60-second runs and 5 seeds, on the grid only.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig-testbed.tex}
+\caption{The Docker testbed as run: two vehicle containers with 20 virtual vehicles each, four zones, an EMQX broker, a WAN gateway and the cloud. The three shaped networks carry the radio, backhaul and WAN traffic of \cref{tab:env}; test equipment uses an unshaped management network that no decision depends on.}
+\label{fig:testbed}
+\end{figure}

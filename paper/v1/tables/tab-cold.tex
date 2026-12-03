@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{Cold start under overload (S3). On-time share (\%) in the first training episode and over the last 10 episodes of one million decisions. Right: evaluation runs on the grid in which the on-time share of the last 1\,000 tasks stays at or above 95\,\% until the end, and the median number of decisions until it does.}
+\label{tab:cold}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{l rr rr rr}
+\toprule
+& \multicolumn{2}{c}{Grid} & \multicolumn{2}{c}{LuST} & \multicolumn{2}{c}{Grid, stable}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Method & First & Last 10 & First & Last 10 & Runs & Decisions \\
+\midrule
+PCNME & 89.8 & 96.3 & 51.2 & 53.0 & 17/20 & 1\,001 \\
+D3QN + greedy & 88.3 & 96.1 & 46.9 & 53.2 & 14/20 & 1\,003 \\
+D3QN scratch & 79.3 & 87.2 & 40.4 & 51.7 & 3/20 & 14\,841 \\
+VFC PPO & 83.0 & 90.0 & 44.4 & 47.0 & 2/20 & 14\,095 \\
+Tang \& Wong & 78.5 & 81.6 & 43.4 & 47.6 & 1/20 & 14\,384 \\
+QECO & 77.7 & 82.0 & 42.3 & 48.3 & 1/20 & 14\,624 \\
+\bottomrule
+\end{tabular}
+\end{table}

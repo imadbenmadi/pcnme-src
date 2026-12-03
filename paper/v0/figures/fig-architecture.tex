@@ -1,0 +1,60 @@
+% Architecture of PCNME, redrawn for print from page 1 of PCNME-V4.excalidraw (same parts, colours and flows).
+\definecolor{carC}{HTML}{FFF3BF}\definecolor{apC}{HTML}{D0EBFF}\definecolor{inC}{HTML}{FFE8CC}
+\definecolor{agC}{HTML}{FFE3E3}\definecolor{exC}{HTML}{D3F9D8}\definecolor{metC}{HTML}{E7F5FF}
+\definecolor{clC}{HTML}{E5DBFF}\definecolor{edgeC}{HTML}{495057}\definecolor{resC}{HTML}{2B8A3E}\definecolor{ctlC}{HTML}{1971C2}
+\begin{tikzpicture}[
+  font=\scriptsize, >={Stealth[length=1.8mm]},
+  box/.style={draw=edgeC, rounded corners=2pt, align=center, inner sep=2.5pt, line width=0.5pt, text width=#1},
+  box/.default=2.5cm,
+  lab/.style={font=\tiny, text=edgeC, align=center, fill=white, inner sep=1pt},
+  data/.style={->, line width=0.6pt, draw=edgeC},
+  res/.style={->, line width=0.6pt, draw=resC, dashed},
+  ctl/.style={->, line width=0.5pt, draw=ctlC, densely dotted}]
+\def\ca{3.0}\def\cb{6.1}\def\cc{9.2}\def\ra{1.7}\def\rb{0}\def\rc{-1.75}\def\cr{14.6}\def\cw{11.9}
+
+% vehicle
+\node[box=1.75cm, fill=carC] (car) at (-0.35,\rb) {\textbf{Vehicle}\\camera tasks\\($S$, $D$, class)\\GPS every 100 ms};
+
+% the anchor zone
+\node[box, fill=apC] (ap) at (\ca,\ra) {\textbf{Access point}\\radio upload, shared airtime};
+\node[box, fill=inC] (intake) at (\cb,\ra) {\textbf{Intake}\\deadline $d_A$ on own clock};
+\node[box, fill=inC] (tof) at (\cc,\ra) {\textbf{TOF-Broker}\\boulder if $\bar{T}^{\mathrm{run}}_{\mathrm{strong}} \ge 0.8\,D$};
+\node[box, fill=white] (store) at (\ca,\rb) {\textbf{State store}\\neighbours' state;\\predictor: $T_{\mathrm{exit}}$, next zone};
+\node[box, fill=agC] (mask) at (\cb,\rb) {\textbf{Masks}\\empty, offline, stale, full;\\deadline test};
+\node[box, fill=agC, line width=1pt] (agent) at (\cc,\rb) {\textbf{D3QN agent}\\48 inputs $\to$ 6 options:\\here, Nb1--4, cloud};
+\node[box, fill=white] (replay) at (\ca,\rc) {\textbf{Replay, trainer}\\demonstrations kept};
+\node[box=5.3cm, fill=exC] (exec) at ({(\cb+\cc)/2},\rc) {\textbf{Fog node}: GPU queue $\to$ 2 GPU slots, CPU queue $\to$ 2 CPU slots;\\hard tasks first, then earliest deadline};
+\begin{scope}[on background layer]
+  \node[draw=edgeC, rounded corners=4pt, fill=gray!5, fit=(ap)(tof)(replay)(exec), inner sep=5pt,
+        label={[font=\scriptsize\bfseries, anchor=south west, inner sep=1pt]north west:Fog zone, anchor of the task}] (zone) {};
+\end{scope}
+
+% right column
+\node[box=2.6cm, fill=metC] (broker) at (\cr,\ra) {\textbf{MQTT broker} (metro edge)\\state, results, confirmations};
+\node[box=2.6cm, fill=apC!60] (nb) at (\cr,\rb) {\textbf{Neighbour zones}\\up to 4, same parts};
+\node[box=2.6cm, fill=clC] (cloud) at (\cr,\rc) {\textbf{Cloud}\\many slots, never full};
+\node[box=1.5cm, fill=white] (wan) at (\cw,\rc) {\textbf{WAN}\\25--100 ms\\36 Mbit/s};
+
+% task data
+\draw[data] (car.north) |- node[lab, pos=0.75] {upload} (ap.west);
+\draw[data] (ap) -- (intake);
+\draw[data] (intake) -- (tof);
+\draw[data] (tof.south) -- ++(0,-0.22) -| node[lab, pos=0.25] {pebble} (mask.north);
+\draw[data] (store) -- (mask);
+\draw[data] (mask) -- (agent);
+\draw[data] (agent.south) -- node[lab, right, pos=0.5] {here} (agent.south |- exec.north);
+\draw[data] ($(agent.east)+(0,0.12)$) -- node[lab, above, pos=0.5] {to Nb$k$ (HTTP)} ($(nb.west)+(0,0.12)$);
+\draw[data] ($(agent.east)+(0,-0.15)$) -| (wan.north);
+\draw[data] (wan) -- (cloud);
+\draw[data] (tof.north) -- ++(0,0.55) -| node[lab, pos=0.2] {boulder} ($(wan.north)+(-0.35,0)$);
+
+% learning
+\draw[ctl] (exec.west) -- (replay.east);
+\draw[ctl] (replay.north) -- ++(0,0.45) -| node[lab, pos=0.3] {weights} ($(agent.south)+(-0.6,0)$);
+
+% results and state
+\draw[res] (exec.south) -- ++(0,-0.35) -| node[lab, pos=0.32] {result, published once by the executor} ($(broker.east)+(0.45,0)$) -- (broker.east);
+\draw[res] (cloud.east) -- ++(0.45,0);
+\draw[ctl] (nb.north) -- node[lab] {state 100 ms} (broker.south);
+\draw[res] (broker.north) -- ++(0,0.95) -| node[lab, pos=0.3] {result, delivered by the zone that serves the vehicle at that moment} (car.north west);
+\end{tikzpicture}

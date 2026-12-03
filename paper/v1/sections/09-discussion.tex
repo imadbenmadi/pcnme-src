@@ -1,0 +1,20 @@
+% =====================================================================
+\section{Discussion and Limitations}\label{sec:discussion}
+% =====================================================================
+
+The results support one claim strongly and a second one in part. Pretraining on demonstrations removes most of the cold start, on both maps and in every loaded scenario (\cref{sec:res-cold,sec:res-ablation}). The knee expert is a better teacher than the greedy rule on the grid under overload and under tight deadlines, but not on real traffic at the morning peak. Five limits bound these claims.
+
+\paragraph*{A small budget}
+NSGA-II ran with a population of 40 for 20 generations on 6 windows per scenario, about one fortieth of the design budget of 100, 100 and 20. In S4, S5 and at the LuST peak, many windows ended with one or two distinct plans, so the expert there rests on few plans. Several learners were also still improving after one million decisions (\cref{fig:training}), so the ranking of the learned methods may change with longer training.
+
+\paragraph*{A clairvoyant expert}
+A plan is evaluated on the window's actual future arrivals and run times, which the agent never sees. Some expert actions therefore have reasons that are not in the agent's inputs. The temporal-difference terms and online learning correct for this only in part.
+
+\paragraph*{One weight for a whole map}
+The knee weights of the windows range from near zero to almost one (\cref{fig:kneew}), and one median $w^*$ summarises them. A weight per scenario, or an agent conditioned on the weight, would follow the trade-off more closely; the demonstrations already carry their own weights $w_p$, so this needs no new data.
+
+\paragraph*{Partial ablations}
+The ablation study covers the two central ideas: pretraining (A1) and the choice of expert (A2). It does not measure the contribution of the mobility inputs, the neighbour options, the TOF-Broker, the individual DQfD loss terms or the time-based discount. A fixed weight of 0.5 instead of $w^*$ would also test whether the knee weight matters, and is a natural third ablation.
+
+\paragraph*{Simulation and testbed}
+The main results come from simulation with measured run times. The testbed is small (40 vehicles, one PC, 5 seeds) and shows a large gap that is only partly explained, so the simulated numbers should be read as an upper bound for a real deployment. The testbed covers the grid only.

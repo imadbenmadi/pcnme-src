@@ -1,0 +1,36 @@
+% Fig.: from a window of traffic to a plan and its score. Top: one NSGA-II window is a short run of its own with its
+% own seed; only the tasks that arrive between 5 s and 7 s are genes. Bottom: one gene per task; a plan is one
+% simulation of the window and becomes one point (f1, f2). Real counts are those of the grid, S2, window 0.
+\begin{tikzpicture}[x=0.98cm,y=1cm]
+% ---- timeline
+\fill[paper] (0,0) rectangle (5.0,0.55);
+\fill[cGreedyDemo!22] (5.0,0) rectangle (7.0,0.55);
+\fill[paper] (7.0,0) rectangle (8.4,0.55);
+\draw[rule] (0,0) rectangle (8.4,0.55);
+\node[plab] at (2.5,0.39) {warm-up, 5 s};
+\node[plab] at (2.5,0.16) {greedy fills queues and pipes};
+\node[plab] at (6.0,0.39) {\textbf{window}, 2 s};
+\node[plab] at (6.0,0.16) {294 tasks $=$ genes};
+\node[plab] at (7.7,0.39) {settle};
+\node[plab] at (7.7,0.16) {greedy};
+\foreach \t in {0,1,...,8} {\draw[ink, line width=0.3pt] (\t,0) -- ++(0,-0.08) node[plab, below] {\t\,s};}
+% arrival ticks inside the window
+\foreach \x in {5.05,5.12,5.2,5.26,5.37,5.41,5.5,5.58,5.62,5.71,5.8,5.86,5.93,6.02,6.1,6.15,6.27,6.33,6.4,6.47,6.55,6.61,6.7,6.78,6.84,6.93}
+  \draw[cGreedyDemo, line width=0.5pt] (\x,0.55) -- ++(0,0.12);
+\node[pnote, anchor=west] at (0,0.85) {one window $=$ one short run with its own seed (here 1100)};
+% ---- genes and plan
+\begin{scope}[shift={(0,-1.55)}]
+  \node[plab, anchor=east] at (-0.05,0.27) {plan $\mathbf a$};
+  \foreach \g [count=\i] in {0,0,1,0,5,0,0,2,0,0,1,0,0,0,3,0,0,5} {
+    \pgfmathsetmacro{\c}{{"front","cGreedyDemo","cScratch","cPPO","cTang","cQECO"}[\g]}
+    \fill[\c] ({0.27*(\i-1)},0.05) rectangle ++(0.24,0.44);
+    \node[font=\tiny, text=white] at ({0.27*(\i-1)+0.12},0.27) {\g};
+  }
+  \node[plab, anchor=west] at (4.85,0.27) {$\cdots$ 294 genes};
+  \draw[decorate, decoration={brace, amplitude=3pt, mirror}, ink, line width=0.4pt] (0.54,-0.02) -- (0.78,-0.02);
+  \node[plab, anchor=north, align=center] at (0.66,-0.1) {gene $a_3=1$:\\task 3 to Nb1};
+  \node[plab, anchor=north west, align=left] at (1.6,-0.08) {gene values: 0 here; 1--4 neighbour\\zone Nb1--Nb4; 5 cloud};
+  \draw[flow] (6.45,0.27) -- node[plab, above] {simulate} (7.4,0.27);
+  \node[plab, anchor=west, align=left] at (7.4,0.27) {one point\\$(f_1,f_2)$};
+\end{scope}
+\end{tikzpicture}

@@ -1,0 +1,25 @@
+% Testbed against its fast-mode twin (same scenario, method, seed and 40-car fleet), VFC grid, mean of 5 seeds.
+% Hollow: fast mode; filled: testbed; the vertical bar is the gap (data/*-twin-vfc.csv).
+\pgfplotstableread[col sep=comma]{data/testbed-twin-vfc.csv}\tbtab
+\pgfplotstableread[col sep=comma]{data/fast-twin-vfc.csv}\fasttab
+\pgfplotstablecreatecol[copy column from table={\fasttab}{pcnme}]{fpcnme}\tbtab
+\pgfplotstablecreatecol[copy column from table={\fasttab}{greedy}]{fgreedy}\tbtab
+\pgfplotstablecreatecol[copy column from table={\fasttab}{d3qn-greedy}]{fdemo}\tbtab
+\begin{tikzpicture}
+\begin{axis}[pcnme axis, width=\columnwidth, height=4.8cm, xmin=0.5, xmax=6.5, ymin=0, ymax=104,
+  xtick={1,...,6}, xticklabels={S1,S2,S3,S4,S5,S6}, ylabel={on time (\%)},
+  legend columns=3, legend style={at={(0.5,1.02)}, anchor=south},
+  error bars/y dir=plus, error bars/y explicit, error bars/error mark=none]
+  \addplot[only marks, mark=*, mark size=1.8pt, cPCNME, error bars/error bar style={cPCNME, line width=0.6pt}]
+    table[x expr=\thisrow{x}-0.22, y=pcnme, y error expr=\thisrow{fpcnme}-\thisrow{pcnme}] {\tbtab};
+  \addplot[only marks, mark=square*, mark size=1.6pt, cGreedyDemo, error bars/error bar style={cGreedyDemo, line width=0.6pt}]
+    table[x expr=\thisrow{x}, y=d3qn-greedy, y error expr=\thisrow{fdemo}-\thisrow{d3qn-greedy}] {\tbtab};
+  \addplot[only marks, mark=star, mark size=2.2pt, cGreedy, error bars/error bar style={cGreedy, line width=0.6pt}]
+    table[x expr=\thisrow{x}+0.22, y=greedy, y error expr=\thisrow{fgreedy}-\thisrow{greedy}] {\tbtab};
+  \legend{PCNME, D3QN + greedy demos, Greedy}
+  \addplot[only marks, mark=o, mark size=1.8pt, cPCNME] table[x expr=\thisrow{x}-0.22, y=fpcnme] {\tbtab};
+  \addplot[only marks, mark=square, mark size=1.6pt, cGreedyDemo] table[x expr=\thisrow{x}, y=fdemo] {\tbtab};
+  \addplot[only marks, mark=o, mark size=1.8pt, cGreedy] table[x expr=\thisrow{x}+0.22, y=fgreedy] {\tbtab};
+  \node[plab, anchor=south west, align=left, text=mute] at (axis cs:0.55,2) {hollow: fast mode\\filled: testbed};
+\end{axis}
+\end{tikzpicture}

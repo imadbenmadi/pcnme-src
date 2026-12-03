@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\caption{Tasks delivered on time (\%), mean of 20 evaluation seeds per cell. Bold: best in the column. $^{\ast}$: PCNME is better than this method in a paired $t$ test over the same seeds ($p<0.05$); $^{\dagger}$: this method is better than PCNME; no mark: no significant difference.}
+\label{tab:ontime}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lrrrrrr@{\hspace{12pt}}rrrrrr}
+\toprule
+& \multicolumn{6}{c}{VFC grid} & \multicolumn{6}{c}{LuST (Luxembourg)} \\
+\cmidrule(lr){2-7}\cmidrule(lr){8-13}
+Method & S1 & S2 & S3 & S4 & S5 & S6 & S1 & S2 & S3 & S4 & S5 & S6 \\
+\midrule
+PCNME & \textbf{99.9} & \textbf{99.8} & \textbf{98.4} & \textbf{94.2} & \textbf{93.3} & 92.1 & 99.8 & \textbf{99.8} & 49.4 & 94.5 & 92.2 & 96.4 \\
+D3QN + greedy demos & \textbf{99.9}$^{\dagger}$ & \textbf{99.8} & 97.2$^{\ast}$ & 93.5$^{\ast}$ & 92.7$^{\ast}$ & 92.3 & \textbf{99.9} & \textbf{99.8} & \textbf{53.7}$^{\dagger}$ & 94.0$^{\ast}$ & 92.0 & 96.7$^{\dagger}$ \\
+D3QN (scratch) & \textbf{99.9} & 99.6$^{\ast}$ & 86.4$^{\ast}$ & 93.6$^{\ast}$ & 93.1 & 91.9 & 99.8 & 99.6$^{\ast}$ & 49.0 & 94.7 & 92.4 & 92.5$^{\ast}$ \\
+VFC PPO & 99.8$^{\ast}$ & 99.1$^{\ast}$ & 86.3$^{\ast}$ & 93.8$^{\ast}$ & 93.0$^{\ast}$ & 89.3$^{\ast}$ & 99.6$^{\ast}$ & 98.9$^{\ast}$ & 44.5$^{\ast}$ & \textbf{94.9}$^{\dagger}$ & \textbf{92.5}$^{\dagger}$ & 94.0$^{\ast}$ \\
+Tang \& Wong & 99.8$^{\ast}$ & 98.6$^{\ast}$ & 80.1$^{\ast}$ & 93.2$^{\ast}$ & 92.7$^{\ast}$ & 79.2$^{\ast}$ & 99.7$^{\ast}$ & 98.7$^{\ast}$ & 48.8 & 94.2$^{\ast}$ & 91.8$^{\ast}$ & 81.2$^{\ast}$ \\
+QECO & 99.8$^{\ast}$ & 98.6$^{\ast}$ & 78.4$^{\ast}$ & 93.2$^{\ast}$ & 92.8$^{\ast}$ & 80.9$^{\ast}$ & 99.7$^{\ast}$ & 99.1$^{\ast}$ & 46.3$^{\ast}$ & 94.1$^{\ast}$ & 92.0 & 84.8$^{\ast}$ \\
+Greedy & \textbf{99.9}$^{\dagger}$ & \textbf{99.8} & 92.3$^{\ast}$ & 92.6$^{\ast}$ & 92.2$^{\ast}$ & \textbf{96.9}$^{\dagger}$ & \textbf{99.9}$^{\dagger}$ & 99.6 & 52.6$^{\dagger}$ & 93.6$^{\ast}$ & 90.9$^{\ast}$ & \textbf{97.0} \\
+Random & 99.5$^{\ast}$ & 98.1$^{\ast}$ & 81.3$^{\ast}$ & 90.9$^{\ast}$ & 90.3$^{\ast}$ & 81.0$^{\ast}$ & 99.4$^{\ast}$ & 98.3$^{\ast}$ & 43.0$^{\ast}$ & 92.0$^{\ast}$ & 89.4$^{\ast}$ & 84.5$^{\ast}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

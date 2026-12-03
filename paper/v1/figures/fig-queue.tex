@@ -1,0 +1,23 @@
+% Fig.: the queue-wait estimate as a water level (the example of Section III-C). Two slots of one type are busy for
+% another 10 ms and 30 ms; 40 ms of mean work wait in the queue. Poured onto the slots in the order they free up,
+% the backlog fills both slots up to 40 ms, so a new task waits about 40 ms.
+\begin{tikzpicture}[x=0.95mm, y=1cm]
+  \draw[->, ink, line width=0.4pt] (0,-0.15) -- (62,-0.15) node[plab, right] {time (ms)};
+  \foreach \t in {0,10,20,30,40,50} {\draw[ink, line width=0.3pt] (\t,-0.15) -- ++(0,-0.08) node[plab, below] {\t};}
+  % slot 1
+  \node[plab, anchor=east] at (-1,1.05) {slot 1};
+  \fill[cRandom!55] (0,0.85) rectangle (10,1.25);
+  \fill[cGreedyDemo!35] (10,0.85) rectangle (40,1.25);
+  \node[plab] at (5,1.05) {$T^{\mathrm{rem}}_1$};
+  \node[plab] at (25,1.05) {30 ms of the backlog};
+  % slot 2
+  \node[plab, anchor=east] at (-1,0.35) {slot 2};
+  \fill[cRandom!55] (0,0.15) rectangle (30,0.55);
+  \fill[cGreedyDemo!35] (30,0.15) rectangle (40,0.55);
+  \node[plab] at (15,0.35) {$T^{\mathrm{rem}}_2$ (running task)};
+  \node[plab] at (35,0.35) {10 ms};
+  % water level
+  \draw[knee, line width=0.8pt, densely dashed] (40,-0.15) -- (40,1.55);
+  \node[plab, text=knee, anchor=south] at (40,1.55) {$\hat W^{\mathrm{queue}} = 40$ ms};
+  \node[pnote, anchor=west, align=left] at (43,0.75) {$(\hat W - 10) + (\hat W - 30) = 40$\\so $\hat W = 40$ ms};
+\end{tikzpicture}

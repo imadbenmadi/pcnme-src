@@ -1,0 +1,160 @@
+% =====================================================================
+\section{System Model}\label{sec:model}
+% =====================================================================
+
+This section defines what PCNME decides about and how each decision is scored. It describes the zones and links (\cref{sec:model-zones}), the tasks (\cref{sec:model-tasks}), the latency of a task (\cref{sec:model-latency,sec:model-queue}) and its energy (\cref{sec:model-energy}), and ends with the two unit-free costs that both the offline expert and the online agent minimise (\cref{sec:model-costs}). Every symbol follows one rule: one base letter is one kind of quantity with one unit ($T$ a duration, $W$ a wait, $\delta$ a link delay, $L$ a latency, $S$ a size, $B$ a bandwidth, $E$ an energy, $P$ a power, $C$ a cost). A hat marks an estimate made before the fact, a bar a mean.
+
+\begin{figure*}[t]
+\centering
+\input{figures/fig-architecture.tex}
+\caption{Architecture of PCNME. The zone that receives a task is its \emph{anchor}: it decides once where the task runs (its own node, a neighbour zone, or the cloud), keeps a copy of the input for retries, and computes the reward when the task closes. Task inputs travel over HTTP; control messages and results go through an MQTT broker at the metro edge, so a result reaches the vehicle in whichever zone it is when the task finishes. All traffic to the cloud shares one WAN uplink.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Zones, nodes and links}\label{sec:model-zones}
+The city is covered by fog zones. A zone is an access point (a roadside unit or a 5G base station) with a fog node beside it, so deciding at the zone costs no extra network hop (\cref{fig:arch}). A fog node has $c_{\mathrm{GPU}}$ GPU slots and $c_{\mathrm{CPU}}$ CPU slots. A task holds one slot for its whole run, and each slot type has its own queue. Queues serve hard tasks before soft ones and, inside each class, the earliest deadline first~\cite{liu1973}. The cloud runs the same executor with many slots and never fills; its cost is distance. Every zone reaches its neighbours over its own backhaul pipe, and all zones reach the cloud through one shared wide-area network (WAN) uplink at the metro edge.
+
+The zone that receives the whole upload of a task is its \emph{anchor}. It chooses one of six placement options $k$: its own node, one of up to four neighbour zones (indexed by fixed positions, nearest first), or the cloud. The whole task runs on the chosen node, and the executor publishes the result once. The zone that serves the vehicle at that moment delivers it, so a vehicle that has changed zones still receives its result.
+
+\subsection{Tasks}\label{sec:model-tasks}
+A task has a type, a class (hard or soft), an input size $S$ and a deadline $D$ counted from its creation on the vehicle. A hard task is useless after its deadline. A soft task may still be delivered late, up to $L_{\max}=D$ after its deadline, at a cost. \Cref{tab:tasks} lists the four task types. Their run times and energies are not derived from instruction counts; they are measured with real models on real frames (\cref{sec:setup-cal}).
+
+\begin{table*}[t]
+\centering
+\caption{Task types. Run times are means on one slot of the calibrated fog node (GTX~1070) and in the cloud (published A100 inference times plus the measured pre- and post-processing); energy is the measured dynamic energy of one run on a fog GPU slot. The loose deadlines are used in S1--S3 and S6, the tight ones in S4 and S5.}
+\label{tab:tasks}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l l l r r r r r r r r@{}}
+\toprule
+& & & & & \multicolumn{2}{c}{Deadline $D$} & \multicolumn{3}{c}{Mean run time (ms)} & Energy \\
+\cmidrule(lr){6-7}\cmidrule(lr){8-10}
+Type & Work & Model & Class & Share & loose & tight & fog GPU & fog CPU & cloud & per run (J) \\
+\midrule
+T1 & object detection, one frame & YOLOv8n & hard & 74.2\,\% & 100 ms & 50 ms & 22.6 & 69.5 & 9.1 & 0.91 \\
+T3 & segmentation, one frame & YOLOv8n-seg & hard & 15.2\,\% & 100 ms & 70 ms & 26.5 & 93.3 & 10.3 & 1.12 \\
+T4 & plate reading, one frame & YOLOv8n + text recogniser & soft & 10.2\,\% & 1.0 s & 0.5 s & 97.8 & 382 & 88.3 & 3.05 \\
+T2 & clip analysis, 60 frames & YOLOv8l & soft & 0.4\,\% & 6.0 s & 4.26 s & 3\,870 & -- & 660 & 225.5 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Latency}\label{sec:model-latency}
+The latency $L$ of a task is the time from its creation on the vehicle to the arrival of its result there. For placement option $k$ and slot type $q$ it has five parts:
+\begin{equation}\label{eq:latency}
+L = T_{\mathrm{radio}} + T_{\mathrm{in},k} + W^{\mathrm{queue}}_{k,q} + T^{\mathrm{run}}_{k,q} + T_{\mathrm{ret},k} .
+\end{equation}
+The upload $T_{\mathrm{radio}}$ is paid before the decision and is the same for every option. The forwarding time $T_{\mathrm{in},k}$, the queue wait $W^{\mathrm{queue}}_{k,q}$ and the run time $T^{\mathrm{run}}_{k,q}$ depend on the option. The return $T_{\mathrm{ret},k}$ carries a small result (\SI{3}{\kilo\byte}) and pays only link delays.
+
+\subsubsection{Radio upload}
+A vehicle at distance $\ell$ from its access point uploads at the rate given by free-space path loss and the Shannon capacity~\cite{shannon1948}, with the radio parameters of the VFC environment~\cite{toopchinezhad2024}:
+\begin{align}
+PL(\ell) &= \left(\frac{4\pi \ell f_c}{c}\right)^{2}, \label{eq:pathloss}\\
+R_{\mathrm{car}} &= B_{\mathrm{radio}} \log_2\!\left(1 + \frac{P_{\mathrm{radio}}\, G}{PL(\ell)\, N_0\, B_{\mathrm{radio}}}\right). \label{eq:shannon}
+\end{align}
+Here $f_c$ is the carrier frequency, $c$ the speed of light, $B_{\mathrm{radio}}$ the radio bandwidth, $P_{\mathrm{radio}}$ the transmit power, $G$ the antenna gains and $N_0$ the noise density. With \SI{40}{\mega\hertz}, \SI{1}{\watt}, 5\,+\,\SI{5}{dBi}, \SI{-174}{dBm\per\hertz} and \SI{5.9}{\giga\hertz}, the rate is \SI{930}{\mega\bit\per\second} at \SI{10}{\metre} and \SI{540}{\mega\bit\per\second} at \SI{300}{\metre}. The uploads in progress in a zone share its airtime equally, and the upload ends after a delay $\delta_{\mathrm{radio}} \sim \mathcal U(1,5)$\,ms.
+
+\subsubsection{Links}
+Every link that carries task inputs is a first-in-first-out pipe of bandwidth $B$. A transfer of $S$ bits waits until the pipe is free, is pushed at rate $B$, and then travels for a random delay $\delta$:
+\begin{align}
+T_{\mathrm{transfer}} &= W_{\mathrm{pipe}} + \frac{S}{B} + \delta, \qquad \delta \sim \mathcal{U}(\delta_{\min},\delta_{\max}), \label{eq:link}\\
+W_{\mathrm{pipe}} &= \max\bigl(0,\; t_{\mathrm{free}} - t_{\mathrm{now}}\bigr). \label{eq:pipewait}
+\end{align}
+After the transfer starts, the instant $t_{\mathrm{free}}$ at which the pipe is next free moves on by $S/B$. A neighbour is reached over the anchor's backhaul pipe. The cloud is reached over the backhaul and then the shared WAN pipe; the packets flow through both at once, so the narrow WAN sets the push time:
+\begin{align}
+T_{\mathrm{in,nb}} &= W_{\mathrm{bh}} + \frac{S}{B_{\mathrm{bh}}} + \delta_{\mathrm{bh}}, \label{eq:tin-nb}\\
+T_{\mathrm{in,cloud}} &= W_{\mathrm{bh}} + \delta_{\mathrm{bh}} + W_{\mathrm{WAN}} + \frac{S}{B_{\mathrm{WAN}}} + \delta_{\mathrm{WAN}}. \label{eq:tin-cloud}
+\end{align}
+For a \SI{76}{\kilo\byte} frame (\SI{608}{\kilo\bit}), the push takes \SI{0.6}{\milli\second} on the \SI{1}{\giga\bit\per\second} backhaul and \SI{16.9}{\milli\second} on the \SI{36}{\mega\bit\per\second} WAN, whose delay is 25 to \SI{100}{\milli\second} each way. A frame therefore reaches a neighbour in about \SI{4}{\milli\second} and the cloud in about \SI{82}{\milli\second} before any queue. The base paper~\cite{jafari2023} models delay as size times a per-byte transmission delay plus a processing time (its Eq.~10--16). \Cref{eq:link} keeps that structure and adds the propagation delay and the wait of a shared pipe; without the wait, sending every task to the cloud would look free.
+
+\subsection{Queue wait and run time}\label{sec:model-queue}
+Every \SI{100}{\milli\second} each node publishes, per slot type $q$, its slot count $c_q$, the remaining mean run time $T^{\mathrm{rem}}_{q,j}$ of the task on each slot $j$ (zero for a free slot), and its backlog $\Omega_q$, the sum of the mean run times of the queued tasks. A new task does not wait while a slot is free. Otherwise the anchor estimates the wait as the level $\Wq_q$ at which the backlog, poured onto the slots in the order they free up, fills them all:
+\begin{equation}\label{eq:queue}
+\sum_{j=1}^{c_q} \max\bigl(0,\; \Wq_q - T^{\mathrm{rem}}_{q,j}\bigr) = \Omega_q .
+\end{equation}
+A hard task counts only the hard backlog, because hard tasks are served first; a soft task counts both classes. \Cref{fig:queue} shows an example. For a single slot the estimate is the remaining run plus the backlog, the exact mean wait of a single server. Pooling all slots into one would overestimate the wait when one long task occupies one slot.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig-queue.tex}
+\caption{The queue-wait estimate of \cref{eq:queue}. Two GPU slots are busy for another \SI{10}{\milli\second} and \SI{30}{\milli\second}, and \SI{40}{\milli\second} of mean work waits in the queue. Poured onto the slots in the order they free up, the backlog fills both up to \SI{40}{\milli\second}, which is the estimated wait of a new task.}
+\label{fig:queue}
+\end{figure}
+
+The mean run time $\Trun_{k,q}$ comes from a measured time table with one row per task type, hardware class and slot type. In simulation, a run draws its time from a lognormal distribution fitted to the row's mean and 95th percentile. The executor puts a task into the slot type that is expected to finish first:
+\begin{equation}\label{eq:qstar}
+q^*_k = \arg\min_{q \in \mathcal{Q}_k} \bigl(\Wq_{k,q} + \Trun_{k,q}\bigr),
+\end{equation}
+where $\mathcal{Q}_k$ is the set of slot types of option $k$ that can run the task. The anchor uses the same rule to predict where its task will run.
+
+\subsection{Energy}\label{sec:model-energy}
+The energy of an attempt on option $k$ is the dynamic energy the task causes in the network and in the node that runs it. Idle power is spent whatever the agent chooses, so it is left out of the decision and reported separately. The energy has three parts:
+\begin{equation}\label{eq:energy}
+E_k = E^{\mathrm{fwd}}_k + E^{\mathrm{exec}}_{k,q} + E^{\mathrm{ret}}_k .
+\end{equation}
+Forwarding pays a per-bit energy on every link the input crosses, with $e_{\mathrm{bh}}=\SI{0.141}{\nano\joule\per\bit}$ on the backhaul and $e_{\mathrm{wan}}=\SI{0.228}{\nano\joule\per\bit}$ on the WAN:
+\begin{equation}\label{eq:efwd}
+E^{\mathrm{fwd}}_k = \begin{cases} 0 & \text{own node,}\\ e_{\mathrm{bh}}\, S & \text{neighbour,}\\ (e_{\mathrm{bh}}+e_{\mathrm{wan}})\, S & \text{cloud.} \end{cases}
+\end{equation}
+Execution is the slot's mean dynamic power $\bar P_{k,q}$ times its run time, raised by the site's power usage effectiveness:
+\begin{equation}\label{eq:eexec}
+E^{\mathrm{exec}}_{k,q} = \mathrm{PUE}_k \, \bar{P}_{k,q}\, T^{\mathrm{run}}_{k,q} .
+\end{equation}
+The return term charges the per-bit energies of the links that carry the result, including the radio downlink ($e_{\mathrm{down}}=\SI{4.2}{\nano\joule\per\bit}$). The per-bit energies and the cloud PUE of 1.1 follow Behbehani et al.~\cite{behbehani2021}; the fog PUE of 1.5 lies near the 2023 industry average~\cite{uptime2023}. The fog slot power is measured (\SIrange{31}{58}{\watt} by task type on a GPU slot, \SI{41.7}{\watt} on a CPU slot), and the cloud slot power is an assumed \SI{150}{\watt} per GPU slot and \SI{30}{\watt} per CPU slot. The structure follows~\cite{jafari2023} (Eq.~1--9 there): transmission of the request, processing, forwarding to the cloud and the response. We replace the per-byte processing energy of~\cite{jafari2023}, a mix of idle and busy power, by the measured dynamic power times the run time. A task's energy is the sum over all its attempts, so a retry is never free.
+
+\Cref{tab:energy} gives the energy of one T1 frame on each kind of option. Execution dominates, and the network terms are about $10^{-4}$ of the total. The conflict between time and energy therefore does not come from distance. It comes from the slot type, because a free CPU slot finishes sooner than a busy GPU queue at three times the energy, and from the cloud.
+
+\begin{table}[t]
+\centering
+\caption{Energy of one T1 frame ($S=\SI{608}{\kilo\bit}$, result \SI{24}{\kilo\bit}) on each kind of option, in joules, and relative to the reference $\Eref$ of \cref{eq:eref}. Execution on the own GPU slot is $1.5 \times \SI{0.914}{\joule}$; on a CPU slot $1.5 \times \SI{41.7}{\watt} \times \SI{69.5}{\milli\second}$; in the cloud $1.1 \times \SI{150}{\watt} \times \SI{9.1}{\milli\second}$.}
+\label{tab:energy}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Option & $E^{\mathrm{fwd}}$ & $E^{\mathrm{exec}}$ & $E^{\mathrm{ret}}$ & $E_k$ & $E_k/\Eref$ \\
+\midrule
+own node, GPU slot & 0 & 1.371 & 0.0001 & 1.37 & 1.00 \\
+own node, CPU slot & 0 & 4.35 & 0.0001 & 4.35 & 3.17 \\
+neighbour, GPU slot & 0.0001 & 1.371 & 0.0001 & 1.37 & 1.00 \\
+cloud, GPU slot & 0.0002 & 1.50 & 0.0001 & 1.50 & 1.10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Two unit-free costs}\label{sec:model-costs}
+A \SI{50}{\milli\second} frame and a \SI{6}{\second} clip differ by a factor of 120 in time and 250 in energy. To score all task types on one scale, time is divided by the task's own deadline $D$, and energy by a reference energy per task type: the energy of running the type on its own zone's node, on the reference fog class,
+\begin{equation}\label{eq:eref}
+\Eref = \mathrm{PUE}_{\mathrm{fog}} \,\bar{P}_{\mathrm{ref}}\, \Trun_{\mathrm{ref}} + E^{\mathrm{ret}}_{\mathrm{here}} .
+\end{equation}
+For T1 this gives $\Eref = \SI{1.371}{\joule}$. An energy ratio of 1 thus means ``as costly as running it here on a standard fog node'', just as a time ratio of 1 means ``exactly on the deadline''.
+
+Each task is scored by two costs. Let $w_3=1$ be the weight of lateness and $\Cpen=2$ the penalty of a drop. The time cost of a delivered task is its latency in deadlines, plus its lateness counted again:
+\begin{equation}\label{eq:ctime}
+\Ctime = \frac{L}{D} + w_3\, \frac{\max(0,\,L-D)}{D}.
+\end{equation}
+A dropped task receives the worst possible delivery cost plus the penalty:
+\begin{equation}\label{eq:cdrop}
+\Cdrop = 1 + (1+w_3)\,\frac{L_{\max}}{D} + \Cpen = 5 .
+\end{equation}
+The energy cost of a delivered task is its energy ratio, capped by $\Cenmax$, the largest ratio any option can reach (9.197 with the calibrated time table):
+\begin{equation}\label{eq:cen}
+\Cen = \min\!\left(\frac{E}{\Eref},\; \Cenmax\right).
+\end{equation}
+A dropped task receives the cap itself, $\Cen=\Cenmax$, whatever energy it really used. The expert and the agent both weigh the two costs with a weight $w \in [0,1]$:
+\begin{equation}\label{eq:wcost}
+C_w = w\, \Ctime + (1-w)\, \Cen .
+\end{equation}
+The choice of drop costs gives the property that makes $C_w$ safe to minimise.
+
+\begin{proposition}\label{prop:drop}
+For every weight $w \in [0,1]$, a dropped task has a weighted cost $C_w$ at least as large as that of any delivered task, and strictly larger when $w>0$.
+\end{proposition}
+\begin{IEEEproof}
+A delivered task arrives at most $L_{\max}=D$ after its deadline, so by \cref{eq:ctime} its time cost is at most
+\begin{equation}\label{eq:ctimemax}
+\Ctime_{\max} = 1 + (1+w_3)\,\frac{L_{\max}}{D} = 3 ,
+\end{equation}
+which is below $\Cdrop = 5$. Its energy cost is at most $\Cenmax$ by the cap in \cref{eq:cen}. A dropped task has both costs at their maximum. Both terms of the weighted sum are therefore at least as large for the drop, and the time term is strictly larger.
+\end{IEEEproof}
+\noindent The property matters because the optimiser and the agent minimise these costs: neither can learn to give up on tasks to save energy. Charging a failed task for energy follows QECO~\cite{rahmaty2025}; the cap makes the property hold for any energy.

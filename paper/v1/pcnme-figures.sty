@@ -1,0 +1,78 @@
+% pcnme-figures.sty: one place for the colours, line styles and TikZ/pgfplots styles of every figure.
+% Colours are chosen to stay distinguishable in greyscale print; every method also has its own marker.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{pcnme-figures}[2026/12/03 PCNME figure styles]
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage{pgfplots}
+\RequirePackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds,shapes.geometric,decorations.pathreplacing,patterns}
+\usepgfplotslibrary{groupplots,fillbetween}
+
+% ---- palette (Okabe-Ito based, print-safe) ---------------------------------------------------------------
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{mute}{HTML}{6B6B6B}
+\definecolor{rule}{HTML}{BDBDBD}
+\definecolor{paper}{HTML}{F4F4F2}
+\definecolor{cPCNME}{HTML}{000000}
+\definecolor{cGreedyDemo}{HTML}{0072B2}
+\definecolor{cScratch}{HTML}{56B4E9}
+\definecolor{cPPO}{HTML}{009E73}
+\definecolor{cTang}{HTML}{E69F00}
+\definecolor{cQECO}{HTML}{D55E00}
+\definecolor{cGreedy}{HTML}{CC79A7}
+\definecolor{cRandom}{HTML}{999999}
+% concept-figure fills
+\definecolor{fCar}{HTML}{FFF4D6}
+\definecolor{fZone}{HTML}{E3EEFA}
+\definecolor{fRule}{HTML}{FDE9D9}
+\definecolor{fAgent}{HTML}{FADBD8}
+\definecolor{fExec}{HTML}{DFF2E1}
+\definecolor{fNet}{HTML}{EEF3F8}
+\definecolor{fCloud}{HTML}{ECE6F7}
+\definecolor{fOff}{HTML}{E9F5EC}
+\definecolor{knee}{HTML}{C0392B}
+\definecolor{front}{HTML}{1E7B4F}
+
+% ---- TikZ styles -----------------------------------------------------------------------------------------
+\tikzset{
+  >={Stealth[length=1.7mm,width=1.3mm]},
+  pbox/.style={draw=ink, rounded corners=1.6pt, line width=0.45pt, align=center, inner sep=2.6pt,
+               font=\scriptsize, fill=white, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  ptitle/.style={font=\scriptsize\bfseries},
+  plab/.style={font=\tiny, text=ink, align=center, inner sep=1pt},
+  pnote/.style={font=\tiny, text=mute, align=center, inner sep=1pt},
+  flow/.style={->, line width=0.55pt, draw=ink},
+  resflow/.style={->, line width=0.55pt, draw=front, dashed},
+  ctlflow/.style={->, line width=0.5pt, draw=cGreedyDemo, densely dotted},
+  group/.style={draw=rule, rounded corners=3pt, line width=0.5pt, fill=paper},
+}
+
+% ---- pgfplots styles -------------------------------------------------------------------------------------
+\pgfplotsset{
+  pcnme axis/.style={
+    font=\scriptsize, tick label style={font=\tiny}, label style={font=\scriptsize},
+    axis line style={ink, line width=0.4pt}, tick style={ink, line width=0.4pt},
+    major grid style={rule, line width=0.25pt}, ymajorgrids,
+    legend style={font=\tiny, draw=none, fill=none, inner sep=1pt},
+    legend cell align=left, title style={font=\scriptsize\bfseries, yshift=-1mm},
+  },
+  m-pcnme/.style={cPCNME, line width=1.1pt, mark=*, mark size=1.2pt},
+  m-greedydemo/.style={cGreedyDemo, line width=0.7pt, mark=square*, mark size=1.1pt},
+  m-scratch/.style={cScratch, line width=0.7pt, mark=triangle*, mark size=1.4pt},
+  m-ppo/.style={cPPO, line width=0.7pt, mark=diamond*, mark size=1.4pt},
+  m-tang/.style={cTang, line width=0.7pt, mark=pentagon*, mark size=1.3pt},
+  m-qeco/.style={cQECO, line width=0.7pt, mark=x, mark size=1.6pt},
+  m-greedy/.style={cGreedy, line width=0.7pt, mark=star, mark size=1.6pt},
+  m-random/.style={cRandom, line width=0.7pt, mark=o, mark size=1.3pt},
+  b-pcnme/.style={fill=cPCNME, draw=cPCNME},
+  b-greedydemo/.style={fill=cGreedyDemo, draw=cGreedyDemo},
+  b-scratch/.style={fill=cScratch, draw=cScratch},
+  b-ppo/.style={fill=cPPO, draw=cPPO},
+  b-tang/.style={fill=cTang, draw=cTang},
+  b-qeco/.style={fill=cQECO, draw=cQECO},
+  b-greedy/.style={fill=cGreedy, draw=cGreedy},
+  b-random/.style={fill=cRandom, draw=cRandom},
+}
+\endinput

@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\caption{Ablation study. A1 removes pretraining (the same D3QN trained from scratch); A2 keeps pretraining but replaces the NSGA-II knee expert by the greedy rule. ``First'': on-time share (\%) in the first training episode, about 15\,000 decisions after deployment. ``Eval'': on-time share (\%) after one million decisions, mean of 20 evaluation seeds. $\Delta$: PCNME minus the ablation in the evaluation, in percentage points; $^{\circ}$: not significant in a paired $t$ test ($p \ge 0.05$). S1 is omitted: every method is at its ceiling.}
+\label{tab:ablation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll rr rr rr rr}
+\toprule
+& & \multicolumn{2}{c}{PCNME (full)} & \multicolumn{2}{c}{A2: greedy expert} & \multicolumn{2}{c}{A1: no pretraining} & \multicolumn{2}{c}{$\Delta$ PCNME $-$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Map & Sc. & First & Eval & First & Eval & First & Eval & A2 & A1 \\
+\midrule
+Grid & S2 & 98.8 & 99.8 & 99.8 & 99.8 & 98.3 & 99.6 & $+0.01$$^{\circ}$ & $+0.17$ \\
+ & S3 & 89.8 & 98.4 & 88.3 & 97.2 & 79.3 & 86.4 & $+1.22$ & $+12.07$ \\
+ & S4 & 91.5 & 94.2 & 92.5 & 93.5 & 90.9 & 93.6 & $+0.67$ & $+0.57$ \\
+ & S5 & 91.9 & 93.3 & 91.4 & 92.7 & 90.6 & 93.1 & $+0.61$ & $+0.18$$^{\circ}$ \\
+ & S6 & 92.8 & 92.1 & 67.5 & 92.3 & 83.5 & 91.9 & $-0.29$$^{\circ}$ & $+0.13$$^{\circ}$ \\
+\midrule
+LuST & S2 & 99.9 & 99.8 & 99.7 & 99.8 & 98.6 & 99.6 & $+0.01$$^{\circ}$ & $+0.21$ \\
+ & S3 & 51.2 & 49.4 & 46.9 & 53.7 & 40.4 & 49.0 & $-4.36$ & $+0.34$$^{\circ}$ \\
+ & S4 & 94.9 & 94.5 & 96.3 & 94.0 & 93.7 & 94.7 & $+0.50$ & $-0.21$$^{\circ}$ \\
+ & S5 & 89.5 & 92.2 & 91.9 & 92.0 & 87.0 & 92.4 & $+0.13$$^{\circ}$ & $-0.23$$^{\circ}$ \\
+ & S6 & 98.8 & 96.4 & 84.5 & 96.7 & 87.5 & 92.5 & $-0.37$ & $+3.86$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

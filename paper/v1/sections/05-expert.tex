@@ -1,0 +1,96 @@
+% =====================================================================
+\section{The Offline Expert: NSGA-II Knee Plans}\label{sec:expert}
+% =====================================================================
+
+The costs of \cref{sec:model-costs} say how good a placement was. This section uses them to build the expert that the agent will learn from. It defines the windows of traffic that NSGA-II plans (\cref{sec:expert-window}), the plans and their two objectives (\cref{sec:expert-plan}), the search (\cref{sec:expert-search}), the knee point and the reward weight (\cref{sec:expert-knee}), and the demonstrations (\cref{sec:expert-demo}). Everything here runs once per map, in the simulator, before the agent is deployed.
+
+\subsection{Windows of traffic}\label{sec:expert-window}
+NSGA-II cannot plan a whole city run: one run of 60 seconds holds thousands of tasks, and each plan must be simulated. It plans \emph{windows} instead (\cref{fig:window}). A window is a short run of its own, with its own seed from the range reserved for planning (1000 to 1999). The simulator first runs \SI{5}{\second} of warm-up in which the greedy rule of \cref{sec:setup-methods} places every task, so that queues and pipes are loaded as in a normal run. The tasks that arrive anywhere in the city during the next \SI{2}{\second} are the window. After the window, greedy places new tasks again, so that the last window tasks still see a realistic load, and the run stops once every window task has been delivered or dropped. On the grid under critical load, a window holds 294 to 341 tasks.
+
+\begin{figure}[t]
+\centering
+\input{figures/fig-window.tex}
+\caption{From a window of traffic to a plan. Top: a window is a short run with its own seed; only the tasks that arrive between \SI{5}{\second} and \SI{7}{\second} are planned. Bottom: a plan holds one gene per window task, the index of its placement option; simulating the window with the plan gives one point $(f_1, f_2)$. Counts are those of the grid, scenario S2, window 0.}
+\label{fig:window}
+\end{figure}
+
+\subsection{Genes, plans and objectives}\label{sec:expert-plan}
+A gene is the placement of one window task: the index of its option relative to the task's anchor, from 0 (here) through 1--4 (neighbour positions) to 5 (cloud). Options that do not exist for that anchor, such as an empty neighbour position, are left out, so every gene points at a real option. Tasks that the TOF-Broker of \cref{sec:agent-order} sends to the cloud are not genes. A plan $\mathbf a$ holds one gene for each of the $\Ntask$ window tasks. With six options, up to $6^{294} \approx 10^{229}$ plans exist for a window of 294 tasks, so the plans must be searched, not listed.
+
+A plan is scored by one simulation of the window in which the genes are the tasks' first decisions. Queues, refusals, retries and drops happen as they would online, so a node that receives many tasks really makes them wait. All plans of a window see the same random draws, keyed by task and attempt rather than by the order of events: a task keeps the same run-time draw wherever a plan sends it. Two plans therefore differ in score only because they place tasks differently. The two objectives are the mean costs of the window tasks:
+\begin{align}
+f_1(\mathbf a) &= \frac{1}{\Ntask}\sum_{i=1}^{\Ntask} \Ctime_i , \label{eq:f1}\\
+f_2(\mathbf a) &= \frac{1}{\Ntask}\sum_{i=1}^{\Ntask} \Cen_i . \label{eq:f2}
+\end{align}
+The offline problem is to find the plans that minimise both at once:
+\begin{equation}\label{eq:problem}
+\min_{\mathbf a \in \{0,\dots,5\}^{\Ntask}} \bigl( f_1(\mathbf a),\; f_2(\mathbf a) \bigr).
+\end{equation}
+This is the two-objective form of~\cite{jafari2023} (Eq.~27 there), with per-task, unit-free costs. There is no hard constraint on drops: under overload some drops cannot be avoided, and \cref{prop:drop} already makes every drop more expensive than any delivery.
+
+\subsection{Search}\label{sec:expert-search}
+We use plain NSGA-II (\cref{sec:bg-nsga}) with binary tournament selection, uniform crossover with probability 0.9, and a mutation that moves a task to another valid option with probability $1/\Ntask$ per gene, so that about one task moves per child. Half of the first population is seeded with two sensible plans and mutated copies of them: the greedy plan, and an energy-greedy plan that sends each task to the cheapest option that still meets its deadline. The other half is random. Because NSGA-II is elitist, no plan on the final front is dominated by the greedy plan. The differential-evolution mutation of~\cite{jafari2023} is not used. It builds a new gene by arithmetic on three parents $X_1$, $X_2$, $X_3$ with a scale factor $F$,
+\begin{equation}\label{eq:de}
+V = X_1 + F\,(X_2 - X_3),
+\end{equation}
+which needs genes on a numeric scale. Our genes are categories relative to each task's anchor, so a difference such as ``Nb3 minus Nb1'' has no meaning.
+
+The runs used a population of 40 for 20 generations, which is 800 simulated plans per window, and 6 windows per scenario. One window took 42.5 minutes on average on the grid and 68.2 minutes on LuST, or 25.5 and 40.9 hours for all 36 windows of a map. The design budget, a population of 100 for 100 generations on 20 windows per scenario, would take about forty times longer; we return to this limitation in \cref{sec:discussion}.
+
+\subsection{Knee point and reward weight}\label{sec:expert-knee}
+Each final front is first rescaled to the unit square, because the time costs lie near 0.4 and the energy costs near 1.0:
+\begin{align}
+\tilde f_j &= \frac{f_j - f_j^{\min}}{\Delta f_j}, \qquad j = 1,2, \label{eq:norm}\\
+\Delta f_j &= f_j^{\max} - f_j^{\min}. \label{eq:range}
+\end{align}
+The knee is the front point farthest from the line through the two extremes~\cite{das1999,zhang2015knea}. On normalised axes the extremes are $(0,1)$ and $(1,0)$, so the distance to that line grows as the sum of the two normalised costs falls, and the knee is the point with the smallest sum:
+\begin{equation}\label{eq:knee}
+p^{\mathrm{knee}} = \arg\min_{p \in \text{front}} \bigl(\tilde f_1(p) + \tilde f_2(p)\bigr).
+\end{equation}
+The slope of the front at the knee is measured between its two neighbours $p^-$ and $p^+$ on the front, sorted by $\tilde f_1$ (one-sided at an end):
+\begin{equation}\label{eq:sigma}
+\sigma = \frac{\tilde f_2(p^-) - \tilde f_2(p^+)}{\tilde f_1(p^+) - \tilde f_1(p^-)} .
+\end{equation}
+The slope $\sigma$ is the exchange rate at the knee: how much normalised energy cost the front gives back for one unit of normalised time cost. Consider the weighted sum
+\begin{equation}\label{eq:wsum}
+g(p) = \tilde w\, \tilde f_1(p) + (1-\tilde w)\, \tilde f_2(p).
+\end{equation}
+Along the front, $g$ is smallest where the slope of the front equals the ratio of the two weights. Setting that ratio equal to $\sigma$ gives the weight at which the knee is a local optimum of $g$:
+\begin{equation}\label{eq:wtilde}
+\tilde w = \frac{\sigma}{1+\sigma}.
+\end{equation}
+The reward uses the raw costs, not the normalised ones, so the weight is mapped back through the two ranges:
+\begin{equation}\label{eq:wraw}
+w = \frac{\tilde w/\Delta f_1}{\tilde w/\Delta f_1 + (1-\tilde w)/\Delta f_2} .
+\end{equation}
+Every window with at least two distinct front plans gives one weight. The deployed agent uses their median,
+\begin{equation}\label{eq:wstar}
+w^* = \operatorname{median}_{\text{windows}}\; w ,
+\end{equation}
+which is 0.414 on the grid (27 windows)\footnote{The grid's $w^*$ was computed from the windows of S1--S5 and of the first run of S6, which used tight deadlines; S6 was later re-run with loose deadlines (\cref{sec:setup-scen}) and $w^*$ was kept, so that every grid agent uses the same weight.} and 0.344 on LuST (22 windows). Using the slope at the knee to set the reward weight is, to our knowledge, new.
+
+\paragraph*{Worked example}
+\Cref{fig:knee} shows a front of six points in the range of grid window S2-0, with $f_1$ from 0.3981 to 0.4110 and $f_2$ from 0.9905 to 1.0401, so $\Delta f_1 = 0.0129$ and $\Delta f_2 = 0.0496$. The knee is $p_3$ at $(0.163, 0.173)$ on normalised axes, the smallest sum of the six (0.336). Its neighbours are $p_2 = (0.070, 0.433)$ and $p_4 = (0.380, 0.091)$, so \cref{eq:sigma} gives $\sigma = 1.105$ and \cref{eq:wtilde} gives $\tilde w = 0.525$. Because the time range is about four times narrower than the energy range, one unit of raw time cost is worth more, and \cref{eq:wraw} raises the weight to $w = 0.810$. The real front of that window has 25 distinct plans and gives $w = 0.414$, which happens to be the grid's median.
+
+\subsection{Demonstrations}\label{sec:expert-demo}
+Every distinct plan on every front is replayed in the simulator with the agent's input builder switched on. At each decision of a window task the replay records one transition $(s, a, r, s', \Delta t)$: the 48 inputs of \cref{sec:agent-state} with the plan's own weight $w_p$ (\cref{eq:wraw} applied at point $p$), the plan's gene, the online reward, the next state of the same anchor and the time until it. The replay is the real simulator, so $s$ is exactly what the agent would see, including stale state and masks. If a planned action is masked or refused at replay time, the greedy choice replaces it and the transition is stored without the expert flag, so the margin loss of \cref{eq:je} ignores it. On the grid the 340 front plans give \num{100372} transitions, of which \num{94687} carry the expert flag; on LuST 254 plans give \num{61666}. A window whose front has a single distinct plan has no knee and gives no front demonstrations. \Cref{alg:offline} summarises the offline stage.
+
+\begin{algorithm}[t]
+\caption{Offline stage of PCNME, once per map}\label{alg:offline}
+\begin{algorithmic}[1]
+\footnotesize
+\For{each scenario and each window $k = 0,\dots,5$}
+  \State draw the window's seed; run \SI{5}{\second} of greedy warm-up; freeze the state
+  \State seed half of the population with the greedy and energy-greedy plans
+  \For{20 generations}
+    \State make 40 children; simulate each one; keep the best 40 of 80
+  \EndFor
+  \State front $\gets$ distinct plans of rank 1
+  \If{the front has at least two distinct plans}
+    \State knee, $\sigma$, $\tilde w$, $w$ by \cref{eq:knee,eq:sigma,eq:wtilde,eq:wraw}
+    \State replay every front plan $p$ with weight $w_p$; store $(s,a,r,s',\Delta t)$
+  \EndIf
+\EndFor
+\State $w^* \gets$ median of the knee weights \Comment{\cref{eq:wstar}}
+\end{algorithmic}
+\end{algorithm}

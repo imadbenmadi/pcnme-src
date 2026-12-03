@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\caption{VFC grid, scenario S3 (overload, $\rho_{fog}=1.5$): mean of 20 seeds. On time and dropped in \%, latency $L$ in ms, energy per task in J. Bold: best in the column.}
+\label{tab:s3}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Method & On time & Dropped & Mean $L$ & p99 $L$ & $E$/task \\
+\midrule
+PCNME & \textbf{98.4} & \textbf{1.2} & \textbf{106} & \textbf{605} & \textbf{2.36} \\
+D3QN + greedy & 97.2 & 2.3 & 108 & 751 & 2.57 \\
+D3QN scratch & 86.4 & 11.3 & 163 & 1597 & 3.71 \\
+VFC PPO & 86.3 & 12.2 & 147 & 1409 & 3.92 \\
+Tang \& Wong & 80.1 & 17.4 & 176 & 1702 & 3.97 \\
+QECO & 78.4 & 18.9 & 181 & 1742 & 3.96 \\
+Greedy & 92.3 & 6.9 & 114 & 932 & 2.81 \\
+Random & 81.3 & 16.9 & 159 & 1528 & 3.98 \\
+\bottomrule
+\end{tabular}
+\end{table}
