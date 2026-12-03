@@ -1,0 +1,33 @@
+% On-time share and dynamic energy per task, S2-S6, both maps (data/ontime-*.csv, data/energy-*.csv from
+% data/<map>/results/summary.csv). Bars: mean of 20 evaluation seeds; whiskers: 95 % Student t interval.
+\pgfplotsset{
+  resbars/.style={pcnme axis, ybar=0pt, bar width=2.35pt, width=0.53\textwidth, height=4.5cm,
+    xtick={1,2,3,4,5}, xticklabels={S2,S3,S4,S5,S6}, xmin=0.45, xmax=5.55, enlarge x limits=false, restrict x to domain=0.5:5.5,
+    error bars/y dir=both, error bars/y explicit, error bars/error bar style={line width=0.3pt, ink},
+    error bars/error mark options={rotate=90, mark size=0.6pt, line width=0.3pt}},
+}
+\providecommand\resseries[1]{% #1: the map-metric file
+  \addplot[b-pcnme] table[x expr=\thisrow{x}, y=pcnme, y error=pcnme_ci, col sep=comma] {#1};
+  \addplot[b-greedydemo] table[x expr=\thisrow{x}, y=d3qn-greedy, y error=d3qn-greedy_ci, col sep=comma] {#1};
+  \addplot[b-scratch] table[x expr=\thisrow{x}, y=d3qn-scratch, y error=d3qn-scratch_ci, col sep=comma] {#1};
+  \addplot[b-ppo] table[x expr=\thisrow{x}, y=vfc-ppo, y error=vfc-ppo_ci, col sep=comma] {#1};
+  \addplot[b-tang] table[x expr=\thisrow{x}, y=tang-wong, y error=tang-wong_ci, col sep=comma] {#1};
+  \addplot[b-qeco] table[x expr=\thisrow{x}, y=qeco, y error=qeco_ci, col sep=comma] {#1};
+  \addplot[b-greedy] table[x expr=\thisrow{x}, y=greedy, y error=greedy_ci, col sep=comma] {#1};
+  \addplot[b-random] table[x expr=\thisrow{x}, y=random, y error=random_ci, col sep=comma] {#1};
+}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2, horizontal sep=1.15cm, vertical sep=1.0cm}, resbars]
+  \nextgroupplot[title={VFC grid: tasks on time}, ylabel={on time (\%)}, ymin=75, ymax=101,
+    legend to name=reslegend, legend columns=8, legend style={/tikz/every even column/.append style={column sep=6pt}}]
+    \resseries{data/ontime-vfc.csv}
+    \legend{PCNME, D3QN + greedy demos (A2), D3QN scratch (A1), VFC PPO, Tang \& Wong, QECO, Greedy, Random}
+  \nextgroupplot[title={LuST: tasks on time}, ymin=40, ymax=101]
+    \resseries{data/ontime-lust.csv}
+  \nextgroupplot[title={VFC grid: dynamic energy per task}, ylabel={J per task}, ymin=1.8, ymax=4.7]
+    \resseries{data/energy-vfc.csv}
+  \nextgroupplot[title={LuST: dynamic energy per task}, ymin=1.8, ymax=4.7]
+    \resseries{data/energy-lust.csv}
+\end{groupplot}
+\node[anchor=north] at ($(group c1r2.south)!0.5!(group c2r2.south)+(0,-0.45)$) {\pgfplotslegendfromname{reslegend}};
+\end{tikzpicture}

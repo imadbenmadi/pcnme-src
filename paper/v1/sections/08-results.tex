@@ -1,0 +1,80 @@
+% =====================================================================
+\section{Results}\label{sec:results}
+% =====================================================================
+
+The results follow the order of the pipeline. We first check that the expert is worth learning from (\cref{sec:res-expert}). We then compare the eight methods after training (\cref{sec:res-main,sec:res-overload}), look at how fast each one becomes good (\cref{sec:res-cold}), isolate the parts of PCNME with the ablation study (\cref{sec:res-ablation}), and finally report where PCNME does not win (\cref{sec:res-limits}).
+
+\subsection{The expert}\label{sec:res-expert}
+\Cref{tab:expert} compares the knee plan of each window with the greedy plan of the same window. At light and critical load (S1, S2) greedy is already close to the front: the knee trades a fraction of a percent of time cost for up to \SI{2.2}{\percent} of energy cost, and the front's hypervolume is only 1.05 to 1.33 times that of the greedy plan. The picture changes when placement is hard. Under tight deadlines on the grid (S4) the greedy plan drops 20.8 tasks per window on average, and the knee plan is \SI{21.7}{\percent} better in time cost and \SI{26.9}{\percent} better in energy cost at the same time; with mixed fog (S6) it is \SI{19.3}{\percent} and \SI{6.9}{\percent} better. Greedy sends each task to the option that looks fastest at that moment and does not see the tasks that follow, so under pressure it piles them onto the same nodes. NSGA-II plans all tasks of the window together. Because every drop is expensive in both costs (\cref{prop:drop}), plans with fewer drops win on both axes at once, and time and energy stop pulling against each other.
+
+\input{tables/tab-expert.tex}
+
+The same effect explains the windows without a knee. In 4 of 36 windows on the grid and 14 of 36 on LuST, one plan beat all others on both costs, so the front held a single plan; all but one of these windows are in scenarios with tight deadlines or with the morning peak, where drops dominate. On LuST S5 no window has a knee, and its agent is pretrained on the windows of the whole map. \Cref{fig:kneew} shows the knee weights. They spread widely: in S1 they are all near zero, because the front is almost flat in energy and only time can still be improved; under load most lie between 0.2 and 1, with a few near zero. The median, $w^*$, is 0.414 on the grid and 0.344 on LuST.
+
+\begin{figure}[t]
+\centering
+\input{plots/plot-kneew.tex}
+\caption{Knee weight $w$ of every window with a knee, by scenario (six windows each). Lines: the deployed medians $w^*$. Grid S6 shows the re-run with loose deadlines; $w^*$ was computed from the first S6 run (\cref{sec:expert-knee}).}
+\label{fig:kneew}
+\end{figure}
+
+\subsection{On-time delivery and energy}\label{sec:res-main}
+\Cref{tab:ontime} gives the share of tasks delivered on time for every method, scenario and map, and \cref{fig:results} shows it next to the energy per task. Under light and critical load (S1, S2) every method is near its ceiling, and the differences are fractions of a percent; the methods with demonstrations (PCNME, A2) and Greedy use the least energy, about \SI{2.2}{\joule} per task, against 2.6 to \SI{3.3}{\joule} for the three published DRL agents.
+
+On the grid, PCNME is the best method in the three scenarios that stress placement. Under overload (S3) it delivers \SI{98.4}{\percent} of tasks on time, 1.2 points more than the same network pretrained on the greedy expert (A2) and 6.2 points more than Greedy itself. Under tight deadlines (S4) it beats all seven other methods. With tight deadlines and fast vehicles (S5) it beats six and is level with the D3QN trained from scratch ($p=0.051$). The three published DRL agents, trained from scratch with the same budget, deliver 78.4 to \SI{86.3}{\percent} in S3.
+
+\input{tables/tab-ontime.tex}
+
+\begin{figure*}[t]
+\centering
+\input{plots/plot-results.tex}
+\caption{Tasks on time (top) and dynamic energy per task (bottom) on both maps, S2 to S6 (S1 is at the ceiling for every method). Bars: mean of 20 evaluation seeds; whiskers: 95\,\% Student $t$ interval. A1 and A2 are the ablations of \cref{sec:res-ablation}.}
+\label{fig:results}
+\end{figure*}
+
+\subsection{Overload in detail}\label{sec:res-overload}
+\Cref{tab:s3} breaks the overload case on the grid into its parts. PCNME has the most tasks on time, the fewest drops, the lowest mean and tail latency and the lowest energy per task. Its placements are also refused by a full node half as often as Greedy's (\SI{0.6}{\percent} against \SI{1.3}{\percent}) and seven times less often than those of the agents trained from scratch (\SIrange{4.2}{5.0}{\percent}). A likely reason is that Greedy sends every task to the node that finishes first according to the shared state, so several anchors reading the same state send their tasks to the same node at once; we have not measured this herding directly.
+
+\input{tables/tab-s3.tex}
+
+\subsection{Cold start}\label{sec:res-cold}
+\Cref{fig:training} shows how the on-time share develops during training, and \cref{tab:cold} gives its start and end under overload. The two pretrained agents start where the others end. On the grid, PCNME delivers \SI{89.8}{\percent} of tasks on time in its first training episode, about \num{15000} decisions after deployment. The same network trained from scratch starts at \SI{79.3}{\percent} and reaches only \SI{87.2}{\percent} after one million decisions; the three published agents start at 77.7 to \SI{83.0}{\percent} and end at 81.6 to \SI{90.0}{\percent}. The same pattern holds on LuST at a lower level: \SI{51.2}{\percent} for PCNME in the first episode against \SI{40.4}{\percent} from scratch.
+
+\begin{figure*}[t]
+\centering
+\input{plots/plot-training.tex}
+\caption{Training curves: on-time share per training episode (moving mean over 5 episodes) against the decisions used. Each episode is one 60-second run on a new training seed, so episode-to-episode noise is large; the starting point and the level reached are what matter.}
+\label{fig:training}
+\end{figure*}
+
+\input{tables/tab-cold.tex}
+
+The trained policies also differ in how quickly they settle inside an evaluation run. On the grid under overload, the on-time share of the last \num{1000} tasks stays at or above \SI{95}{\percent} from the first \num{1000} decisions on in 17 of 20 seeds for PCNME and 14 of 20 for A2. For the other learned methods it gets there in at most 3 of 20 seeds, and only after about \num{14000} decisions.
+
+\subsection{Ablation study}\label{sec:res-ablation}
+Two ablations isolate the two ideas of PCNME (\cref{tab:ablation}). \emph{A1} removes pretraining: it is the same D3QN with the same inputs, reward and online learning, trained from random weights. \emph{A2} keeps pretraining but replaces the NSGA-II front plans by the greedy plan of the same windows as the expert, which tests whether the knee is a better teacher than the rule it improves on.
+
+\input{tables/tab-ablation.tex}
+
+\paragraph*{Pretraining (A1)}
+Pretraining is what removes the cold start. In every scenario of the table, on both maps, PCNME starts higher than A1, by 10.5 points under overload on the grid, 10.8 on LuST, and 9.3 and 11.3 points with mixed fog. After one million decisions the gap closes in most scenarios, as it should: A1 learns from the same reward. It stays large where the cold start is worst, under overload on the grid (12.1 points) and with mixed fog on LuST (3.9 points).
+
+\paragraph*{The knee expert (A2)}
+On the grid the knee is the better teacher under pressure: after training PCNME leads A2 by 1.2 points under overload and by 0.6 to 0.7 points under tight deadlines, all significant. With mixed fog the two are level. The knee expert also starts much higher with mixed fog, \SI{92.8}{\percent} against \SI{67.5}{\percent} on the grid and \SI{98.8}{\percent} against \SI{84.5}{\percent} on LuST, a likely reason being that the greedy rule keeps sending work to the slow CPU-only zones and A2 copies it. On LuST the picture is mixed: PCNME leads A2 under tight deadlines (S4) but trails it by 4.4 points at the morning peak (S3), where only two of six windows had a knee and the expert is weakest. Under tight deadlines A2 starts slightly higher than PCNME (S4 on both maps, S5 on LuST), so the knee's advantage there appears only through online learning.
+
+\subsection{Where PCNME does not win}\label{sec:res-limits}
+\paragraph*{Mixed fog hardware}
+In S6 two of the four zones have only CPU slots. Greedy, which knows the mean run time of every option, is the best method on the grid (\SI{96.9}{\percent} on time against \SI{92.1}{\percent} for PCNME) and level with PCNME on LuST. PCNME's placements are refused more often there (\SI{2.9}{\percent} against \SI{1.2}{\percent} on the grid). PCNME still beats the three published DRL agents in S6 on both maps.
+
+\paragraph*{Real traffic}
+On LuST the grid's advantage does not carry over. At the 08:00 peak (S3) about 900 tasks arrive in each 2-second window, more than on the grid at the same nominal load, and every method falls to about half of its tasks on time; PCNME (\SI{49.4}{\percent}) is behind A2 (\SI{53.7}{\percent}) and Greedy (\SI{52.6}{\percent}). The mobility predictor's next-zone accuracy drops from \SI{85.8}{\percent} at 15:00 to \SI{57.9}{\percent} at the peak, so the mobility inputs carry less information there; we have not established that this is the cause. Under tight deadlines (S4, S5), VFC PPO is ahead of PCNME by 0.3 to 0.4 points.
+
+\paragraph*{Testbed}
+\Cref{fig:testbed-gap} compares each testbed run with its fast-mode twin. Every method loses on-time share on the testbed, little at light load and much under tight deadlines: in S4, PCNME delivers \SI{39.8}{\percent} of tasks on time on the testbed against \SI{94.2}{\percent} in its twin, and Greedy \SI{61.9}{\percent}. PCNME ranks second of eight under overload (S3) and with mixed fog (S6), but fifth or sixth in the other scenarios. Under overload, for Greedy we found that many results reach the vehicles after the tasks were given up; the testbed counts these as failed, where the simulator drops them before they run. The rest of the gap is not yet explained.
+
+\begin{figure}[t]
+\centering
+\input{plots/plot-testbed.tex}
+\caption{Testbed against simulation on the grid: tasks on time in each testbed run (filled) and in its fast-mode twin with the same scenario, method, seed and 40 vehicles (hollow), mean of 5 seeds. The vertical bar is the gap.}
+\label{fig:testbed-gap}
+\end{figure}

@@ -1,0 +1,33 @@
+% Fig.: dominance, the Pareto front, the knee and the slope at the knee, on normalised axes.
+% The six front points are the worked example of Section IV-D (an example front in the range of S2, window 0),
+% normalised exactly as in Eq. (knee); grey points are dominated plans.
+\begin{tikzpicture}
+\begin{axis}[pcnme axis, width=0.78\columnwidth, unit vector ratio=1 1, xmin=-0.04, xmax=1.12, ymin=-0.06, ymax=1.12,
+  xlabel={$\tilde f_1$ (time cost, normalised)}, ylabel={$\tilde f_2$ (energy cost, normalised)},
+  xtick={0,0.5,1}, ytick={0,0.5,1}, ymajorgrids=false, clip=false]
+  % dominated plans
+  \addplot[only marks, mark=*, mark size=1.1pt, rule] coordinates {
+    (0.22,0.62)(0.35,0.48)(0.48,0.30)(0.62,0.27)(0.30,0.85)(0.55,0.62)(0.80,0.18)(0.72,0.45)(0.95,0.32)(0.42,0.95)
+    (0.18,0.40)(0.26,0.30)(0.88,0.08)(0.50,0.14)};
+  % the line through the extremes
+  \addplot[densely dashed, mute, line width=0.5pt, domain=0:1] {1-x};
+  \node[plab, text=mute, rotate=-45, anchor=south] at (axis cs:0.80,0.21) {$\tilde f_1+\tilde f_2=1$};
+  % slope at the knee: the chord between its two neighbours, extended
+  \addplot[cGreedyDemo, line width=0.7pt, densely dotted, domain=-0.02:0.47] {0.4335-1.1053*(x-0.0698)};
+  \node[plab, text=cGreedyDemo, anchor=north west] at (axis cs:0.45,0.0) {slope $-\sigma$};
+  % the front
+  \addplot[front, line width=1.0pt, mark=*, mark size=1.5pt] coordinates {
+    (0,1)(0.0698,0.4335)(0.1628,0.1734)(0.3798,0.0907)(0.6899,0.0323)(1,0)};
+  % distance from the knee to the line
+  \draw[knee, line width=0.6pt] (axis cs:0.1628,0.1734) -- (axis cs:0.4947,0.5053);
+  \node[plab, text=knee, anchor=south west, align=left] at (axis cs:0.50,0.50) {largest distance\\to the line};
+  \addplot[only marks, mark=*, mark size=2.6pt, knee] coordinates {(0.1628,0.1734)};
+  \node[plab, anchor=north east] at (axis cs:0.155,0.165) {knee $p_3$};
+  \node[plab, anchor=west] at (axis cs:0.02,1.0) {$p_1$};
+  \node[plab, anchor=south west] at (axis cs:0.075,0.44) {$p_2$};
+  \node[plab, anchor=south] at (axis cs:0.40,0.10) {$p_4$};
+  \node[plab, anchor=south] at (axis cs:0.69,0.04) {$p_5$};
+  \node[plab, anchor=south] at (axis cs:1.0,0.02) {$p_6$};
+  \node[plab, text=mute, anchor=north east, align=right] at (axis cs:1.1,1.1) {grey: dominated plans\\green: Pareto front};
+\end{axis}
+\end{tikzpicture}

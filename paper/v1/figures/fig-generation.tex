@@ -1,0 +1,38 @@
+% Fig.: one NSGA-II generation as run in PCNME (population 40).
+\begin{tikzpicture}[x=1cm,y=1cm]
+\def\strip#1#2#3{% x, y, list of colours: a short gene strip standing for one plan
+  \foreach \c [count=\i] in {#3} \fill[\c] ({#1+0.12*\i},#2) rectangle ++(0.10,0.15);}
+% row 1
+\node[pbox, text width=1.75cm, minimum height=1.45cm] (par) at (0.95,0) {};
+\node[ptitle, anchor=north] at ($(par.north)+(0,-0.03)$) {Population};
+\node[plab, anchor=south] at ($(par.south)+(0,0.03)$) {40 plans, scored};
+\strip{0.12}{0.02}{front,front,cGreedyDemo,front,cQECO,front,front,front,cScratch,front,front,front}
+\strip{0.12}{-0.2}{front,cGreedyDemo,front,front,front,front,cPPO,front,front,front,cGreedyDemo,front}
+\node[pbox, text width=2.55cm, fill=fRule] (op) at (3.75,0) {\textbf{Make 40 children}\\[1pt]
+  \tiny tournament: choose two parents\\ \tiny crossover: mix their genes\\ \tiny mutation: move about one task};
+\node[pbox, text width=1.55cm, fill=fExec] (sim) at (6.75,0) {\textbf{Simulate}\\[1pt]\tiny each child once\\\tiny $\to (f_1, f_2)$};
+% row 2
+\node[pbox, text width=1.55cm] (pool) at (6.75,-2.15) {\textbf{Pool}\\[1pt]\tiny 40 old $+$ 40 new\\\tiny $=$ 80 plans};
+\begin{scope}[shift={(3.0,-2.95)}, x=1.65cm, y=1.3cm]
+  \draw[->, ink, line width=0.4pt] (0,0) -- (1.08,0) node[plab, right] {$f_1$};
+  \draw[->, ink, line width=0.4pt] (0,0) -- (0,1.05) node[plab, above] {$f_2$};
+  \foreach \x/\y in {0.42/0.74,0.62/0.58,0.86/0.50,0.72/0.86} \fill[rule] (\x,\y) circle (1.1pt);
+  \draw[cGreedyDemo, line width=0.5pt] (0.2,0.88) -- (0.28,0.55) -- (0.47,0.39) -- (0.82,0.28);
+  \foreach \x/\y in {0.2/0.88,0.28/0.55,0.47/0.39,0.82/0.28} \fill[cGreedyDemo] (\x,\y) circle (1.1pt);
+  \draw[front, line width=0.6pt] (0.08,0.84) -- (0.16,0.43) -- (0.32,0.23) -- (0.62,0.13) -- (0.98,0.08);
+  \foreach \x/\y in {0.08/0.84,0.16/0.43,0.32/0.23,0.62/0.13,0.98/0.08} \fill[front] (\x,\y) circle (1.2pt);
+  \node[plab, text=front, anchor=south west] at (0.62,0.13) {rank 1};
+  \node[plab, text=cGreedyDemo, anchor=south west] at (0.80,0.30) {rank 2};
+  \node[plab, text=mute, anchor=west] at (0.88,0.52) {rank 3\dots};
+\end{scope}
+\node[pbox, text width=1.75cm, fill=fAgent] (keep) at (0.95,-2.15) {\textbf{Keep 40}\\[1pt]\tiny best ranks first;\\\tiny the last rank split\\\tiny by crowding distance};
+% flows
+\draw[flow] (par) -- (op);
+\draw[flow] (op) -- (sim);
+\draw[flow] (sim) -- (pool);
+\draw[flow] (pool.west) -- (5.0,-2.15);
+\draw[flow] (2.95,-2.15) -- (keep.east);
+\draw[flow] (keep) -- node[plab, right] {next generation} (par);
+\node[pnote, anchor=north] at (3.85,-3.0) {sort the 80 plans into ranks of non-domination};
+\node[pnote, anchor=north] at (3.85,-3.3) {repeated over 20 generations: $40 + 19 \times 40 = 800$ plans simulated per window};
+\end{tikzpicture}
