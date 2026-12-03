@@ -3,9 +3,13 @@
 [![Dataset DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24500522.svg)](https://doi.org/10.5281/zenodo.24500522)
 [![Code DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24526626.svg)](https://doi.org/10.5281/zenodo.24526626)
 [![Kaggle](https://img.shields.io/badge/Kaggle-dataset-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/imedbenmadi/pcnme-dataset)
+[![Website](https://img.shields.io/badge/Website-PCNME-2563eb)](https://imadbenmadi.github.io/pcnme-history-viewer/)
+
+**Website: [imadbenmadi.github.io/pcnme-history-viewer](https://imadbenmadi.github.io/pcnme-history-viewer/)**. The story,
+the results, the replays of every run, the animated explanations and the paper, in the browser.
 
 **Predictive Cloud-Native Mobile Edge.** Where should a moving car's computing task run: on the fog node beside the
-road, on a neighbouring one, or in the cloud? PCNME answers that question for every task, in milliseconds, with a learning agent that is already good on its first day.
+road, on a neighbouring one, or in the cloud? PCNME decides this for every task as it arrives, with a reinforcement-learning agent that is first trained on an optimiser's plans.
 
 This is the code, data and paper of my MSc thesis at Eötvös Loránd University (ELTE), Faculty of Informatics,
 supervised by Ali Abosinnee. — Imed-eddin Benmadi
@@ -68,10 +72,10 @@ second of eight only under overload and with mixed hardware. All of it is in the
 
 ## See it
 
-**The website: [imadbenmadi.github.io/pcnme-history-viewer](https://imadbenmadi.github.io/pcnme-history-viewer/)**: the story,
-the results, every animated explainer, the paper and the data, with a button for each map. **The viewer alone:**
-[viewer/](https://imadbenmadi.github.io/pcnme-history-viewer/viewer/#vfc/S3/pcnme/3000/fast/greedy). Nothing to install. It replays real runs, car by car and task by task, from their logs: every scenario and method
-on both maps (seed 3000) and the testbed runs. Nothing in the page is simulated.
+**Open the viewer: [imadbenmadi.github.io/pcnme-history-viewer/viewer](https://imadbenmadi.github.io/pcnme-history-viewer/viewer/#vfc/S3/pcnme/3000/fast/greedy)**.
+Nothing to install. It replays real runs, car by car and task by task, from their logs: every scenario and method
+on both maps (seed 3000), and recordings of the Docker testbed runs. Nothing on screen is computed in the page.
+Running the testbed itself needs the code and Docker (below).
 
 ![PCNME and Greedy side by side under overload (S3), same seed](docs/img/viewer-compare-s3.png)
 
@@ -80,7 +84,7 @@ was placed, green if it will be on time, amber if late, red if dropped. Click a 
 
 ![The details panel of zone z1: the agent's decisions and rewards](docs/img/viewer-zone-panel.png)
 
-| Real Luxembourg traffic (LuST, morning peak) | The Docker testbed, PCNME against Greedy |
+| Real Luxembourg traffic (LuST, morning peak) | A recorded Docker testbed run, PCNME against Greedy |
 | --- | --- |
 | ![LuST](docs/img/viewer-lust-s3.png) | ![Testbed](docs/img/viewer-testbed-s2.png) |
 

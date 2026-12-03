@@ -178,8 +178,8 @@
     <div>
       <div class="eyebrow">Predictive Cloud-Native Mobile Edge</div>
       <h1>Where should a moving car's computing task run?</h1>
-      <p class="lede">On the fog node beside the road, on a neighbouring one, or in the cloud. PCNME answers that question
-        for every task, in milliseconds, with a learning agent that an optimiser has taught before its first day on the road.</p>
+      <p class="lede">On the fog node beside the road, on a neighbouring one, or in the cloud. PCNME decides this for every task as
+        it arrives, with a reinforcement-learning agent that is first trained on an optimiser's plans.</p>
       <div class="cta">
         <a class="btn primary" href="viewer/#vfc/S3/pcnme/3000/fast/greedy">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>Watch a run
@@ -189,9 +189,9 @@
       </div>
       <p class="byline"><b>Imed-eddin Benmadi</b> · supervised by <b>Ali Abosinnee</b> · Faculty of Informatics, Eötvös Loránd University, Budapest · 2026</p>
     </div>
-    <div class="stage" aria-label="Animation: cars in four fog zones sending tasks to fog nodes and to the cloud">
+    <div class="stage" aria-label="Illustration: cars in four fog zones sending tasks to fog nodes and to the cloud">
       <canvas id="city"></canvas>
-      <div class="legend"><span><i class="dot" style="background:var(--green)"></i>on time</span><span><i class="dot" style="background:var(--amber)"></i>late</span><span><i class="dot" style="background:var(--ink)"></i>car</span></div>
+      <div class="legend"><span><i class="dot" style="background:var(--green)"></i>on time</span><span><i class="dot" style="background:var(--amber)"></i>late</span><span><i class="dot" style="background:var(--ink)"></i>car</span><span style="color:var(--faint)">illustration</span></div>
     </div>
   </div>
 </section>
@@ -209,12 +209,11 @@
   <div class="wrap two">
     <div>
       <div class="eyebrow">The problem</div>
-      <h2>A car produces more work than it can do, and the clock is short</h2>
-      <p class="intro">A connected car detects objects on every camera frame, follows lanes and reads plates. It cannot run all of
-        that itself, so it sends the tasks away. Each one must come back before its deadline, while the car keeps moving.
-        Two kinds of method exist, and each fails in its own way: optimisers find very good placements but need minutes
-        and the future; learning agents decide in microseconds but start from random weights and miss thousands of
-        deadlines before they learn.</p>
+      <h2>A car cannot run all its tasks, and each one has a deadline</h2>
+      <p class="intro">A connected car detects objects on every camera frame, follows lanes and reads plates. It sends most
+        of this work away, and each result must come back before its deadline, while the car keeps moving. Optimisers
+        such as NSGA-II find very good placements, but they need minutes and must know the coming tasks. Learning agents
+        decide in microseconds, but they start from random weights and miss many deadlines before they learn.</p>
     </div>
     <ul class="facts">
       <li><span class="num">76 kB</span><span>a compressed 720p camera frame</span></li>
@@ -239,7 +238,7 @@
         <li><b>NSGA-II plans short windows of traffic.</b> For 2 seconds of a simulated city it searches 800 placements,
           scored on time and on energy, and keeps the best trade-offs: a Pareto front.</li>
         <li><b>The knee sets the goal.</b> The knee of each front is the point of best balance. Its slope gives the weight
-          between time and energy, w*, that the agent's reward uses. Teacher and student chase the same thing.</li>
+          between time and energy, w*, that the agent's reward uses. The optimiser and the agent therefore aim at the same trade-off.</li>
         <li><b>The agent studies the plans.</b> Every plan on every front is replayed and recorded. A D3QN network is
           pretrained on these demonstrations with DQfD, then put in every fog zone, where it keeps learning.</li>
         <li><b>A rule and masks go first.</b> The TOF-Broker sends tasks too heavy for any fog node straight to the cloud,
@@ -253,7 +252,7 @@
 <section class="block" id="results">
   <div class="wrap">
     <div class="eyebrow">What it achieves</div>
-    <h2>More tasks on time, less energy, and almost no cold start</h2>
+    <h2>More tasks on time, less energy, and a much shorter learning phase</h2>
     <p class="intro">Eight methods, six scenarios, 20 seeds each, on a city grid and on real traffic from central Luxembourg (LuST).
       Every method gets the same inputs, the same actions and the same training budget.</p>
     <div style="max-width:720px">
@@ -273,7 +272,7 @@
       <figcaption>Every method in every scenario, on both maps: tasks on time (top) and energy per task (bottom).</figcaption></figure>
     <div class="callouts">
       <div class="callout">
-        <h3>The cold start is mostly gone</h3>
+        <h3>A much smaller cold start</h3>
         <p>In its first training episode PCNME delivers 89.8 % of tasks on time. The same network trained from scratch
           starts at 79.3 % and is still at 87.2 % after one million decisions.</p>
       </div>
@@ -293,8 +292,9 @@
   <div class="wrap">
     <div class="eyebrow">Watch the runs</div>
     <h2>Every run, replayed car by car and task by task</h2>
-    <p class="intro">The viewer replays real runs from their logs: nothing on screen is simulated in the page. Pick a map,
-      press play, put two methods side by side on the same seed, and click a zone to see what its agent decided.</p>
+    <p class="intro">The viewer replays real runs from their logs; nothing on screen is computed in the page. Pick a map,
+      press play, put two methods side by side on the same seed, and click a zone to see what its agent decided.
+      It holds seed 3000 of every method and scenario; the code replays all 20 seeds locally.</p>
     <div class="maps">
       <a class="card" href="viewer/#vfc/S3/pcnme/3000/fast/greedy" style="color:inherit;text-decoration:none">
         <div class="shot"><img src="img/viewer-grid-s3.png" alt="Viewer: a PCNME run on the grid"></div>
@@ -310,9 +310,10 @@
       </a>
       <a class="card" href="viewer/#vfc/S2/pcnme/3000/testbed/greedy" style="color:inherit;text-decoration:none">
         <div class="shot"><img src="img/viewer-testbed-s2.png" alt="Viewer: a Docker testbed run"></div>
-        <div class="body"><span class="tag">REAL NETWORK · DOCKER</span><h3>The testbed</h3>
-          <p>The same code in containers, over real MQTT and HTTP on shaped links.</p>
-          <span class="btn primary small">Open the testbed</span></div>
+        <div class="body"><span class="tag">RECORDED · DOCKER TESTBED</span><h3>Testbed runs</h3>
+          <p>Recordings of the same code running in Docker containers, over real MQTT and HTTP. They play here;
+            to run the testbed yourself, download the code (Docker needed).</p>
+          <span class="btn primary small">Watch a recorded run</span></div>
       </a>
     </div>
     <figure class="frame" style="margin-top:28px"><img src="img/viewer-zone-panel.png" alt="The viewer's details panel for zone z1: the agent's decisions, its rewards and its tasks">
@@ -323,9 +324,10 @@
 <section class="block" id="explained">
   <div class="wrap">
     <div class="eyebrow">Explained, one model at a time</div>
-    <h2>Animated pages with the real numbers</h2>
-    <p class="intro">Each page explains one part of PCNME with animations you can play with. The numbers are the real ones from
-      the design and the runs; where a motion only illustrates an idea, the page says so. Read them in this order.</p>
+    <h2>Animated explanations</h2>
+    <p class="intro">Each page explains one part of PCNME with an animation you can control. Times, sizes, energies and
+      results are the real ones from the configuration and the runs; where a motion only illustrates an idea, the page
+      says so. They are meant to be read in this order.</p>
     <div class="explain">
       <a class="ex first" href="explain/pcnme-city.html">
         <span class="i"><svg viewBox="0 0 28 28"><circle cx="9" cy="9" r="6"/><circle cx="19" cy="9" r="6"/><circle cx="9" cy="19" r="6"/><circle cx="19" cy="19" r="6"/></svg></span>
@@ -388,12 +390,12 @@
 
 <section class="block" id="paper">
   <div class="wrap">
-    <div class="eyebrow">Paper, data and code</div>
-    <h2>Everything is open</h2>
-    <p class="intro">Every number above comes from files you can download, and every file can be rebuilt from the code, the config and the seeds.</p>
+    <div class="eyebrow">Open access</div>
+    <h2>Paper, data and code</h2>
+    <p class="intro">Every number on this page comes from the published result files, and every file can be rebuilt from the code, the config and the seeds.</p>
     <div class="links3">
-      <div class="res-card"><span class="tag">PAPER</span><h3>The paper</h3>
-        <p>The method, the experiments and every result, with the figures generated from the result files.</p>
+      <div class="res-card"><span class="tag">PAPER · DRAFT, DECEMBER 2026</span><h3>The paper</h3>
+        <p>The method, the experiments and every result, with the figures generated from the result files. Not yet peer reviewed.</p>
         <div class="row"><a class="btn primary small" href="paper/pcnme-paper.pdf">Read the PDF</a></div></div>
       <div class="res-card"><span class="tag">DATASET · CC BY 4.0</span><h3>The data</h3>
         <p>Per-task logs of every run, NSGA-II fronts, demonstrations, trained agents and the LuST traces.</p>
