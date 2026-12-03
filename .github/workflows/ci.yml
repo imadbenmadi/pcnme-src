@@ -1,7 +1,8 @@
 name: CI
 
 # Files no test, lint or type check reads: a change to them alone starts no run.
-# data/ stays in: calibration and map overrides feed the config.
+# data/ stays in: calibration and map overrides feed the config. site/ stays in: the export test reads it.
+# paper/ is out: the paper is LaTeX and its build script, checked by compiling it, not by CI.
 on:
   push:
     branches: [main]
@@ -10,6 +11,8 @@ on:
       - "visual/**"
       - "excalidraw/**"
       - "reference/**"
+      - "paper/**"
+      - "testbed-screenshots/**"
       - "**.md"
   pull_request:
     paths-ignore:
@@ -17,6 +20,8 @@ on:
       - "visual/**"
       - "excalidraw/**"
       - "reference/**"
+      - "paper/**"
+      - "testbed-screenshots/**"
       - "**.md"
   workflow_dispatch:
 
