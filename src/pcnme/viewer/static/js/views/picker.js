@@ -4,7 +4,7 @@
 
 import { $, METHOD_ORDER, esc, methodName } from "../core/format.js";
 
-const MODES = { fast: "Fast mode", testbed: "Testbed", traces: "Traffic (SUMO)" };
+const MODES = { fast: "Simulation", testbed: "Testbed (recorded)", traces: "Traffic (SUMO)" };
 const TIMES = { off_peak: "Off-peak", mid: "Midday", peak: "Peak" };
 const SUFFIX = { trained: " · not evaluated", "not trained": " · not trained" };
 
