@@ -2,7 +2,7 @@
 \section{Experimental Setup}\label{sec:setup}
 % =====================================================================
 
-This section describes how PCNME was evaluated: where its numbers come from (\cref{sec:setup-cal}), the simulated city (\cref{sec:setup-env}), the six scenarios (\cref{sec:setup-scen}), how scenarios, seeds and runs relate (\cref{sec:setup-seeds}), the eight methods (\cref{sec:setup-methods}), the budgets and metrics (\cref{sec:setup-metrics}) and the testbed (\cref{sec:setup-testbed}).
+This section describes how PCNME was evaluated: where its numbers come from (\cref{sec:setup-cal}), the simulated city (\cref{sec:setup-env}), the six scenarios (\cref{sec:setup-scen}), how scenarios, seeds and runs relate (\cref{sec:setup-seeds}), the eight methods (\cref{sec:setup-methods}), the budgets and metrics (\cref{sec:setup-metrics}) the testbed (\cref{sec:setup-testbed}) and the replay viewer used to inspect runs (\cref{sec:setup-viewer}).
 
 \subsection{Calibration}\label{sec:setup-cal}
 Run times and energies were measured on an NVIDIA GTX~1070 (FP32) with 300 frames of BDD100K~\cite{yu2020bdd} and YOLOv8 models~\cite{ultralytics2023}, with two inference streams running at once as on a fog node with two GPU slots. A run includes decoding, pre-processing, inference and post-processing. As JPEG (quality 80) the frames are \SI{76}{\kilo\byte} on average (\SIrange{34}{127}{\kilo\byte} between the 5th and 95th percentiles). Plate reading (T4) runs the detector and a text recogniser on up to three crops. Cloud run times use the published A100 inference times of the same models~\cite{ultralytics2023} plus the measured decoding and processing steps. The dynamic power of a fog GPU slot was measured with NVML: 40.5, 42.4, 31.2 and \SI{58.3}{\watt} for T1, T3, T4 and T2. The power of a CPU slot, \SI{41.7}{\watt}, is estimated from the processor's power rating, because the machine offers no direct measurement.
@@ -132,3 +132,30 @@ To measure how far the simulation is from a running system, the same code also r
 \caption{The Docker testbed as run: two vehicle containers with 20 virtual vehicles each, four zones, an EMQX broker, a WAN gateway and the cloud. The three shaped networks carry the radio, backhaul and WAN traffic of \cref{tab:env}; test equipment uses an unshaped management network that no decision depends on.}
 \label{fig:testbed}
 \end{figure}
+
+\subsection{Replay viewer}\label{sec:setup-viewer}
+Averages hide how a method reaches its numbers, so every run is also inspected one task at a time. Each run logs every task, zone, link and decision, and a replay viewer written for this work plays the run back from these logs alone: the vehicles moving, each task travelling to where it was placed and coming back on time, late or not at all, the slots and queue of every fog node, and the WAN pipe. The viewer draws the logged events and computes none, so what it shows is what the run did. Two runs on the same seed can be played side by side, and selecting a zone opens its agent's decisions, rewards and task outcomes (\cref{fig:viewer,fig:viewer-zone}). Testbed runs are replayed in the same way (\cref{fig:viewer-testbed}).
+
+Seed 3000 of every evaluation run, in simulation on both maps and on the testbed, can be replayed in a web browser at \url{https://imadbenmadi.github.io/pcnme-history-viewer/}; the code replays all seeds locally.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/shots/viewer-compare-s3.jpg}
+\caption{The replay viewer: PCNME (left) and Greedy (right) on the same seed under overload (scenario S3, grid map, seed 3000), \SI{25}{\second} into the run. Circles are the zones' radio coverage and dots the vehicles; a line is a task on its way to where it was placed, green if it will be on time, amber if late, red if dropped. The figures above each pane are the run's results so far.}
+\label{fig:viewer}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{figures/shots/viewer-zone-panel.jpg}
+\caption{The details of zone z1 in the PCNME run of \cref{fig:viewer}: its agent's decisions and rewards, where it sent each task, and how its tasks ended.}
+\label{fig:viewer-zone}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/shots/viewer-testbed-s2.jpg}
+\caption{A recorded testbed run replayed in the viewer: PCNME (left) and Greedy (right), scenario S2, seed 3000. The broker and the WAN gateway appear as on the testbed of \cref{fig:testbed}.}
+\label{fig:viewer-testbed}
+\end{figure}
+
