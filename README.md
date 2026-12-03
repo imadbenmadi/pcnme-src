@@ -68,8 +68,9 @@ second of eight only under overload and with mixed hardware. All of it is in the
 
 ## See it
 
-**Open the viewer in your browser: [imadbenmadi.github.io/pcnme-history-viewer](https://imadbenmadi.github.io/pcnme-history-viewer/#vfc/S3/pcnme/3000/fast/greedy)**.
-Nothing to install. It replays real runs, car by car and task by task, from their logs: every scenario and method
+**The website: [imadbenmadi.github.io/pcnme-history-viewer](https://imadbenmadi.github.io/pcnme-history-viewer/)**: the story,
+the results, every animated explainer, the paper and the data, with a button for each map. **The viewer alone:**
+[viewer/](https://imadbenmadi.github.io/pcnme-history-viewer/viewer/#vfc/S3/pcnme/3000/fast/greedy). Nothing to install. It replays real runs, car by car and task by task, from their logs: every scenario and method
 on both maps (seed 3000) and the testbed runs. Nothing in the page is simulated.
 
 ![PCNME and Greedy side by side under overload (S3), same seed](docs/img/viewer-compare-s3.png)
