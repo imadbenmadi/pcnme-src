@@ -2,7 +2,7 @@
 \section{System Model}\label{sec:model}
 % =====================================================================
 
-This section defines what PCNME decides about and how each decision is scored. It describes the zones and links (\cref{sec:model-zones}), the tasks (\cref{sec:model-tasks}), the latency of a task (\cref{sec:model-latency,sec:model-queue}) and its energy (\cref{sec:model-energy}), and ends with the two unit-free costs that both the offline expert and the online agent minimise (\cref{sec:model-costs}). Every symbol follows one rule: one base letter is one kind of quantity with one unit ($T$ a duration, $W$ a wait, $\delta$ a link delay, $L$ a latency, $S$ a size, $B$ a bandwidth, $E$ an energy, $P$ a power, $C$ a cost). A hat marks an estimate made before the fact, a bar a mean.
+This section defines the decisions PCNME makes and how each one is scored: the zones and links, the tasks, the latency and the energy of a task, and the two unit-free costs minimised by both the offline expert and the online agent. Every symbol follows one rule: one base letter is one kind of quantity with one unit ($T$ a duration, $W$ a wait, $\delta$ a link delay, $L$ a latency, $S$ a size, $B$ a bandwidth, $E$ an energy, $P$ a power, $C$ a cost). A hat marks an estimate made before the fact, a bar a mean.
 
 \begin{figure*}[t]
 \centering
@@ -141,7 +141,7 @@ The energy cost of a delivered task is its energy ratio, capped by $\Cenmax$, th
 \begin{equation}\label{eq:cen}
 \Cen = \min\!\left(\frac{E}{\Eref},\; \Cenmax\right).
 \end{equation}
-A dropped task receives the cap itself, $\Cen=\Cenmax$, whatever energy it really used. The expert and the agent both weigh the two costs with a weight $w \in [0,1]$:
+A dropped task receives the cap itself, $\Cen=\Cenmax$, whatever energy it actually consumed. The expert and the agent both weigh the two costs with a weight $w \in [0,1]$:
 \begin{equation}\label{eq:wcost}
 C_w = w\, \Ctime + (1-w)\, \Cen .
 \end{equation}
