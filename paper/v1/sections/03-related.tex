@@ -2,7 +2,7 @@
 \section{Related Work}\label{sec:related}
 % =====================================================================
 
-PCNME sits where three lines of work meet: multi-objective metaheuristics that plan offloading offline, DRL agents that decide it online, and warm-start methods that give an online agent an expert to learn from. This section reviews each line and states what PCNME adds.
+PCNME sits where three lines of work meet: multi-objective metaheuristics that plan offloading offline, DRL agents that decide it online, and warm-start methods that give an online agent an expert to learn from. Each line is reviewed below, together with the contribution of PCNME relative to it.
 
 \subsection{Multi-objective metaheuristics for offloading}
 Jafari and Rezvani~\cite{jafari2023} model the energy and the delay of each IoT request in a fog--cloud system and minimise both with NSGA-II combined with a minimax differential-evolution operator; their energy and delay model is the base of ours. Mokni and Yassa~\cite{mokni2024} first split tasks between fog and cloud by the fog's capacity and then apply NSGA-II (Tof-NSGAII); the idea of a fixed rule in front of the optimiser comes from them. Ali et al.~\cite{ali2022} adapt NSGA-II with discrete operators to schedule tasks on fog and cloud nodes, and Liu et al.~\cite{liu2025emdrl} combine an evolutionary algorithm with multi-objective DRL for industrial task offloading. These methods produce good trade-offs for a given set of tasks, but they plan offline. PCNME uses NSGA-II in the same offline role and hands its result to an online agent.

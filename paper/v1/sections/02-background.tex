@@ -2,7 +2,7 @@
 \section{Background}\label{sec:background}
 % =====================================================================
 
-PCNME combines four known methods: Pareto optimisation with a knee point, the NSGA-II algorithm, deep Q-learning, and learning from demonstrations. This section explains each one briefly, with its original reference, and says in one paragraph how PCNME uses it. A reader who knows these methods can skip to \cref{sec:related}.
+PCNME combines four established methods: Pareto optimisation with a knee point, the NSGA-II algorithm, deep Q-learning, and learning from demonstrations. Each is summarised below with its original reference, followed by its role in PCNME.
 
 \subsection{Pareto fronts and knee points}\label{sec:bg-pareto}
 A placement plan has two costs that pull against each other: a plan that finishes tasks fast tends to use more energy, and a plan that saves energy tends to be slower. With two costs $f_1$ and $f_2$, both to be minimised, plan $\mathbf a$ \emph{dominates} plan $\mathbf b$ when it is no worse in either cost and strictly better in at least one:
@@ -11,7 +11,7 @@ f_j(\mathbf a) \le f_j(\mathbf b) \;\; \text{for } j=1,2, \quad \text{and} \quad
 \end{equation}
 The plans that no other plan dominates form the \emph{Pareto front} (green in \cref{fig:knee}). No plan on the front is better than another in every respect; they are different trade-offs. A decision maker who must pick one plan often picks the \emph{knee}: the point where a small gain in one cost would require a large loss in the other~\cite{branke2004}. Das~\cite{das1999} defines the knee as the front point farthest from the straight line through the two extreme points, and KnEA~\cite{zhang2015knea} uses the same rule inside an evolutionary algorithm.
 
-\emph{In PCNME}, the knee is not used to pick one plan for execution. Its local slope tells how much energy the front gives back for one unit of time at the point of best balance, and PCNME turns that slope into the weight $w$ between the two costs in the agent's reward (\cref{sec:expert-knee}).
+\emph{In PCNME}, the knee is not used to pick one plan for execution. Its local slope measures how much energy the front gives back for one unit of time at the point of best balance, and PCNME turns that slope into the weight $w$ between the two costs in the agent's reward (\cref{sec:expert-knee}).
 
 \begin{figure}[t]
 \centering

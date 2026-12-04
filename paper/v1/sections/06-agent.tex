@@ -2,7 +2,7 @@
 \section{The Online Agent}\label{sec:agent}
 % =====================================================================
 
-The expert of \cref{sec:expert} needs the future of a window and minutes of computing; a zone must decide in a fraction of a millisecond. This section describes what the zone does instead: the fixed decision order in which the agent sits (\cref{sec:agent-order}), the agent's inputs and network (\cref{sec:agent-state}), its reward and learning target (\cref{sec:agent-reward}), and how it is pretrained on the demonstrations and then keeps learning (\cref{sec:agent-pretrain}).
+The expert of \cref{sec:expert} needs the future of a window and minutes of computing; a zone must decide in a fraction of a millisecond. Each zone therefore decides with a learned agent. This section describes the fixed decision order in which the agent operates, its inputs and network, its reward and learning target, and its pretraining on the demonstrations followed by online learning.
 
 \subsection{Decision order}\label{sec:agent-order}
 The anchor decides in three steps, of which only the last is learned.
