@@ -16,6 +16,7 @@ They are written to be read in this order.
 | [`nsga/pcnme-nsga2-link.html`](nsga/pcnme-nsga2-link.html) | One picture that links gene → plan → Pareto front → knee → slope → w. |
 | [`nsga/pcnme-nsga2-runs.html`](nsga/pcnme-nsga2-runs.html) | The NSGA-II stage of each scenario as it ran: six windows of 800 plans each, side by side, their fronts and knees, and how all windows give one w*. |
 | [`PCNME-NSGA2-windows-table.pdf`](PCNME-NSGA2-windows-table.pdf) | Every NSGA-II window of the grid map in two printable tables: seed, tasks, front size, knee weight, demonstrations and time. |
+| [`rl/pcnme-rl-explained.html`](rl/pcnme-rl-explained.html) | The learner, after NSGA-II: how the knee's w\* becomes the reward, how every front plan becomes demonstrations, the 48 inputs, the D3QN, the double-DQN target with a time-based discount, DQfD pretraining, online learning with a replay buffer, and the real cold-start curves of S3 on the grid. |
 
 **Real or illustrative?** Every page says so where it matters. The numbers (run times, energies, deadlines, link
 speeds, the knee weights) are the real ones from `config/default.yaml` and the result files. Some motions are drawn to
