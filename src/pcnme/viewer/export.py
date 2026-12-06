@@ -30,7 +30,7 @@ from pcnme.viewer.sources.base import Registry, ReplaySource
 HERE = Path(__file__).parent
 DEFAULT_OUT = REPO.parent / "pcnme-history-viewer"
 ONLINE = "https://imadbenmadi.github.io/pcnme-history-viewer/"
-IMAGE = "https://raw.githubusercontent.com/imadbenmadi/pcnme-src/main/docs/img/viewer-compare-s3.png"
+IMAGE = "img/viewer-compare-s3.png"  # copied into the export by write_site
 
 ZENODO = "https://zenodo.org/badge/DOI/10.5281/zenodo"
 BADGES = (
