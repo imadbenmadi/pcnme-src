@@ -4,7 +4,8 @@
   resbars/.style={pcnme axis, ybar=0pt, bar width=2.35pt, width=0.53\textwidth, height=4.5cm,
     xtick={1,2,3,4,5}, xticklabels={S2,S3,S4,S5,S6}, xmin=0.45, xmax=5.55, enlarge x limits=false, restrict x to domain=0.5:5.5,
     error bars/y dir=both, error bars/y explicit, error bars/error bar style={line width=0.3pt, ink},
-    error bars/error mark options={rotate=90, mark size=0.6pt, line width=0.3pt}},
+    error bars/error mark options={rotate=90, mark size=0.6pt, line width=0.3pt},
+    legend image code/.code={\fill[##1] (0cm,-0.07cm) rectangle (0.2cm,0.11cm);}},
 }
 \providecommand\resseries[1]{% #1: the map-metric file
   \addplot[b-pcnme] table[x expr=\thisrow{x}, y=pcnme, y error=pcnme_ci, col sep=comma] {#1};
@@ -17,7 +18,7 @@
   \addplot[b-random] table[x expr=\thisrow{x}, y=random, y error=random_ci, col sep=comma] {#1};
 }
 \begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 2, horizontal sep=1.15cm, vertical sep=1.0cm}, resbars]
+\begin{groupplot}[group style={group size=2 by 2, horizontal sep=1.15cm, vertical sep=1.35cm}, resbars]
   \nextgroupplot[title={VFC grid: tasks on time}, ylabel={on time (\%)}, ymin=75, ymax=101,
     legend to name=reslegend, legend columns=8, legend style={/tikz/every even column/.append style={column sep=6pt}}]
     \resseries{data/ontime-vfc.csv}

@@ -32,8 +32,10 @@
 \draw[flow] (nsga) -- (4.15,-0.2);
 \draw[flow] (5.85,-0.25) -- (6.1,-0.25) |- (demo.west);
 \draw[flow] (6.1,-0.25) |- (wstar.west);
-\draw[flow] (demo.east) -- ++(0.25,0) |- ($(pre.east)+(0,0.08)$);
-\draw[flow] (wstar.east) -- ++(0.15,0) |- ($(pre.east)+(0,-0.08)$);
+% demonstrations and w* join into one arrow to the pretraining
+\draw[line width=0.6pt, ink] (demo.east) -- (8.32,0.35 |- demo.east) -- (8.32,-2.05);
+\draw[line width=0.6pt, ink] (wstar.east) -- (8.32,-0.85 |- wstar.east);
+\draw[flow] (8.32,-2.05) -- ($(pre.east)+(0,0.15)$);
 
 % ---------------- online band
 \node[pbox, text width=1.2cm, fill=fCar] (car) at (9.7,-0.2) {\textbf{Vehicle}\\uploads\\a task};
@@ -51,5 +53,5 @@
 \draw[flow] (exec.south) -- (exec.south |- rew.north);
 \draw[flow] (rew) -- (rep);
 \draw[flow] (rep.north) -- node[plab, right] {updates} (rep.north |- agent.south);
-\draw[ctlflow, line width=0.8pt] (pre.east) -- node[plab, above, pos=0.5] {pretrained network} (rep.west);
+\draw[ctlflow, line width=0.8pt] ($(pre.east)+(0,-0.15)$) -- node[plab, above, pos=0.5] {pretrained network and demonstrations} ($(rep.west |- pre.east)+(0,-0.15)$);
 \end{tikzpicture}

@@ -38,7 +38,7 @@
 % ---- TikZ styles -----------------------------------------------------------------------------------------
 \tikzset{
   >={Stealth[length=1.7mm,width=1.3mm]},
-  pbox/.style={draw=ink, rounded corners=1.6pt, line width=0.45pt, align=center, inner sep=2.6pt,
+  pbox/.style={draw=ink, rounded corners=1.6pt, line width=0.45pt, align=flush center, inner sep=2.6pt,
                font=\scriptsize, fill=white, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
   ptitle/.style={font=\scriptsize\bfseries},
   plab/.style={font=\tiny, text=ink, align=center, inner sep=1pt},
@@ -57,6 +57,7 @@
     major grid style={rule, line width=0.25pt}, ymajorgrids,
     legend style={font=\tiny, draw=none, fill=none, inner sep=1pt},
     legend cell align=left, title style={font=\scriptsize\bfseries, yshift=-1mm},
+    xtick pos=lower, ytick pos=left,
   },
   m-pcnme/.style={cPCNME, line width=1.1pt, mark=*, mark size=1.2pt},
   m-greedydemo/.style={cGreedyDemo, line width=0.7pt, mark=square*, mark size=1.1pt},
