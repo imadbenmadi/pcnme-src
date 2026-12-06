@@ -2,19 +2,22 @@
 \section{Discussion and Limitations}\label{sec:discussion}
 % =====================================================================
 
-The results support one claim strongly and a second one in part. Pretraining on demonstrations gives a higher starting point than training from scratch in every scenario on both maps, and removes most of the cold start where it is large, under overload and with mixed fog (\cref{sec:res-cold,sec:res-ablation}). The knee expert is a better teacher than the greedy rule on the grid under overload and under tight deadlines, but not on real traffic at the morning peak. Five limits bound these claims.
+The results support one claim fully and a second one in part. Pretraining on demonstrations removes most of the cold start: in every scenario on both maps PCNME starts higher than the same network trained from scratch, by 9 to 11 points under overload and with mixed fog (\cref{sec:res-cold,sec:res-ablation}). The knee expert is the better teacher on the grid under overload and under tight deadlines, but not at the LuST morning peak, and with mixed fog Greedy is level with PCNME or ahead of it (\cref{sec:res-limits}). The limits below bound both claims.
 
-\paragraph*{A small budget}
-NSGA-II ran with a population of 40 for 20 generations on 6 windows per scenario, about one fortieth of the design budget of 100, 100 and 20. In S4, S5 and at the LuST peak, many windows ended with one or two distinct plans, so the expert there rests on few plans. Where the fronts collapse, a dense heuristic expert teaches more, as A2 shows at the LuST peak; a remedy not tested here is to give NSGA-II its full budget in such scenarios, or to fill the windows without a knee with greedy demonstrations. Several learners were also still improving after one million decisions (\cref{fig:training}), so the ranking of the learned methods may change with longer training.
+\paragraph*{The expert fails under extreme overload}
+A Pareto front exists only while time and energy pull in different directions. When most of the cost comes from drops, the two objectives agree (\cref{prop:drop}) and NSGA-II returns a single plan, with no knee and no demonstrations. At the LuST peak this left two of six windows to learn from (\cref{sec:res-limits}). The method therefore teaches least where placement matters most. A dense heuristic expert does not have this problem, as A2 shows there. Two remedies remain open: running NSGA-II with its full budget in such scenarios, or filling the windows without a knee with greedy demonstrations.
+
+\paragraph*{A small optimisation budget}
+NSGA-II ran with a population of 40 for 20 generations on 6 windows per scenario, about one fortieth of the design budget of 100, 100 and 20. Under tight deadlines (S4, S5) many windows also ended with one or two distinct plans. Several learners were still improving after one million decisions (\cref{fig:training}), so the ranking of the learned methods may change with longer training.
 
 \paragraph*{A clairvoyant expert}
-A plan is evaluated on the window's actual future arrivals and run times, which the agent never sees. Some expert actions therefore have reasons that are not in the agent's inputs. The temporal-difference terms and online learning correct for this only in part.
+Each plan is scored on the window's actual future arrivals and run times, which the agent never sees. Some expert actions therefore rest on information that is not among the agent's inputs. The temporal-difference terms and online learning can correct this only in part.
 
-\paragraph*{One weight for a whole map}
-The knee weights of the windows range from near zero to almost one (\cref{fig:kneew}), and one median $w^*$ summarises them. A weight per scenario, or an agent conditioned on the weight, would follow the trade-off more closely; the demonstrations already carry their own weights $w_p$, so this needs no new data.
+\paragraph*{One weight per map}
+The knee weights range from near zero to almost one (\cref{fig:kneew}), and one median $w^*$ stands for all of them. At the LuST peak the front plans' weights (0.67 to 0.87) are far from $w^*=0.344$. A weight per scenario would follow the trade-off more closely. The agent already takes the weight as an input and the demonstrations carry their own weights $w_p$, so this needs no new data.
 
 \paragraph*{Partial ablations}
-The ablation study covers the two central ideas: pretraining (A1) and the choice of expert (A2). It does not measure the contribution of the mobility inputs, the neighbour options, the TOF-Broker, the individual DQfD loss terms or the time-based discount. A fixed weight of 0.5 instead of $w^*$ would also test whether the knee weight matters, and is a natural third ablation.
+The ablations cover the two central ideas: pretraining (A1) and the choice of expert (A2). They do not measure the contribution of the mobility inputs, the neighbour options, the TOF-Broker, the individual DQfD loss terms or the time-based discount, and the two causes proposed for the LuST peak are untested. A fixed weight of 0.5 instead of $w^*$ would test whether the knee weight matters, and is the natural third ablation.
 
 \paragraph*{Simulation and testbed}
-The main results come from simulation with measured run times. The testbed is small (40 vehicles, one PC, 5 seeds) and shows a large gap that is only partly explained, so the simulated numbers should be read as an upper bound for a real deployment. The testbed covers the grid only.
+The main results come from simulation with measured run times. On the testbed (grid only, 40 vehicles, one PC, 5 seeds) every method loses on-time share, and the loss grows with load and with tighter deadlines: in S4 PCNME falls from \SI{94.2}{\percent} in simulation to \SI{39.8}{\percent}. Part of the gap comes from results that reach a vehicle after its task was given up (\cref{sec:res-limits}); the rest is not explained. The ranking of the methods also differs on the testbed, so the simulated numbers should be read as an upper bound for a real deployment.
