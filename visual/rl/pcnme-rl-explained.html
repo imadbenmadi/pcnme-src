@@ -149,9 +149,9 @@
   <div class="eyebrow">The learner · after NSGA-II</div>
   <h1>Reinforcement learning in PCNME: from NSGA-II plans to a deciding agent</h1>
   <p class="lede">NSGA-II plans short windows of traffic offline and needs the future to do it. A fog zone must place
-    each task within a fraction of a millisecond and cannot see the future. PCNME closes this gap with a deep
+    each task within a fraction of a millisecond and cannot see the future. PCNME addresses this with a deep
     Q-network in every zone, trained first on the NSGA-II plans and then on its own experience. This page follows
-    that agent from the knee of a Pareto front to its first day of decisions.</p>
+    that agent from the knee of a Pareto front to its first decisions in a fog zone.</p>
   <p class="note" style="margin-top:14px"><span class="tag real">real</span> marks numbers from the configuration,
     the NSGA-II output and the training logs (grid map, scenario S3 unless stated). <span class="tag ex">example</span>
     marks values chosen to show a mechanism.</p>
@@ -168,8 +168,7 @@
   <div class="chn">1</div>
   <h2>Where reinforcement learning sits in the pipeline</h2>
   <p>The pipeline has an offline half and an online half. NSGA-II belongs to the offline half and hands the agent two
-    things: the <b>demonstrations</b>, which show it good decisions, and the <b>weight w*</b>, which tells it what
-    “good” means. Everything to the right of the knee on the strip below is reinforcement learning.</p>
+    things: the <b>demonstrations</b>, which show it good decisions, and the <b>weight w*</b>, which sets the balance between time and energy in its reward. The last three boxes of the strip below are reinforcement learning.</p>
   <div class="pipe">
     <a href="https://imadbenmadi.github.io/pcnme-history-viewer/explain/nsga/pcnme-nsga2-explained.html"><span class="k">OFFLINE · NSGA-II</span>Windows of traffic, 800 plans each</a>
     <a href="https://imadbenmadi.github.io/pcnme-history-viewer/explain/nsga/pcnme-nsga2-link.html"><span class="k">OFFLINE · NSGA-II</span>Pareto front, knee, slope → w</a>
@@ -215,8 +214,8 @@
           one of six places to run the task. The reward arrives when the task closes, often a fraction of a second later.
         </div>
       </div>
-      <p class="note" style="margin-top:10px"><span class="tag ex">example</span> The task in the loop is an example. One step of the loop is one task. Under overload a busy zone makes a
-        decision every few milliseconds; zone z1 made 2 874 decisions in one 90-second evaluation run <span class="tag real">real</span>.</p>
+      <p class="note" style="margin-top:10px"><span class="tag ex">example</span> The task in the loop is an example. One step of the loop is one task. Under overload the hotspot zone z1
+        decides about 110 times per second: 6 688 decisions in one 60-second evaluation run (grid, S3, seed 3000) <span class="tag real">real</span>.</p>
     </div>
   </div>
 </section>
@@ -225,7 +224,7 @@
 <section class="ch" id="c3">
   <div class="chn">3</div>
   <h2>One decision, step by step</h2>
-  <p>The agent never sees every task, and never sees every option. Two fixed steps run first. The <b>TOF-Broker</b>
+  <p>The agent does not see every task or every option. Two fixed steps run first. The <b>TOF-Broker</b>
     sends a task straight to the cloud when even the strongest fog GPU would use 80 % of its deadline
     (<span class="m">T</span><sub>run</sub> ≥ 0.8 <span class="m">D</span>). The <b>masks</b> then remove options that
     cannot work now: an empty neighbour position, a zone offline or silent for more than 300 ms, a full queue, a node
@@ -259,7 +258,7 @@
     car's motion, and the weight <span class="m">w</span>. Times are divided by the task's deadline
     <span class="m">D</span> and energies by a reference energy <span class="m">E</span><sub>ref</sub>, so every
     input is unit-free and one network serves every task type. Time inputs are capped at 2 and energy ratios at
-    9.197 <span class="tag real">real</span>, so a congested link cannot blow the inputs up. Point at a cell.</p>
+    9.197 <span class="tag real">real</span>, so a congested link cannot produce extreme input values. Point at a cell.</p>
   <div class="card">
     <div class="ingrid" id="ingrid"></div>
     <div class="legend" id="inLegend">
@@ -270,7 +269,7 @@
     </div>
     <div id="inInfo">The grid holds the 48 inputs in their order in the state vector.</div>
   </div>
-  <p>The two mobility inputs matter most for a moving car. The <b>exit time</b> is the time until the car, going
+  <p>Two of the inputs exist because the vehicle moves. The <b>exit time</b> is the time until the car, going
     straight on, leaves its zone's coverage circle; the <b>next zone</b> is the zone it is likely to enter. Together they
     let the agent send a task to the zone the car is heading to when its result would otherwise come back to an empty
     zone.</p>
@@ -334,8 +333,8 @@
     </div>
     <p class="note" style="margin:10px 0 0">Defaults: a camera frame (T1, <span class="m">D</span> = 100 ms) run on its
       own fog node in 60 ms with <span class="m">E</span> = <span class="m">E</span><sub>ref</sub> = 1.371 J gives
-      <span class="m">r</span> = 0.166; dropped, it gives −6.459 <span class="tag real">real</span>. A drop costs about
-      40 times what a good delivery earns, so the agent learns to avoid drops before it learns to save energy.</p>
+      <span class="m">r</span> = 0.166; dropped, it gives −6.459 <span class="tag real">real</span>. A drop therefore
+      costs about 40 times what a good delivery earns.</p>
   </div>
   <p>Attempts that are refused, lost or cancelled receive the time and energy they wasted as a negative reward, so a
     bad forward is punished even when a retry later delivers the task.</p>
@@ -453,7 +452,7 @@
 <!-- 11 -->
 <section class="ch" id="c11">
   <div class="chn">11</div>
-  <h2>What pretraining buys: the cold start</h2>
+  <h2>Pretraining and the cold start</h2>
   <p>An agent trained from random weights misses many deadlines before it learns. The chart shows the share of tasks
     on time during training under overload (S3) on the grid, as a moving mean of five episodes. One episode is about
     15 000 decisions.</p>
