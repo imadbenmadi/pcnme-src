@@ -11,10 +11,10 @@
     (0.18,0.40)(0.26,0.30)(0.88,0.08)(0.50,0.14)};
   % the line through the extremes
   \addplot[densely dashed, mute, line width=0.5pt, domain=0:1] {1-x};
-  \node[plab, text=mute, rotate=-45, anchor=south] at (axis cs:0.80,0.21) {$\tilde f_1+\tilde f_2=1$};
+  \node[plab, text=mute, rotate=-45, anchor=south, yshift=1.5pt, fill=white, inner sep=0.5pt] at (axis cs:0.66,0.34) {$\tilde f_1+\tilde f_2=1$};
   % slope at the knee: the chord between its two neighbours, extended
-  \addplot[cGreedyDemo, line width=0.7pt, densely dotted, domain=-0.02:0.47] {0.4335-1.1053*(x-0.0698)};
-  \node[plab, text=cGreedyDemo, anchor=north west] at (axis cs:0.45,0.0) {slope $-\sigma$};
+  \addplot[cGreedyDemo, line width=0.7pt, densely dotted, domain=0:0.43] {0.4335-1.1053*(x-0.0698)};
+  \node[plab, text=cGreedyDemo, anchor=west] at (axis cs:0.43,0.035) {slope $-\sigma$};
   % the front
   \addplot[front, line width=1.0pt, mark=*, mark size=1.5pt] coordinates {
     (0,1)(0.0698,0.4335)(0.1628,0.1734)(0.3798,0.0907)(0.6899,0.0323)(1,0)};
@@ -28,6 +28,6 @@
   \node[plab, anchor=south] at (axis cs:0.40,0.10) {$p_4$};
   \node[plab, anchor=south] at (axis cs:0.69,0.04) {$p_5$};
   \node[plab, anchor=south] at (axis cs:1.0,0.02) {$p_6$};
-  \node[plab, text=mute, anchor=north east, align=right] at (axis cs:1.1,1.1) {grey: dominated plans\\green: Pareto front};
+  \node[plab, text=mute, anchor=north east, align=right, inner sep=1pt] at (axis cs:1.07,1.08) {grey: dominated plans\\green: Pareto front};
 \end{axis}
 \end{tikzpicture}
