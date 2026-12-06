@@ -290,7 +290,7 @@ td.detail { padding: 0 !important; text-align: left !important; white-space: nor
     }
 
     const r = t.real;
-    h += `<div class="step"><h3>2. Energy really spent <small>final design 12.2, with the real run time</small></h3>` + calc([
+    h += `<div class="step"><h3>2. Energy actually spent <small>final design 12.2, with the real run time</small></h3>` + calc([
       line("input size", `${S.S} = <span class="n">${t.S}</span> bit, result ${S.Sres} = <span class="n">${t.S_res}</span> bit`),
       line("forwarding", `${S.Efwd} = ${fwdFormula(t.choice, t.S)} = ${mJ(r.fwd)} mJ`),
       line("slot power", `${S.Pbar} = ${num(r.P, 2)} W <span class="dim" style="font-family:var(--f-text);font-size:15px">(${powerWhy(r.P_how, r)})</span>`),

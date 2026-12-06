@@ -230,7 +230,7 @@
   <div class="wrap">
     <div class="eyebrow">The idea</div>
     <h2>Let the optimiser teach the agent before it goes live</h2>
-    <p class="intro">The slow optimiser works offline, in a simulator, where time is free. The fast agent learns from its plans
+    <p class="intro">The optimiser runs offline, in a simulator, where no deadline limits its computing time. The agent learns from its plans
       and then makes every real decision. A fixed rule and masks keep both away from options that cannot work.</p>
     <div class="two">
       <figure class="frame"><img src="img/overview.png" alt="PCNME overview: NSGA-II plans offline, the agent is pretrained on them, then decides online in every fog zone">
@@ -285,7 +285,7 @@
       </div>
     </div>
     <figure class="frame" style="margin-top:28px"><img src="img/training.png" alt="Training curves: pretrained PCNME starts high, the network from scratch starts low">
-      <figcaption>Training curves. The pretrained agent starts where the one from scratch is after many episodes.</figcaption></figure>
+      <figcaption>Training curves. The pretrained agent starts above the level that the same network trained from scratch reaches after one million decisions.</figcaption></figure>
   </div>
 </section>
 
@@ -318,7 +318,7 @@
       </a>
     </div>
     <figure class="frame" style="margin-top:28px"><img src="img/viewer-zone-panel.png" alt="The viewer's details panel for zone z1: the agent's decisions, its rewards and its tasks">
-      <figcaption>Click a zone: its agent's 2 874 decisions in this run, where they went, the reward over time, and how its tasks ended.</figcaption></figure>
+      <figcaption>Zone z1 of the PCNME run after 25 seconds: its agent's 2 874 decisions so far, where they went, the reward over time, and how its tasks ended.</figcaption></figure>
   </div>
 </section>
 
@@ -397,7 +397,7 @@
   <div class="wrap">
     <div class="eyebrow">Open access</div>
     <h2>Paper, data and code</h2>
-    <p class="intro">Every number on this page comes from the published result files, and every file can be rebuilt from the code, the config and the seeds.</p>
+    <p class="intro">Every number on this page comes from the published configuration and result files, and every file can be rebuilt from the code, the config and the seeds.</p>
     <div class="links3">
       <div class="res-card"><span class="tag">PAPER · DRAFT, DECEMBER 2026</span><h3>The paper</h3>
         <p>The method, the experiments and every result, with the figures generated from the result files. Not yet peer reviewed.</p>
