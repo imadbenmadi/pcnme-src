@@ -8,8 +8,8 @@
 \node[plab, anchor=south] at ($(par.south)+(0,0.03)$) {40 plans, scored};
 \strip{0.12}{0.02}{front,front,cGreedyDemo,front,cQECO,front,front,front,cScratch,front,front,front}
 \strip{0.12}{-0.2}{front,cGreedyDemo,front,front,front,front,cPPO,front,front,front,cGreedyDemo,front}
-\node[pbox, text width=2.55cm, fill=fRule] (op) at (3.75,0) {\textbf{Make 40 children}\\[1pt]
-  \tiny tournament: choose two parents\\ \tiny crossover: mix their genes\\ \tiny mutation: move about one task};
+\node[pbox, text width=2.75cm, fill=fRule] (op) at (3.8,0) {\textbf{Make 40 children}\\[1pt]
+  \tiny tournament: choose two parents\\ \tiny crossover: mix their genes\\ \tiny mutation: move one task on average};
 \node[pbox, text width=1.55cm, fill=fExec] (sim) at (6.75,0) {\textbf{Simulate}\\[1pt]\tiny each child once\\\tiny $\to (f_1, f_2)$};
 % row 2
 \node[pbox, text width=1.55cm] (pool) at (6.75,-2.15) {\textbf{Pool}\\[1pt]\tiny 40 old $+$ 40 new\\\tiny $=$ 80 plans};

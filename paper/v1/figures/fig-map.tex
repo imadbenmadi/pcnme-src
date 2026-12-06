@@ -20,9 +20,9 @@
     \node[plab, anchor=south west, font=\scriptsize\bfseries] at (\x,\y) {\n};
   }
   \fill[mute] (600,600) circle (12);
-  \node[plab, text=mute, anchor=north] at (600,585) {z5 (off)};
+  \node[plab, text=mute, anchor=north, fill=white, fill opacity=0.85, text opacity=1, inner sep=1pt] at (600,580) {z5 (off)};
   \node[plab, text=knee, anchor=north, align=center] at (300,280) {hotspot:\\40\,\% of load};
-  \draw[<->, ink, line width=0.4pt] (900,900) -- node[plab, fill=white, sloped] {350 m} (1147,1147);
+  \draw[<->, ink, line width=0.4pt] (900,900) -- node[plab, fill=white, inner sep=1pt, sloped] {350 m} (653,1147);
   \draw[<->, ink, line width=0.4pt] (0,-60) -- node[plab, below] {1.2 km} (1200,-60);
   \draw[<->, ink, line width=0.4pt] (300,1260) -- node[plab, above] {600 m} (900,1260);
 \end{tikzpicture}
