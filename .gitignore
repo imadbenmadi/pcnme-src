@@ -58,3 +58,6 @@ docker/.env
 /data/*/testbed/preflight/
 /data/*/testbed/archive/*/results/
 /data/*/testbed/_test*/
+
+# third-party reference code (no licence): kept locally, never in git
+reference/

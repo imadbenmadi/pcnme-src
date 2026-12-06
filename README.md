@@ -1,7 +1,6 @@
 # PCNME
 
 [![Dataset DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24500522.svg)](https://doi.org/10.5281/zenodo.24500522)
-[![Code DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24526626.svg)](https://doi.org/10.5281/zenodo.24526626)
 [![Kaggle](https://img.shields.io/badge/Kaggle-dataset-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/imedbenmadi/pcnme-dataset)
 [![Website](https://img.shields.io/badge/Website-PCNME-2563eb)](https://imadbenmadi.github.io/pcnme-history-viewer/)
 
@@ -146,7 +145,7 @@ uv run mypy                       # types
   [doi:10.5281/zenodo.24500522](https://doi.org/10.5281/zenodo.24500522), CC BY 4.0, mirrored on
   [Kaggle](https://www.kaggle.com/datasets/imedbenmadi/pcnme-dataset). What each file holds:
   [`docs/DATASHEET.md`](docs/DATASHEET.md).
-- **Code**: MIT ([`LICENSE`](LICENSE)), [doi:10.5281/zenodo.24526626](https://doi.org/10.5281/zenodo.24526626).
+- **Code**: MIT ([`LICENSE`](LICENSE)); the archived code release follows the publication of the paper.
 - To cite, use [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button).
 
 Questions, ideas or a bug: open an issue. I read them.

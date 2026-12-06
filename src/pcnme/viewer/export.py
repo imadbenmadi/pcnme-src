@@ -34,8 +34,7 @@ IMAGE = "https://raw.githubusercontent.com/imadbenmadi/pcnme-src/main/docs/img/v
 
 ZENODO = "https://zenodo.org/badge/DOI/10.5281/zenodo"
 BADGES = (
-    f"[![Dataset DOI]({ZENODO}.24500522.svg)](https://doi.org/10.5281/zenodo.24500522)\n"
-    f"[![Code DOI]({ZENODO}.24526626.svg)](https://doi.org/10.5281/zenodo.24526626)"
+    f"[![Dataset DOI]({ZENODO}.24500522.svg)](https://doi.org/10.5281/zenodo.24500522)"
 )
 README = """# PCNME results viewer
 
