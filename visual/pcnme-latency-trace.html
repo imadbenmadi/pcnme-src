@@ -307,7 +307,7 @@ td.detail { padding: 0 !important; text-align: left !important; white-space: nor
     const retVal = t.choice === "cloud"
       ? `${S.dWAN} + broker + ${S.dbh} + ${S.ddown} = ${N(rp.delta_WAN, 2)} + ${N(rp.broker, 1)} + ${N(rp.delta_bh, 2)} + ${N(rp.delta_down, 2)}`
       : `${S.dbh} + broker + ${S.dbh} + ${S.ddown} = ${N(rp.delta_bh_1, 2)} + ${N(rp.broker, 1)} + ${N(rp.delta_bh_2, 2)} + ${N(rp.delta_down, 2)}`;
-    h += `<div class="step"><h3>4. What really happened <small>the real values, no estimates</small></h3>` + calc([
+    h += `<div class="step"><h3>4. What actually happened <small>the real values, no estimates</small></h3>` + calc([
       fwdLine,
       line("arrives at the executor", `at ${N(real.t_arrive, 2)} ms, joins the ${real.q_exec.toUpperCase()} queue`),
       line("queue wait", `starts on ${real.slot} at ${N(real.t_start, 2)} ms, so ${S.Wq} = ${N(real.t_start, 2)} − ${N(real.t_arrive, 2)} = ${N(real.W_queue, 3)} ms`),

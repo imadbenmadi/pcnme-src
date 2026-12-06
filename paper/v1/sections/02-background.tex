@@ -2,7 +2,7 @@
 \section{Background}\label{sec:background}
 % =====================================================================
 
-PCNME combines four known methods: Pareto optimisation with a knee point, the NSGA-II algorithm, deep Q-learning, and learning from demonstrations. This section explains each one briefly, with its original reference, and says in one paragraph how PCNME uses it. A reader who knows these methods can skip to \cref{sec:related}.
+PCNME combines four established methods: Pareto optimisation with a knee point, the NSGA-II algorithm, deep Q-learning, and learning from demonstrations. Each is summarised below with its original reference, followed by its role in PCNME.
 
 \subsection{Pareto fronts and knee points}\label{sec:bg-pareto}
 A placement plan has two costs that pull against each other: a plan that finishes tasks fast tends to use more energy, and a plan that saves energy tends to be slower. With two costs $f_1$ and $f_2$, both to be minimised, plan $\mathbf a$ \emph{dominates} plan $\mathbf b$ when it is no worse in either cost and strictly better in at least one:
@@ -11,7 +11,7 @@ f_j(\mathbf a) \le f_j(\mathbf b) \;\; \text{for } j=1,2, \quad \text{and} \quad
 \end{equation}
 The plans that no other plan dominates form the \emph{Pareto front} (green in \cref{fig:knee}). No plan on the front is better than another in every respect; they are different trade-offs. A decision maker who must pick one plan often picks the \emph{knee}: the point where a small gain in one cost would require a large loss in the other~\cite{branke2004}. Das~\cite{das1999} defines the knee as the front point farthest from the straight line through the two extreme points, and KnEA~\cite{zhang2015knea} uses the same rule inside an evolutionary algorithm.
 
-\emph{In PCNME}, the knee is not used to pick one plan for execution. Its local slope tells how much energy the front gives back for one unit of time at the point of best balance, and PCNME turns that slope into the weight $w$ between the two costs in the agent's reward (\cref{sec:expert-knee}).
+PCNME does not use the knee to pick one plan for execution. The local slope of the front at the knee measures how much energy the front gives back for one unit of time at the point of best balance, and PCNME turns that slope into the weight $w$ between the two costs in the agent's reward (\cref{sec:expert-knee}).
 
 \begin{figure}[t]
 \centering
@@ -23,7 +23,7 @@ The plans that no other plan dominates form the \emph{Pareto front} (green in \c
 \subsection{NSGA-II}\label{sec:bg-nsga}
 NSGA-II~\cite{deb2002} is a genetic algorithm that searches for the Pareto front of a problem whose solutions can be written as a string of \emph{genes}. A full string, a \emph{chromosome}, is one candidate solution; here it is one placement plan. The algorithm keeps a \emph{population} of plans and improves it over \emph{generations}. \Cref{fig:generation} shows one generation. Parents are chosen by binary tournament: two plans are drawn at random and the better one is kept. \emph{Crossover} mixes the genes of two parents into a child, and \emph{mutation} changes a few genes at random. The children are scored, pooled with their parents, and the pool is sorted into ranks: rank 1 holds the plans no other plan in the pool dominates, rank 2 those dominated only by rank 1, and so on. The next population is filled rank by rank. When a rank does not fit completely, the plans with the largest \emph{crowding distance}, the gap to their neighbours on the same rank, are kept, so the front stays spread out. Because parents compete with their children, a good plan is never lost; NSGA-II is \emph{elitist}.
 
-\emph{In PCNME}, one gene is the placement of one task, a plan holds one gene for every task in a window of traffic, and scoring a plan means simulating the window with those placements (\cref{sec:expert}). The search is run with pymoo~\cite{blank2020}.
+In PCNME, one gene is the placement of one task, a plan holds one gene for every task in a window of traffic, and scoring a plan means simulating the window with those placements (\cref{sec:expert}). The search is run with pymoo~\cite{blank2020}.
 
 \begin{figure}[t]
 \centering
@@ -39,9 +39,9 @@ y = r + \gamma \max_{a'} Q(s', a') .
 \end{equation}
 A deep Q-network (DQN)~\cite{mnih2015} computes $Q$ with a neural network, learns from random batches of past transitions $(s,a,r,s')$ kept in a \emph{replay buffer}, and computes the target with a slowly updated copy of itself, the \emph{target network}. Two extensions are used here. \emph{Double} DQN~\cite{vanhasselt2016} lets the online network choose the next action and the target network value it, which removes the upward bias of the maximum in \cref{eq:qtarget}. A \emph{dueling} network~\cite{wang2016dueling} computes a state value $V(s)$ and an advantage $A(s,a)$ per action and adds them; this helps when many actions are about equally good, as when every fog node is idle. The combination is called D3QN.
 
-\emph{In PCNME}, a state is the zone's view of one task and of its six placement options, an action is one of the six options, and the reward comes when the task closes (\cref{sec:agent}). Decisions do not arrive at fixed times, so the discount depends on the real time between two decisions; this is the semi-Markov form of Q-learning~\cite{bradtke1995}.
+For PCNME, a state is the zone's view of one task and of its six placement options, an action is one of the six options, and the reward arrives when the task closes (\cref{sec:agent}). Decisions do not arrive at fixed times, so the discount depends on the real time between two decisions; this is the semi-Markov form of Q-learning~\cite{bradtke1995}.
 
 \subsection{Learning from demonstrations}\label{sec:bg-dqfd}
-An agent that starts from random weights explores before it acts well. If an expert's decisions are available, the agent can learn from them first. Copying the expert alone (behaviour cloning) learns nothing about actions the expert never took, so the agent cannot improve beyond it. Deep Q-learning from Demonstrations (DQfD)~\cite{hester2018} keeps the Q-learning loss and adds a \emph{margin loss} that pushes the expert's action above every other action by a fixed margin. The network thus learns both what the expert did and what each action is worth, and it can keep improving with its own experience after deployment. DQfD keeps the demonstrations in the replay buffer for good and lets prioritised replay~\cite{schaul2016} decide how often they are drawn.
+An agent that starts from random weights explores before it acts well. If an expert's decisions are available, the agent can learn from them first. Copying the expert alone (behaviour cloning) learns nothing about actions the expert never took and uses no reward, so it gives the agent no means of improving on the expert. Deep Q-learning from Demonstrations (DQfD)~\cite{hester2018} keeps the Q-learning loss and adds a \emph{margin loss} that pushes the expert's action above every other action by a fixed margin. The network thus learns both what the expert did and what each action is worth, and it can keep improving with its own experience after deployment. DQfD keeps the demonstrations in the replay buffer permanently and lets prioritised replay~\cite{schaul2016} decide how often they are drawn.
 
-\emph{In PCNME}, the demonstrations come from replaying the NSGA-II front plans, and pretraining with the DQfD loss gives every zone a good network before its first real decision (\cref{sec:agent-pretrain}).
+PCNME obtains its demonstrations by replaying the NSGA-II front plans, and pretraining with the DQfD loss gives every zone a good network before its first real decision (\cref{sec:agent-pretrain}).

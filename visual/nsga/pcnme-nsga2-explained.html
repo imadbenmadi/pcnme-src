@@ -100,7 +100,7 @@ tr.hl td{background:#eef4fc}
 <div><b>Demonstrations</b>replay every front plan</div>
 <div><b>DQfD</b>pretrain the agent</div>
 </div>
-<p>It answers two questions for the agent: <b>which placements are good</b> (the demonstrations) and <b>how much time should weigh against energy</b> (<span class="m">w</span>*). The agent's reward uses the same two costs, so the expert and the agent chase the same goal.</p>
+<p>It answers two questions for the agent: <b>which placements are good</b> (the demonstrations) and <b>how much time should weigh against energy</b> (<span class="m">w</span>*). The agent's reward uses the same two costs, so the expert and the agent aim at the same trade-off.</p>
 
 <!-- 2 -->
 <h2 id="s2">2. Seeds: what a seed fixes</h2>
@@ -161,7 +161,7 @@ tr.hl td{background:#eef4fc}
 <p id="optinfo" style="margin:4px 0 0;font-size:14px"></p>
 </div>
 <p><b>Empty positions are not options.</b> If the anchor has fewer neighbours online (for example z5 still offline), the missing positions are left out of that task's gene. A gene can only take values that exist for its task, so it can never point at an empty position. This is the design's repair rule ("a gene pointing at an empty position is repaired to here"), done once, by construction.</p>
-<p><b>Masked at run time:</b> if a planned option turns out to be masked when the decision happens (for example the node is full or the car will leave the zone too soon), that one decision is made by greedy instead.</p>
+<p><b>Masked at run time:</b> if a planned option turns out to be masked when the decision happens (for example the node's queue is full, or the option can no longer meet the task's deadline), that one decision is made by greedy instead.</p>
 
 <!-- 5 -->
 <h2 id="s5">5. One plan = all genes of the window</h2>
@@ -179,7 +179,7 @@ tr.hl td{background:#eef4fc}
 
 <!-- 6 -->
 <h2 id="s6">6. Scoring a plan: f₁ and f₂</h2>
-<p>Evaluating a plan = <b>one fast-mode simulation</b> of the window with the plan's genes as the window tasks' first decisions. Queues, refusals, retries, aborts and drops all happen as in a real run, so putting many tasks on one node really makes them wait. Each task <span class="m">i</span> gets two costs:</p>
+<p>Evaluating a plan = <b>one fast-mode simulation</b> of the window with the plan's genes as the window tasks' first decisions. Queues, refusals, retries, aborts and drops all happen as in a real run, so a plan that sends many tasks to one node makes them wait there. Each task <span class="m">i</span> gets two costs:</p>
 <div class="tw"><table>
 <tr><th>Task outcome</th><th>time cost <span class="m">C</span><sup>time</sup><sub>i</sub></th><th>energy cost <span class="m">C</span><sup>en</sup><sub>i</sub></th></tr>
 <tr><td>delivered, latency <span class="m">L</span></td><td><span class="m">L/D</span> + <span class="m">w</span><sub>3</sub> · max(0, <span class="m">L − D</span>)/<span class="m">D</span>, with <span class="m">w</span><sub>3</sub> = 1</td><td>min(<span class="m">E/E</span><sub>ref</sub>, 9.197), <span class="m">E</span> over all attempts</td></tr>
@@ -277,7 +277,7 @@ tr.hl td{background:#eef4fc}
 <h2 id="s11">11. The knee and the weight w</h2>
 <p>The final front's points have different scales (time costs near 0.4, energy costs near 1.0), so first both axes are rescaled to 0–1:</p>
 <div class="eq"><i>f̃</i><sub><i>j</i></sub> = (<i>f</i><sub><i>j</i></sub> − <i>f</i><sub><i>j</i></sub><sup>min</sup>) / Δ<i>f</i><sub><i>j</i></sub>, &nbsp;&nbsp; Δ<i>f</i><sub><i>j</i></sub> = <i>f</i><sub><i>j</i></sub><sup>max</sup> − <i>f</i><sub><i>j</i></sub><sup>min</sup></div>
-<p><b>Knee</b> = the point farthest from the straight line between the two end points. On 0–1 axes that line is <span class="m">f̃</span><sub>1</sub> + <span class="m">f̃</span><sub>2</sub> = 1, so the knee is the point with the <b>smallest</b> <span class="m">f̃</span><sub>1</sub> + <span class="m">f̃</span><sub>2</sub> (ties go to the faster plan). It is where you stop getting a big energy saving for a small time loss.</p>
+<p><b>Knee</b> = the point farthest from the straight line between the two end points. On 0–1 axes that line is <span class="m">f̃</span><sub>1</sub> + <span class="m">f̃</span><sub>2</sub> = 1, so the knee is the point with the <b>smallest</b> <span class="m">f̃</span><sub>1</sub> + <span class="m">f̃</span><sub>2</sub> (ties go to the faster plan). Beyond it, a further small loss in time no longer buys a large saving in energy.</p>
 <p><b>Slope at the knee</b>, from its left neighbour <span class="m">p</span><sup>−</sup> and right neighbour <span class="m">p</span><sup>+</sup> (one-sided at an end):</p>
 <div class="eq"><i>σ</i> = (<i>f̃</i><sub>2</sub>(<i>p</i><sup>−</sup>) − <i>f̃</i><sub>2</sub>(<i>p</i><sup>+</sup>)) / (<i>f̃</i><sub>1</sub>(<i>p</i><sup>+</sup>) − <i>f̃</i><sub>1</sub>(<i>p</i><sup>−</sup>)), &nbsp;&nbsp; <i>w̃</i> = <i>σ</i> / (1 + <i>σ</i>)</div>
 <p><span class="m">σ</span> is the exchange rate at the knee: how much normalised energy the front gives back for one unit of normalised time. A weighted sum <span class="m">w̃ f̃</span><sub>1</sub> + (1 − <span class="m">w̃</span>) <span class="m">f̃</span><sub>2</sub> is lowest where the slope equals <span class="m">w̃</span>/(1 − <span class="m">w̃</span>); setting that equal to <span class="m">σ</span> gives <span class="m">w̃</span> = <span class="m">σ</span>/(1 + <span class="m">σ</span>). The reward uses the raw costs, not the 0–1 ones, so the weight is taken back through the ranges:</p>
@@ -289,7 +289,7 @@ tr.hl td{background:#eef4fc}
 </div>
 <div class="tw"><table id="kntab"></table></div>
 <ul>
-<li><b>No knee</b> if the front has fewer than 2 distinct points: there is no range to rescale. That happened in 9 of 36 grid windows (S4 and S5), and 14 of 36 on LuST.</li>
+<li><b>No knee</b> if the front has fewer than 2 distinct points: there is no range to rescale. That happened in 4 of the 36 grid windows (two in S4, two in S5) and in 14 of 36 on LuST. The first, tight-deadline run of S6 had 5 such windows; it is the run whose single knee entered w*.</li>
 <li><b>Every front point</b> gets its own <span class="m">w</span><sub>p</sub> by the same formulas (last column). These are used for the demonstrations.</li>
 <li><b>Limit:</b> if the front isn't convex around the knee, no weighted sum picks exactly that point. The reward then asks for the nearest trade-off, while the margin loss still teaches the knee's actions.</li>
 </ul>
@@ -326,7 +326,7 @@ tr.hl td{background:#eef4fc}
 <!-- 14 -->
 <h2 id="s14">14. The budget</h2>
 <div class="tw"><table>
-<tr><th>Setting</th><th class="r">Design (config)</th><th class="r">Your runs</th></tr>
+<tr><th>Setting</th><th class="r">Design (config)</th><th class="r">Runs reported</th></tr>
 <tr><td>Population</td><td class="r">100</td><td class="r">40</td></tr>
 <tr><td>Generations</td><td class="r">100</td><td class="r">20</td></tr>
 <tr><td>Evaluations per window</td><td class="r">10 000</td><td class="r">800</td></tr>

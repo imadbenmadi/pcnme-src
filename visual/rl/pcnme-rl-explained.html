@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PCNME Reinforcement Learning</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=STIX+Two+Text:ital@0;1&display=swap">
+<style>
+  :root {
+    --bg: #ffffff; --ink: #0b0d10; --muted: #4a5260; --faint: #7a8391; --line: #dde2e8; --soft: #f4f6f9;
+    --blue: #2563eb; --blue-soft: #eaf1fe; --green: #15803d; --green-soft: #e8f5ec; --amber: #b45309;
+    --amber-soft: #fdf3e4; --red: #b91c1c; --red-soft: #fdecec; --violet: #6d28d9; --violet-soft: #f1ebfd;
+    --grey: #9aa3ae;
+    --f-text: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --f-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --f-math: "STIX Two Text", "Cambria Math", "Times New Roman", serif;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--f-text); -webkit-font-smoothing: antialiased; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+  .num { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+  .m { font-family: var(--f-math); font-style: italic; font-size: 1.08em; }
+
+  header.top { border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding-block: 14px; font-size: 14px; }
+  header.top b { font-weight: 700; letter-spacing: .02em; }
+  header.top .sp { flex: 1; }
+  header.top a { color: var(--muted); }
+
+  .hero { padding-block: 56px 28px; }
+  .eyebrow { font-family: var(--f-num); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); font-weight: 500; }
+  h1 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.12; letter-spacing: -.02em; margin: 12px 0 16px; text-wrap: balance; }
+  .lede { font-size: 18px; color: var(--muted); max-width: 44em; margin: 0; }
+
+  nav.toc { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }
+  nav.toc a { font-size: 13.5px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; color: var(--muted); }
+  nav.toc a:hover { border-color: var(--blue); color: var(--blue); text-decoration: none; }
+
+  section.ch { padding-block: 54px 10px; border-top: 1px solid var(--line); margin-top: 36px; scroll-margin-top: 10px; }
+  .chn { font-family: var(--f-num); font-size: 13px; color: var(--faint); }
+  h2 { font-size: 27px; letter-spacing: -.015em; line-height: 1.22; margin: 4px 0 14px; text-wrap: balance; }
+  h3 { font-size: 17px; margin: 26px 0 6px; }
+  p { margin: 0 0 14px; max-width: 46em; }
+  p.note { font-size: 14px; color: var(--faint); }
+  .eq { font-family: var(--f-math); font-size: 21px; text-align: center; margin: 18px 0; padding: 14px 10px; background: var(--soft); border-radius: 10px; overflow-x: auto; white-space: nowrap; }
+  .eq i { font-style: italic; }
+  .eq sub, .eq sup { font-size: .62em; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 20px; background: #fff; margin: 18px 0; }
+  .card.soft { background: var(--soft); }
+  .tag { display: inline-block; font-family: var(--f-num); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; background: var(--soft); color: var(--faint); }
+  .tag.real { background: var(--green-soft); color: var(--green); }
+  .tag.ex { background: var(--amber-soft); color: var(--amber); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .grid2 > * { min-width: 0; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  button.b, a.b { font: 500 14px var(--f-text); padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  button.b:hover, a.b:hover { text-decoration: none;  border-color: #b9c2cd; background: var(--soft); }
+  button.b.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .svgbox { overflow-x: auto; }
+  svg text { font-family: var(--f-text); }
+  table.t { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  table.t th { text-align: left; font-weight: 500; color: var(--faint); font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; padding: 0 10px 8px 0; border-bottom: 1px solid var(--ink); }
+  table.t td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.t td.n, table.t th.n { text-align: right; font-family: var(--f-num); }
+  table.t tr.us td { font-weight: 600; }
+  .tw { overflow-x: auto; }
+  input[type=range] { width: 100%; accent-color: var(--blue); }
+  .ctl { display: grid; grid-template-columns: 150px 1fr 76px; gap: 10px; align-items: center; font-size: 14.5px; margin: 6px 0; }
+  .ctl output { font-family: var(--f-num); text-align: right; }
+  .big { font-family: var(--f-num); font-size: 30px; font-weight: 600; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+  .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .kpi b { display: block; font-family: var(--f-num); font-size: 22px; }
+  .kpi span { font-size: 13px; color: var(--muted); line-height: 1.4; display: block; }
+
+  /* decision lab */
+  .opts { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 12px; }
+  .opt { border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px 12px; font-size: 13px; position: relative; transition: all .35s; background: #fff; min-width: 0; }
+  .opt .nm { font-weight: 600; font-size: 13.5px; }
+  .opt .why { color: var(--faint); font-size: 12px; min-height: 34px; line-height: 1.35; margin-top: 2px; }
+  .opt .qbar { height: 64px; display: flex; align-items: flex-end; margin-top: 8px; border-bottom: 1px solid var(--line); }
+  .opt .qbar i { display: block; width: 100%; background: var(--blue); border-radius: 4px 4px 0 0; height: 0; transition: height .6s; }
+  .opt .qv { font-family: var(--f-num); font-size: 12.5px; text-align: center; margin-top: 4px; color: var(--muted); }
+  .opt.masked { background: var(--soft); opacity: .55; }
+  .opt.masked .qbar i { background: var(--grey); }
+  .opt.pick { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+  .opt.pick .qbar i { background: var(--green); }
+  .steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+  .st { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; color: var(--faint); transition: all .3s; }
+  .st b { display: block; color: var(--muted); font-size: 13px; }
+  .st.on { border-style: solid; border-color: var(--blue); color: var(--ink); background: var(--blue-soft); }
+  .st.on b { color: var(--blue); }
+
+  /* inputs grid */
+  .ingrid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; margin-top: 10px; max-width: 640px; }
+  .cell { aspect-ratio: 1; border-radius: 5px; font: 500 10.5px var(--f-num); display: grid; place-items: center; cursor: default; color: #fff; }
+  .g-task { background: #7c3aed; } .g-opt { background: #2563eb; } .g-mob { background: #0f766e; } .g-w { background: #b45309; }
+  .cell.dim { opacity: .2; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13.5px; margin-top: 12px; }
+  .legend span { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  #inInfo { min-height: 48px; font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+  canvas { width: 100%; display: block; }
+
+  .pipe { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 18px; }
+  .pipe a, .pipe div { border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: 13.5px; color: var(--ink); background: #fff; position: relative; }
+  .pipe .k { font-family: var(--f-num); font-size: 11.5px; color: var(--faint); display: block; margin-bottom: 4px; }
+  .pipe .rl { border-color: var(--blue); background: var(--blue-soft); }
+  .pipe a:hover { border-color: var(--blue); text-decoration: none; }
+
+  footer { margin-top: 70px; border-top: 1px solid var(--line); padding-block: 28px 40px; font-size: 14px; color: var(--faint); }
+  ol.refs { font-size: 14px; color: var(--muted); padding-left: 22px; }
+  ol.refs li { margin: 4px 0; }
+
+  @media (max-width: 860px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .opts { grid-template-columns: repeat(3, 1fr); }
+    .pipe { grid-template-columns: repeat(2, 1fr); }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .steps3 { grid-template-columns: 1fr; }
+    .ctl { grid-template-columns: 110px 1fr 64px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <b>PCNME</b><span style="color:var(--faint)">Reinforcement learning explained</span>
+    <span class="sp"></span>
+    <a href="https://imadbenmadi.github.io/pcnme-history-viewer/">Website</a>
+    <a href="https://imadbenmadi.github.io/pcnme-history-viewer/explain/nsga/pcnme-nsga2-explained.html">NSGA-II explained</a>
+    <a href="https://imadbenmadi.github.io/pcnme-history-viewer/viewer/#vfc/S3/pcnme/3000/fast">Viewer</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section class="hero">
+  <div class="eyebrow">The learner · after NSGA-II</div>
+  <h1>Reinforcement learning in PCNME: from NSGA-II plans to a deciding agent</h1>
+  <p class="lede">NSGA-II plans short windows of traffic offline and needs the future to do it. A fog zone must place
+    each task within a fraction of a millisecond and cannot see the future. PCNME addresses this with a deep
+    Q-network in every zone, trained first on the NSGA-II plans and then on its own experience. This page follows
+    that agent from the knee of a Pareto front to its first decisions in a fog zone.</p>
+  <p class="note" style="margin-top:14px"><span class="tag real">real</span> marks numbers from the configuration,
+    the NSGA-II output and the training logs (grid map, scenario S3 unless stated). <span class="tag ex">example</span>
+    marks values chosen to show a mechanism.</p>
+  <nav class="toc" aria-label="Chapters">
+    <a href="#c1">1 · The pipeline</a><a href="#c2">2 · RL in one loop</a><a href="#c3">3 · One decision</a>
+    <a href="#c4">4 · The 48 inputs</a><a href="#c5">5 · The network</a><a href="#c6">6 · The reward and w*</a>
+    <a href="#c7">7 · The target</a><a href="#c8">8 · Demonstrations</a><a href="#c9">9 · Pretraining</a>
+    <a href="#c10">10 · Online learning</a><a href="#c11">11 · The cold start</a><a href="#refs">References</a>
+  </nav>
+</section>
+
+<!-- 1 -->
+<section class="ch" id="c1">
+  <div class="chn">1</div>
+  <h2>Where reinforcement learning sits in the pipeline</h2>
+  <p>The pipeline has an offline half and an online half. NSGA-II belongs to the offline half and hands the agent two
+    things: the <b>demonstrations</b>, which show it good decisions, and the <b>weight w*</b>, which sets the balance between time and energy in its reward. The last three boxes of the strip below are reinforcement learning.</p>
+  <div class="pipe">
+    <a href="https://imadbenmadi.github.io/pcnme-history-viewer/explain/nsga/pcnme-nsga2-explained.html"><span class="k">OFFLINE · NSGA-II</span>Windows of traffic, 800 plans each</a>
+    <a href="https://imadbenmadi.github.io/pcnme-history-viewer/explain/nsga/pcnme-nsga2-link.html"><span class="k">OFFLINE · NSGA-II</span>Pareto front, knee, slope → w</a>
+    <a href="https://imadbenmadi.github.io/pcnme-history-viewer/explain/nsga/pcnme-nsga2-runs.html"><span class="k">OFFLINE · NSGA-II</span>Median of the knees → w* = 0.414</a>
+    <div class="rl"><span class="k">OFFLINE · RL</span>Front plans replayed → demonstrations</div>
+    <div class="rl"><span class="k">OFFLINE · RL</span>DQfD pretraining of the D3QN</div>
+    <div class="rl"><span class="k">ONLINE · RL</span>One agent per zone decides and keeps learning</div>
+  </div>
+  <p class="note" style="margin-top:12px">The first three boxes link to the NSGA-II pages. w* = 0.41389 on the grid
+    (median of 27 knees) and 0.34394 on LuST (22 knees) <span class="tag real">real</span>.</p>
+</section>
+
+<!-- 2 -->
+<section class="ch" id="c2">
+  <div class="chn">2</div>
+  <h2>Reinforcement learning in one loop</h2>
+  <p>An <b>agent</b> observes a <b>state</b> <span class="m">s</span>, takes an <b>action</b> <span class="m">a</span>,
+    and later receives a <b>reward</b> <span class="m">r</span> and the next state <span class="m">s′</span>. It learns
+    a value <span class="m">Q(s, a)</span>: the reward it expects from action <span class="m">a</span> in state
+    <span class="m">s</span>, plus the discounted rewards that follow. Acting well means taking the action with the
+    largest <span class="m">Q</span> [1, 2].</p>
+  <div class="grid2" style="align-items:center">
+    <div class="svgbox"><svg id="loop" viewBox="-40 0 540 300" width="100%" role="img" aria-label="The agent-environment loop">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#7a8391"/></marker></defs>
+      <rect x="150" y="18" width="160" height="62" rx="10" fill="#eaf1fe" stroke="#2563eb"/>
+      <text x="230" y="45" text-anchor="middle" font-weight="600" font-size="15">Agent</text>
+      <text x="230" y="65" text-anchor="middle" font-size="12" fill="#4a5260">the D3QN of one zone</text>
+      <rect x="120" y="212" width="220" height="62" rx="10" fill="#f4f6f9" stroke="#b9c2cd"/>
+      <text x="230" y="239" text-anchor="middle" font-weight="600" font-size="15">Environment</text>
+      <text x="230" y="259" text-anchor="middle" font-size="12" fill="#4a5260">cars, links, queues, nodes, cloud</text>
+      <path id="pa" d="M310 50 C 430 60, 430 230, 342 240" fill="none" stroke="#7a8391" stroke-width="1.6" marker-end="url(#ar)"/>
+      <path id="pb" d="M120 240 C 30 230, 30 60, 148 52" fill="none" stroke="#7a8391" stroke-width="1.6" marker-end="url(#ar)"/>
+      <text x="446" y="140" text-anchor="middle" font-size="13" fill="#2563eb" font-weight="600">action a</text>
+      <text x="446" y="157" text-anchor="middle" font-size="11.5" fill="#4a5260">where the task runs</text>
+      <text x="6" y="138" text-anchor="middle" font-size="13" fill="#15803d" font-weight="600">reward r</text>
+      <text x="6" y="155" text-anchor="middle" font-size="13" fill="#6d28d9" font-weight="600">state s′</text>
+      <circle id="dot" r="6" fill="#2563eb"/>
+    </svg></div>
+    <div>
+      <div class="card soft" style="margin:0">
+        <div id="loopStep" style="min-height:120px">
+          <b>In PCNME</b><br>The state is 48 numbers about the task, the six options and the car's motion. The action is
+          one of six places to run the task. The reward arrives when the task closes, often a fraction of a second later.
+        </div>
+      </div>
+      <p class="note" style="margin-top:10px"><span class="tag ex">example</span> The task in the loop is an example. One step of the loop is one task. Under overload the hotspot zone z1
+        decides about 110 times per second: 6 688 decisions in one 60-second evaluation run (grid, S3, seed 3000) <span class="tag real">real</span>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="ch" id="c3">
+  <div class="chn">3</div>
+  <h2>One decision, step by step</h2>
+  <p>The agent does not see every task or every option. Two fixed steps run first. The <b>TOF-Broker</b>
+    sends a task straight to the cloud when even the strongest fog GPU would use 80 % of its deadline
+    (<span class="m">T</span><sub>run</sub> ≥ 0.8 <span class="m">D</span>). The <b>masks</b> then remove options that
+    cannot work now: an empty neighbour position, a zone offline or silent for more than 300 ms, a full queue, a node
+    that cannot run this task type, or an option that cannot meet the deadline even with no bad luck. The agent picks
+    the unmasked option with the largest <span class="m">Q</span>.</p>
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+      <div><b>Example tasks</b> <span class="tag ex">example Q-values</span></div>
+      <div class="btns" id="cases">
+        <button class="b on" data-case="0">Camera frame, quiet zone</button>
+        <button class="b" data-case="1">Camera frame, own queue full</button>
+        <button class="b" data-case="2">Car about to leave</button>
+        <button class="b" data-case="3">60-frame clip, tight deadline</button>
+      </div>
+    </div>
+    <div class="steps3">
+      <div class="st" id="s1"><b>1 · TOF-Broker</b><span id="s1t">—</span></div>
+      <div class="st" id="s2"><b>2 · Masks</b><span id="s2t">—</span></div>
+      <div class="st" id="s3"><b>3 · Agent</b><span id="s3t">—</span></div>
+    </div>
+    <div class="opts" id="opts"></div>
+    <p class="note" style="margin:12px 0 0" id="caseNote"></p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="ch" id="c4">
+  <div class="chn">4</div>
+  <h2>What the agent sees: 48 numbers</h2>
+  <p>The state is built from the zone's own memory, with no network call: the task, each of the six options, the
+    car's motion, and the weight <span class="m">w</span>. Times are divided by the task's deadline
+    <span class="m">D</span> and energies by a reference energy <span class="m">E</span><sub>ref</sub>, so every
+    input is unit-free and one network serves every task type. Time inputs are capped at 2 and energy ratios at
+    9.197 <span class="tag real">real</span>, so a congested link cannot produce extreme input values. Point at a cell.</p>
+  <div class="card">
+    <div class="ingrid" id="ingrid"></div>
+    <div class="legend" id="inLegend">
+      <span data-g="task"><i class="g-task"></i>Task · 5</span>
+      <span data-g="opt"><i class="g-opt"></i>Options · 6 × 6</span>
+      <span data-g="mob"><i class="g-mob"></i>Mobility · 6</span>
+      <span data-g="w"><i class="g-w"></i>Trade-off · 1</span>
+    </div>
+    <div id="inInfo">The grid holds the 48 inputs in their order in the state vector.</div>
+  </div>
+  <p>Two of the inputs exist because the vehicle moves. The <b>exit time</b> is the time until the car, going
+    straight on, leaves its zone's coverage circle; the <b>next zone</b> is the zone it is likely to enter. Together they
+    let the agent send a task to the zone the car is heading to when its result would otherwise come back to an empty
+    zone.</p>
+</section>
+
+<!-- 5 -->
+<section class="ch" id="c5">
+  <div class="chn">5</div>
+  <h2>The network: a dueling double DQN (D3QN)</h2>
+  <p>The 48 inputs pass through two hidden layers of 256 units. A <b>dueling head</b> [4] then splits into a state
+    value <span class="m">V(s)</span>, how good the situation is whatever the choice, and one advantage
+    <span class="m">A(s, a)</span> per option, how much better that option is than the average one:</p>
+  <div class="eq"><i>Q</i>(<i>s</i>, <i>a</i>) = <i>V</i>(<i>s</i>) + <i>A</i>(<i>s</i>, <i>a</i>) − ⅙ Σ<sub><i>a′</i></sub> <i>A</i>(<i>s</i>, <i>a′</i>)</div>
+  <div class="grid2">
+    <div class="svgbox"><svg viewBox="0 0 460 250" width="100%" role="img" aria-label="Network diagram: 48 inputs, two layers of 256, value and advantage streams, six Q outputs">
+      <g font-size="12" fill="#4a5260" text-anchor="middle">
+        <rect x="10" y="40" width="64" height="170" rx="8" fill="#f1ebfd" stroke="#6d28d9"/><text x="42" y="120" fill="#0b0d10" font-weight="600">48</text><text x="42" y="137">inputs</text>
+        <rect x="104" y="20" width="64" height="210" rx="8" fill="#eaf1fe" stroke="#2563eb"/><text x="136" y="120" fill="#0b0d10" font-weight="600">256</text><text x="136" y="137">ReLU</text>
+        <rect x="198" y="20" width="64" height="210" rx="8" fill="#eaf1fe" stroke="#2563eb"/><text x="230" y="120" fill="#0b0d10" font-weight="600">256</text><text x="230" y="137">ReLU</text>
+        <rect x="296" y="34" width="64" height="44" rx="8" fill="#e8f5ec" stroke="#15803d"/><text x="328" y="61" fill="#0b0d10" font-weight="600">V(s)</text>
+        <rect x="296" y="110" width="64" height="120" rx="8" fill="#fdf3e4" stroke="#b45309"/><text x="328" y="165" fill="#0b0d10" font-weight="600">A(s,·)</text><text x="328" y="182">6</text>
+        <rect x="388" y="40" width="64" height="170" rx="8" fill="#fff" stroke="#0b0d10"/><text x="420" y="120" fill="#0b0d10" font-weight="600">Q(s,·)</text><text x="420" y="137">6</text>
+      </g>
+      <g stroke="#b9c2cd" stroke-width="1.4" fill="none">
+        <path d="M74 125H104M168 125H198M262 80L296 56M262 160L296 170M360 56L388 100M360 170L388 150"/>
+      </g>
+    </svg></div>
+    <div class="card soft" style="margin:0">
+      <b>Why V does not change the choice</b> <span class="tag ex">example</span>
+      <div class="ctl" style="margin-top:10px"><label for="vS">V(s)</label><input id="vS" type="range" min="-3" max="2" step="0.05" value="0.2"><output id="vO"></output></div>
+      <div id="duel" class="num" style="font-size:13.5px;margin-top:6px"></div>
+      <p class="note" style="margin:8px 0 0">Moving <span class="m">V</span> shifts all six values together, so the best
+        option stays the same. The advantages decide; <span class="m">V</span> lets the network learn how good a state is
+        from every transition, whichever action was taken.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="ch" id="c6">
+  <div class="chn">6</div>
+  <h2>The reward, and the w* that NSGA-II found</h2>
+  <p>Each task attempt receives one reward when it closes. A delivered task earns a bonus of 1, minus the same
+    weighted cost that NSGA-II minimised over each window:</p>
+  <div class="eq"><i>r</i> = 1 − <i>w</i>* · <i>C</i><sub>time</sub> − (1 − <i>w</i>*) · <i>C</i><sub>en</sub></div>
+  <p><span class="m">C</span><sub>time</sub> is the latency as a share of the deadline, and
+    <span class="m">C</span><sub>en</sub> the energy as a share of <span class="m">E</span><sub>ref</sub>, capped at
+    9.197. A dropped task pays <span class="m">C</span><sub>time</sub> = <span class="m">C</span><sub>drop</sub> = 5
+    and the energy cap. This is the link with NSGA-II: the knee of each front gave a weight, their median is
+    <span class="m">w</span>* = 0.414 on the grid, and the agent's reward uses exactly that weight. The optimiser and
+    the agent therefore aim at the same trade-off between time and energy.</p>
+  <div class="card">
+    <div class="btns" id="outcome">
+      <button class="b on" data-o="ok">Delivered</button><button class="b" data-o="drop">Dropped</button>
+    </div>
+    <div class="ctl"><label for="rL">Latency ÷ deadline</label><input id="rL" type="range" min="0" max="1" step="0.01" value="0.6"><output id="rLo"></output></div>
+    <div class="ctl"><label for="rE">Energy ÷ E<sub>ref</sub></label><input id="rE" type="range" min="0.2" max="9.197" step="0.01" value="1"><output id="rEo"></output></div>
+    <div class="ctl"><label for="rW">Weight w</label><input id="rW" type="range" min="0" max="1" step="0.001" value="0.414"><output id="rWo"></output></div>
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:16px;margin-top:10px">
+      <span>reward <span class="m">r</span> =</span><span class="big" id="rOut"></span><span id="rExp" style="color:var(--muted);font-size:14px"></span>
+    </div>
+    <p class="note" style="margin:10px 0 0">Defaults: a camera frame (T1, <span class="m">D</span> = 100 ms) run on its
+      own fog node in 60 ms with <span class="m">E</span> = <span class="m">E</span><sub>ref</sub> = 1.371 J gives
+      <span class="m">r</span> = 0.166; dropped, it gives −6.459 <span class="tag real">real</span>. A drop therefore
+      costs about 40 times what a good delivery earns.</p>
+  </div>
+  <p>Attempts that are refused, lost or cancelled receive the time and energy they wasted as a negative reward, so a
+    bad forward is punished even when a retry later delivers the task.</p>
+</section>
+
+<!-- 7 -->
+<section class="ch" id="c7">
+  <div class="chn">7</div>
+  <h2>The learning target, and a discount that follows the clock</h2>
+  <p>The network learns by moving <span class="m">Q(s, a)</span> towards a target built from the reward and the value
+    of the next state. PCNME uses the <b>double DQN</b> target [3]: the online network chooses the next action among the
+    valid ones, and a slowly updated copy, the target network, values it. Choosing and valuing with two networks
+    removes the upward bias of the plain DQN target [1].</p>
+  <div class="eq"><i>y</i> = <i>r</i> + <i>γ</i><sup>Δ<i>t</i> / <i>τ</i></sup> · <i>Q</i><sub>target</sub>( <i>s′</i>, argmax<sub><i>a′</i> ∈ 𝒜(<i>s′</i>)</sub> <i>Q</i>(<i>s′</i>, <i>a′</i>) )</div>
+  <p>Decisions do not arrive at fixed intervals, so the discount depends on the real time Δ<span class="m">t</span>
+    between two decisions of the same zone [5]: <span class="m">γ</span> = 0.9 per <span class="m">τ</span> = 100 ms
+    <span class="tag real">real</span>. A fixed discount per decision would look less far ahead exactly when load is high
+    and decisions come fast.</p>
+  <div class="card">
+    <canvas id="gam" height="220" aria-label="Discount factor against time between decisions"></canvas>
+    <div class="ctl"><label for="dt">Δt between decisions</label><input id="dt" type="range" min="1" max="1000" step="0.5" value="13.5"><output id="dto"></output></div>
+    <p class="note" style="margin:6px 0 0" id="gamTxt"></p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="ch" id="c8">
+  <div class="chn">8</div>
+  <h2>Demonstrations: NSGA-II plans turned into experience</h2>
+  <p>A plan from NSGA-II is a list of genes, one placement per task of a window. To teach the agent, every distinct
+    plan on every front is <b>replayed in the simulator</b> with the agent's input builder switched on. At each decision
+    the replay records one transition: the 48 inputs <span class="m">s</span> (with that plan's own weight
+    <span class="m">w</span><sub>p</sub>), the plan's action <span class="m">a</span>, the reward
+    <span class="m">r</span>, the next state <span class="m">s′</span> and Δ<span class="m">t</span>. Because the replay
+    is the real simulator, <span class="m">s</span> is exactly what the agent would see, stale state and masks included.
+    A planned action that is masked or refused at replay time is replaced by the greedy choice and stored without the
+    expert flag.</p>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Grid map, scenario S3: the six windows</b><span class="tag real">real</span></div>
+    <canvas id="demo" height="250" aria-label="Plans per window and their weights"></canvas>
+    <p class="note" style="margin:6px 0 0">Each dot is one distinct front plan, placed at its weight
+      <span class="m">w</span><sub>p</sub>; the bar under each window is its number of transitions. Windows 1 and 2
+      ended with two distinct plans at the same weight.</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b>46</b><span>front plans in S3 on the grid</span></div>
+    <div class="kpi"><b>24 205</b><span>transitions from them, 23 429 with the expert flag</span></div>
+    <div class="kpi"><b>100 372</b><span>transitions on the whole grid map, from 340 plans</span></div>
+    <div class="kpi"><b>61 666</b><span>transitions on LuST, from 254 plans</span></div>
+  </div>
+  <p>A window whose front holds a single distinct plan has no knee and gives no front demonstrations: 4 of 36 windows
+    on the grid and 14 of 36 on LuST. LuST S5 has none at all, so its agent is pretrained on the windows of the whole
+    map.</p>
+</section>
+
+<!-- 9 -->
+<section class="ch" id="c9">
+  <div class="chn">9</div>
+  <h2>Pretraining with DQfD</h2>
+  <p>Deep Q-learning from Demonstrations [6] trains the network on the demonstrations before it meets a real task.
+    Its loss has four parts:</p>
+  <div class="eq"><i>J</i> = <i>J</i><sub>DQ</sub> + <i>λ</i><sub>1</sub> <i>J</i><sub>n</sub> + <i>λ</i><sub>2</sub> <i>J</i><sub>E</sub> + <i>λ</i><sub>3</sub> <i>J</i><sub>L2</sub></div>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Term</th><th>What it does</th><th class="n">Weight</th></tr></thead>
+    <tbody>
+      <tr><td><span class="m">J</span><sub>DQ</sub></td><td>Squared error to the double-DQN target of chapter 7: learns what each action is worth.</td><td class="n">1</td></tr>
+      <tr><td><span class="m">J</span><sub>n</sub></td><td>The same error with a 10-step return: carries a late reward back faster.</td><td class="n">1</td></tr>
+      <tr><td><span class="m">J</span><sub>E</sub></td><td>Margin loss on expert transitions: puts the expert's action above every other valid action by at least 0.8.</td><td class="n">1</td></tr>
+      <tr><td><span class="m">J</span><sub>L2</sub></td><td>Weight decay: keeps the network from fitting the demonstrations too closely.</td><td class="n">10<sup>−5</sup></td></tr>
+    </tbody>
+  </table></div>
+  <div class="eq"><i>J</i><sub>E</sub> = max<sub><i>a</i> ∈ 𝒜(<i>s</i>)</sub> [ <i>Q</i>(<i>s</i>, <i>a</i>) + 0.8 · 𝟙(<i>a</i> ≠ <i>a</i><sub>E</sub>) ] − <i>Q</i>(<i>s</i>, <i>a</i><sub>E</sub>)</div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>The margin loss on one transition</b><span class="tag ex">example Q-values</span></div>
+    <canvas id="mar" height="230" aria-label="Q-values of six options and the margin"></canvas>
+    <div class="btns"><button class="b" id="mStep">One update</button><button class="b" id="mReset">Reset</button></div>
+    <p style="margin:6px 0 0" id="mTxt"></p>
+  </div>
+  <p>Both halves are needed. Without <span class="m">J</span><sub>E</sub>, the network learns values only for the
+    actions the expert took and may rate the others arbitrarily high. Without <span class="m">J</span><sub>DQ</sub>, it
+    copies the expert without learning what actions are worth, and cannot improve once online.</p>
+  <p>Pretraining runs for up to 200 000 updates and stops early when agreement with the expert's actions on held-out
+    windows stops rising. For S3 on the grid the final agreement is 59.5 % <span class="tag real">real</span>. Full
+    agreement is not the goal: NSGA-II saw the future arrivals of its window, which the agent never sees, so some expert
+    actions have reasons that are not in the 48 inputs.</p>
+</section>
+
+<!-- 10 -->
+<section class="ch" id="c10">
+  <div class="chn">10</div>
+  <h2>Online learning in every zone</h2>
+  <p>After pretraining, the agent of each zone decides with almost no exploration (<span class="m">ε</span> = 0.01)
+    and learns from the tasks its zone closes. Its replay buffer has two parts. The <b>demonstrations</b> stay in a part
+    that is never overwritten. The <b>agent's own transitions</b> fill a ring of 100 000. Prioritised replay [7] draws
+    the transitions with the largest errors more often, and gives demonstrations a constant bonus so they keep being
+    drawn.</p>
+  <div class="card">
+    <canvas id="buf" height="200" aria-label="Replay buffer with demonstrations and agent transitions"></canvas>
+    <div class="btns"><button class="b on" id="bufPlay">Pause</button></div>
+  </div>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Setting</th><th class="n">Value</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Exploration <span class="m">ε</span></td><td class="n">0.01</td><td>The pretrained agent already acts well; DQfD uses the same value [6].</td></tr>
+      <tr><td>Updates</td><td class="n">1 per 4 transitions</td><td>Learning runs beside deciding, in the same zone.</td></tr>
+      <tr><td>Batch · optimiser</td><td class="n">64 · Adam, 10<sup>−4</sup></td><td>Batch size as in Ruan et al.; Adam optimiser.</td></tr>
+      <tr><td>Target network copy</td><td class="n">every 1 000 updates</td><td>A stable target for chapter 7.</td></tr>
+      <tr><td>Priorities <span class="m">α</span>, <span class="m">β</span></td><td class="n">0.4, 0.6 → 1.0</td><td>Prioritised replay with importance weights [7].</td></tr>
+      <tr><td>Priority bonus</td><td class="n">demos 1.0, agent 0.001</td><td>Demonstrations stay in the batches [6].</td></tr>
+      <tr><td>Training budget</td><td class="n">10<sup>6</sup> decisions</td><td>The same for every learned method.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 11 -->
+<section class="ch" id="c11">
+  <div class="chn">11</div>
+  <h2>Pretraining and the cold start</h2>
+  <p>An agent trained from random weights misses many deadlines before it learns. The chart shows the share of tasks
+    on time during training under overload (S3) on the grid, as a moving mean of five episodes. One episode is about
+    15 000 decisions.</p>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>On time during training, grid, S3</b><span class="tag real">real</span></div>
+    <div class="btns" id="curveBtns"></div>
+    <canvas id="curves" height="300" aria-label="Training curves of six learned methods"></canvas>
+  </div>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Method</th><th class="n">First episode</th><th class="n">Last 10 episodes</th><th class="n">Stable runs</th></tr></thead>
+    <tbody>
+      <tr class="us"><td>PCNME (knee expert)</td><td class="n">89.8 %</td><td class="n">96.3 %</td><td class="n">17 / 20</td></tr>
+      <tr><td>D3QN + greedy demonstrations (A2)</td><td class="n">88.3 %</td><td class="n">96.1 %</td><td class="n">14 / 20</td></tr>
+      <tr><td>D3QN from scratch (A1)</td><td class="n">79.3 %</td><td class="n">87.2 %</td><td class="n">3 / 20</td></tr>
+      <tr><td>VFC PPO</td><td class="n">83.0 %</td><td class="n">90.0 %</td><td class="n">2 / 20</td></tr>
+      <tr><td>Tang &amp; Wong</td><td class="n">78.5 %</td><td class="n">81.6 %</td><td class="n">1 / 20</td></tr>
+      <tr><td>QECO</td><td class="n">77.7 %</td><td class="n">82.0 %</td><td class="n">1 / 20</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Stable runs: evaluation runs on the grid in which the on-time share of the last 1 000 tasks stays at
+    or above 95 % until the end. PCNME gets there after a median of 1 001 decisions; the network from scratch after
+    14 841.</p>
+  <p>PCNME starts above where the same network trained from scratch ends after one million decisions. In evaluation
+    under overload it delivers 98.4 % of tasks on time at 2.36 J per task, against 92.3 % and 2.81 J for the greedy rule.
+    The teacher does not win everywhere: at the LuST morning peak the agent taught by the greedy rule does better
+    (53.7 % against 49.4 %), and the paper reports such cases in full.</p>
+  <div class="card soft">
+    <b>See the agent decide.</b> In the viewer, open a PCNME run and click a zone: the panel lists its agent's decisions,
+    where they went and the reward over time.
+    <div class="btns"><a class="b" style="display:inline-block" href="https://imadbenmadi.github.io/pcnme-history-viewer/viewer/#vfc/S3/pcnme/3000/fast">Open PCNME, grid, S3</a>
+      <a class="b" style="display:inline-block" href="https://imadbenmadi.github.io/pcnme-history-viewer/viewer/#vfc/S3/pcnme/3000/fast/d3qn-scratch">PCNME next to D3QN from scratch</a></div>
+  </div>
+</section>
+
+<section class="ch" id="refs">
+  <h2>References</h2>
+  <ol class="refs">
+    <li>V. Mnih et al., “Human-level control through deep reinforcement learning,” <i>Nature</i>, vol. 518, pp. 529–533, 2015.</li>
+    <li>R. S. Sutton and A. G. Barto, <i>Reinforcement Learning: An Introduction</i>, 2nd ed. MIT Press, 2018.</li>
+    <li>H. van Hasselt, A. Guez and D. Silver, “Deep reinforcement learning with double Q-learning,” in <i>Proc. AAAI</i>, 2016.</li>
+    <li>Z. Wang et al., “Dueling network architectures for deep reinforcement learning,” in <i>Proc. ICML</i>, 2016.</li>
+    <li>S. J. Bradtke and M. O. Duff, “Reinforcement learning methods for continuous-time Markov decision problems,” in <i>Proc. NIPS</i>, 1995.</li>
+    <li>T. Hester et al., “Deep Q-learning from demonstrations,” in <i>Proc. AAAI</i>, 2018.</li>
+    <li>T. Schaul, J. Quan, I. Antonoglou and D. Silver, “Prioritized experience replay,” in <i>Proc. ICLR</i>, 2016.</li>
+    <li>K. Deb, A. Pratap, S. Agarwal and T. Meyarivan, “A fast and elitist multiobjective genetic algorithm: NSGA-II,” <i>IEEE Trans. Evol. Comput.</i>, vol. 6, no. 2, pp. 182–197, 2002.</li>
+  </ol>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">PCNME · Imed-eddin Benmadi, supervised by Ali Abosinnee · Faculty of Informatics, ELTE, 2026 ·
+    <a href="https://imadbenmadi.github.io/pcnme-history-viewer/">Website</a> ·
+    <a href="https://github.com/imadbenmadi/pcnme-src">Code</a></div>
+</footer>
+
+<script>
+(() => {
+"use strict";
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const C = { ink: "#0b0d10", muted: "#4a5260", faint: "#7a8391", line: "#dde2e8", soft: "#f4f6f9", blue: "#2563eb",
+  green: "#15803d", amber: "#b45309", red: "#b91c1c", violet: "#6d28d9", teal: "#0f766e", grey: "#9aa3ae" };
+const fmt = (x, d = 3) => (Math.abs(x) < 5e-4 && d >= 3 ? 0 : x).toFixed(d).replace("-", "−");
+
+function prep(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  const h = +cv.getAttribute("height");
+  cv.style.height = h + "px";
+  cv.width = Math.max(1, r.width * dpr); cv.height = h * dpr;
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W: r.width, H: h };
+}
+
+/* 2 · the loop */
+(() => {
+  const pa = $("pa"), pb = $("pb"), dot = $("dot"), box = $("loopStep");
+  const steps = [
+    ["s", "<b>1 · State s</b><br>A T1 camera frame reaches zone z1. The zone builds 48 numbers: the frame's size and deadline, each option's queue, run time, network time and energy, the car's exit time and next zone, and w*.", C.violet],
+    ["a", "<b>2 · Action a</b><br>The agent scores the six options and sends the frame to the unmasked one with the largest Q, here a neighbour with a short queue.", C.blue],
+    ["r", "<b>3 · Reward r</b><br>The result returns 71 ms after upload, within the 100 ms deadline. The reward is 1 minus the weighted time and energy costs.", C.green],
+    ["s2", "<b>4 · Next state s′</b><br>The zone's next decision gives s′, and the transition (s, a, r, s′, Δt) goes into the replay buffer for learning.", C.violet],
+  ];
+  let i = 0, t0 = performance.now();
+  const L1 = pa.getTotalLength(), L2 = pb.getTotalLength();
+  function show(k) { box.innerHTML = steps[k][1]; dot.setAttribute("fill", steps[k][2]); }
+  show(0);
+  function frame(now) {
+    const T = 2600, f = ((now - t0) % (2 * T)) / T;
+    let p;
+    if (f < 1) p = pa.getPointAtLength(f * L1); else p = pb.getPointAtLength((f - 1) * L2);
+    dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y);
+    const k = f < 0.15 ? 0 : f < 1 ? 1 : f < 1.5 ? 2 : 3;
+    if (k !== i) { i = k; show(k); }
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  if (reduce) { const p = pa.getPointAtLength(L1 / 2); dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y); }
+  else requestAnimationFrame(frame);
+})();
+
+/* 3 · decision lab */
+(() => {
+  const names = ["Here (z1)", "Neighbour 1", "Neighbour 2", "Neighbour 3", "Neighbour 4", "Cloud"];
+  // m: mask reason (null = usable), q: example Q-value
+  const cases = [
+    { tof: "T1 frame, 22.6 ms on the strongest fog GPU, deadline 100 ms: well below 0.8 × D. Pebble.",
+      opts: [[null, 0.31], [null, 0.18], [null, 0.12], [null, 0.09], ["empty position", 0], ["deadline: about 140 ms round trip > 100 ms", 0]],
+      note: "A quiet zone: running the frame where it arrived is fastest and cheapest, so 'here' has the largest Q." },
+    { tof: "T1 frame, as before. Pebble.",
+      opts: [["queue full", 0], [null, 0.22], [null, 0.27], [null, 0.05], ["empty position", 0], ["deadline: about 140 ms round trip > 100 ms", 0]],
+      note: "The own queue is full and masked. Neighbour 2 has the shortest estimated wait, and its Q is highest." },
+    { tof: "T3 lane detection, soft deadline. Pebble.",
+      opts: [[null, 0.04], [null, -0.21], [null, 0.24], [null, -0.08], ["empty position", 0], [null, -0.35]],
+      note: "Exit time 0.4 × D and next zone = neighbour 2: a result run here would return after the car has left, so the agent sends the task ahead to the zone the car is entering." },
+    { tof: "T2 60-frame clip: 3.87 s on a fog GPU slot ≥ 0.8 × 4.26 s = 3.40 s. Boulder: straight to the cloud, 0.66 s there.",
+      boulder: true, opts: [["boulder", 0], ["boulder", 0], ["boulder", 0], ["boulder", 0], ["boulder", 0], [null, 0]],
+      note: "The agent is not asked. The TOF-Broker is a fixed rule, and no transition is stored for this task." },
+  ];
+  const box = $("opts");
+  box.innerHTML = names.map((n, i) => `<div class="opt" id="o${i}"><div class="nm">${n}</div><div class="why" id="w${i}"></div><div class="qbar"><i id="q${i}"></i></div><div class="qv" id="v${i}"></div></div>`).join("");
+  let timers = [];
+  function run(k) {
+    timers.forEach(clearTimeout); timers = [];
+    const c = cases[k];
+    ["s1", "s2", "s3"].forEach((s) => $(s).classList.remove("on"));
+    $("s1t").textContent = "—"; $("s2t").textContent = "—"; $("s3t").textContent = "—"; $("caseNote").textContent = "";
+    names.forEach((_, i) => { $("o" + i).className = "opt"; $("w" + i).textContent = ""; $("q" + i).style.height = "0"; $("v" + i).textContent = ""; });
+    const D = reduce ? 0 : 700;
+    timers.push(setTimeout(() => { $("s1").classList.add("on"); $("s1t").textContent = c.tof; }, 50));
+    timers.push(setTimeout(() => {
+      $("s2").classList.add("on");
+      const n = c.opts.filter((o) => o[0]).length;
+      $("s2t").textContent = c.boulder ? "Not reached: the task left at step 1." : `${n} of 6 options masked.`;
+      c.opts.forEach((o, i) => { if (o[0]) { $("o" + i).classList.add("masked"); $("w" + i).textContent = o[0]; } });
+    }, D));
+    timers.push(setTimeout(() => {
+      $("s3").classList.add("on");
+      if (c.boulder) { $("s3t").textContent = "Not reached."; $("o5").classList.add("pick"); $("w5").textContent = "fixed rule"; $("caseNote").textContent = c.note; return; }
+      const usable = c.opts.map((o, i) => [o, i]).filter(([o]) => !o[0]);
+      const qs = usable.map(([o]) => o[1]), mx = Math.max(...qs), mn = Math.min(...qs, 0);
+      let best = usable[0][1];
+      usable.forEach(([o, i]) => {
+        const h = 8 + 52 * (o[1] - mn) / Math.max(1e-9, mx - mn);
+        $("q" + i).style.height = h + "px"; $("v" + i).textContent = "Q = " + fmt(o[1], 2);
+        if (o[1] === mx) best = i;
+      });
+      timers.push(setTimeout(() => { $("o" + best).classList.add("pick"); $("s3t").textContent = `Largest Q: ${names[best]}.`; $("caseNote").textContent = c.note; }, reduce ? 0 : 650));
+    }, 2 * D));
+  }
+  document.querySelectorAll("#cases button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll("#cases button").forEach((x) => x.classList.toggle("on", x === b)); run(+b.dataset.case);
+  }));
+  run(0);
+})();
+
+/* 4 · inputs */
+(() => {
+  const opt = ["usable (1 or 0)", "estimated queue wait ÷ D", "run time ÷ D", "network time there and back ÷ D", "energy ÷ E_ref", "age of the node's state"];
+  const on = ["here", "neighbour 1", "neighbour 2", "neighbour 3", "neighbour 4", "cloud"];
+  const cells = [
+    ["task", "T", "Task: input size"], ["task", "T", "Task: mean run time on the reference fog node ÷ D"], ["task", "T", "Task: slack ÷ D, the time left before the deadline"],
+    ["task", "T", "Task: hard or soft deadline"], ["task", "T", "Task: D relative to the longest deadline"],
+  ];
+  on.forEach((o, i) => opt.forEach((f) => cells.push(["opt", String(i + 1), `Option ${i + 1} (${o}): ${f}`])));
+  cells.push(["mob", "M", "Mobility: exit time ÷ D, capped at 1"]);
+  ["stays in this zone", "position 1", "position 2", "position 3", "position 4"].forEach((z) => cells.push(["mob", "M", `Mobility: next zone, one-hot: ${z}`]));
+  cells.push(["w", "w", "Trade-off: the reward weight w (w* online; each plan's own w_p in a demonstration)"]);
+  const g = $("ingrid");
+  g.innerHTML = cells.map((c, i) => `<div class="cell g-${c[0]}" data-i="${i}" title="${c[2]}">${c[1]}</div>`).join("");
+  const info = $("inInfo");
+  g.addEventListener("pointerover", (e) => { const c = e.target.closest(".cell"); if (c) info.innerHTML = `<b class="num">#${+c.dataset.i + 1}</b> · ${cells[+c.dataset.i][2]}`; });
+  document.querySelectorAll("#inLegend span").forEach((s) => {
+    const hl = (on) => g.querySelectorAll(".cell").forEach((c) => c.classList.toggle("dim", on && !c.classList.contains("g-" + s.dataset.g)));
+    s.addEventListener("pointerenter", () => hl(true)); s.addEventListener("pointerleave", () => hl(false));
+    s.addEventListener("click", () => hl(true));
+  });
+})();
+
+/* 5 · dueling */
+(() => {
+  const A = [0.30, 0.10, 0.18, -0.05, -0.40, -0.13];
+  const nm = ["here", "n1", "n2", "n3", "n4", "cloud"];
+  const mean = A.reduce((a, b) => a + b, 0) / 6;
+  function upd() {
+    const V = +$("vS").value; $("vO").textContent = fmt(V, 2);
+    const Q = A.map((a) => V + a - mean), best = Q.indexOf(Math.max(...Q));
+    $("duel").innerHTML = Q.map((q, i) => `<div style="display:flex;justify-content:space-between;${i === best ? "color:#15803d;font-weight:600" : ""}"><span>Q(${nm[i]}) = ${fmt(V, 2)} + ${fmt(A[i], 2)} − ${fmt(mean, 2)}</span><span>${fmt(q, 2)}</span></div>`).join("");
+  }
+  $("vS").addEventListener("input", upd); upd();
+})();
+
+/* 6 · reward */
+(() => {
+  let out = "ok";
+  function upd() {
+    const L = +$("rL").value, E = +$("rE").value, w = +$("rW").value;
+    $("rLo").textContent = L.toFixed(2); $("rEo").textContent = E.toFixed(2); $("rWo").textContent = w.toFixed(3);
+    let ct, ce;
+    if (out === "ok") { ct = L; ce = Math.min(E, 9.197); } else { ct = 5; ce = 9.197; }
+    const r = 1 - w * ct - (1 - w) * ce;
+    $("rOut").textContent = fmt(r, 3); $("rOut").style.color = r >= 0 ? C.green : C.red;
+    $("rExp").textContent = `= 1 − ${w.toFixed(3)} × ${ct.toFixed(2)} − ${(1 - w).toFixed(3)} × ${ce.toFixed(2)}`;
+    $("rL").disabled = $("rE").disabled = out !== "ok";
+  }
+  ["rL", "rE", "rW"].forEach((id) => $(id).addEventListener("input", upd));
+  document.querySelectorAll("#outcome button").forEach((b) => b.addEventListener("click", () => {
+    out = b.dataset.o; document.querySelectorAll("#outcome button").forEach((x) => x.classList.toggle("on", x === b)); upd();
+  }));
+  upd();
+})();
+
+/* 7 · discount */
+(() => {
+  const cv = $("gam");
+  function draw() {
+    const { ctx, W, H } = prep(cv), dt = +$("dt").value;
+    const L = 46, R = 14, T = 14, B = 34, X = (t) => L + (W - L - R) * t / 1000, Y = (g) => T + (H - T - B) * (1 - g);
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = C.line; ctx.fillStyle = C.faint; ctx.font = "12px IBM Plex Mono, monospace"; ctx.lineWidth = 1;
+    for (const g of [0, 0.25, 0.5, 0.75, 1]) { ctx.beginPath(); ctx.moveTo(L, Y(g)); ctx.lineTo(W - R, Y(g)); ctx.stroke(); ctx.fillText(g.toFixed(2), 6, Y(g) + 4); }
+    for (const t of [0, 200, 400, 600, 800, 1000]) ctx.fillText(t + " ms", X(t) - 16, H - 12);
+    ctx.strokeStyle = C.blue; ctx.lineWidth = 2; ctx.beginPath();
+    for (let t = 0; t <= 1000; t += 4) { const g = Math.pow(0.9, t / 100); t ? ctx.lineTo(X(t), Y(g)) : ctx.moveTo(X(t), Y(g)); }
+    ctx.stroke();
+    const g = Math.pow(0.9, dt / 100);
+    ctx.fillStyle = C.green; ctx.beginPath(); ctx.arc(X(dt), Y(g), 5, 0, 7); ctx.fill();
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = C.green; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(dt), Y(0)); ctx.lineTo(X(dt), Y(g)); ctx.lineTo(L, Y(g)); ctx.stroke(); ctx.setLineDash([]);
+    $("dto").textContent = dt.toFixed(1) + " ms";
+    $("gamTxt").textContent = `γ^(Δt/τ) = 0.9^(${dt.toFixed(1)} / 100) = ${g.toFixed(3)}. ` +
+      (Math.abs(dt - 13.5) < 0.6 ? "Under critical load a zone decides every 13.5 ms, so the next value is discounted by only 0.986 per step; the horizon is still about one second of real time, the time a queue needs to drain." : "The discount follows the clock: a value one second away is weighted 0.9¹⁰ ≈ 0.35, however many decisions lie between.");
+  }
+  $("dt").addEventListener("input", draw); addEventListener("resize", draw); draw();
+})();
+
+/* 8 · demonstrations (grid, S3: real) */
+(() => {
+  const win = [
+    { t: 3095, e: 3039, w: [0.0849, 0.2664, 0.5300, 0.5227, 0.4148, 0.8854] },
+    { t: 1044, e: 1026, w: [0.4766, 0.4766] },
+    { t: 1020, e: 1015, w: [0.3245, 0.3245] },
+    { t: 4582, e: 4424, w: [0.5734, 0.5598, 0.3020, 0.7730, 0.7789, 0.5525, 0.3855, 0.9010, 0.9906] },
+    { t: 8612, e: 8497, w: [0.7372, 0.7131, 0.6566, 0.6921, 0.9098, 0.8402, 0.7075, 0.9242, 0.8635, 0.4121, 0.8917, 0.9014, 0.7091, 0.7141, 0.7192, 0.7588] },
+    { t: 5852, e: 5428, w: [0.9565, 0.7979, 0.3292, 0.6351, 0.8783, 0.5015, 0.4669, 0.5408, 0.7093, 0.8263, 0.8137] },
+  ];
+  const cv = $("demo");
+  function draw() {
+    const { ctx, W, H } = prep(cv);
+    const L = 44, R = 10, T = 12, mid = 150, B = 30, cw = (W - L - R) / 6;
+    const Y = (w) => T + (mid - T) * (1 - w);
+    ctx.clearRect(0, 0, W, H); ctx.font = "12px IBM Plex Mono, monospace";
+    ctx.strokeStyle = C.line; ctx.fillStyle = C.faint; ctx.lineWidth = 1;
+    for (const w of [0, 0.5, 1]) { ctx.beginPath(); ctx.moveTo(L, Y(w)); ctx.lineTo(W - R, Y(w)); ctx.stroke(); ctx.fillText("w " + w.toFixed(1), 0, Y(w) + 4); }
+    ctx.strokeStyle = C.amber; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(L, Y(0.414)); ctx.lineTo(W - R, Y(0.414)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.amber; ctx.fillText("w* = 0.414 (whole map)", W - R - 175, Y(0.414) - 6);
+    const maxT = 8612;
+    win.forEach((d, i) => {
+      const cx = L + cw * (i + 0.5);
+      d.w.forEach((w, j) => { ctx.fillStyle = C.blue; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(cx + (j - (d.w.length - 1) / 2) * Math.min(7, (cw - 16) / d.w.length), Y(w), 4, 0, 7); ctx.fill(); });
+      ctx.globalAlpha = 1;
+      const bh = 52 * d.t / maxT, by = mid + 14;
+      ctx.fillStyle = "#c7d7fb"; ctx.fillRect(cx - cw * 0.32, by + 52 - bh, cw * 0.64, bh);
+      ctx.fillStyle = C.blue; ctx.fillRect(cx - cw * 0.32, by + 52 - bh * d.e / d.t, cw * 0.64, bh * d.e / d.t);
+      ctx.fillStyle = C.ink; ctx.textAlign = "center";
+      ctx.fillText(d.t.toLocaleString("en-US").replace(",", " "), cx, by + 52 - bh - 4);
+      ctx.fillStyle = C.faint; ctx.fillText(`window ${i} · ${d.w.length} plans`, cx, H - 8); ctx.textAlign = "start";
+    });
+  }
+  addEventListener("resize", draw); draw();
+})();
+
+/* 9 · margin loss */
+(() => {
+  const nm = ["here", "n1", "n2", "n3", "n4", "cloud"], valid = [1, 1, 1, 1, 0, 0], aE = 2;
+  const init = [0.42, 0.10, 0.20, -0.05, 0, 0];
+  let Q = init.slice();
+  const cv = $("mar");
+  function loss() { let m = -1e9, am = 0; Q.forEach((q, a) => { if (!valid[a]) return; const v = q + (a === aE ? 0 : 0.8); if (v > m) { m = v; am = a; } }); return [m - Q[aE], am]; }
+  function draw() {
+    const { ctx, W, H } = prep(cv);
+    const L = 40, R = 10, T = 14, B = 30, bw = (W - L - R) / 6, Y = (q) => T + (H - T - B) * (1 - (q + 0.6) / 2.2);
+    ctx.clearRect(0, 0, W, H); ctx.font = "12px IBM Plex Mono, monospace";
+    ctx.strokeStyle = C.line; ctx.fillStyle = C.faint;
+    for (const q of [-0.5, 0, 0.5, 1, 1.5]) { ctx.beginPath(); ctx.moveTo(L, Y(q)); ctx.lineTo(W - R, Y(q)); ctx.stroke(); ctx.fillText(q.toFixed(1), 2, Y(q) + 4); }
+    const [J, am] = loss();
+    let best = -1e9; Q.forEach((q, a) => { if (valid[a] && a !== aE) best = Math.max(best, q); });
+    Q.forEach((q, a) => {
+      const x = L + bw * a + bw * 0.18, w = bw * 0.64;
+      if (!valid[a]) { ctx.fillStyle = C.soft; ctx.fillRect(x, Y(0.9), w, Y(-0.3) - Y(0.9)); ctx.fillStyle = C.faint; ctx.textAlign = "center"; ctx.fillText("masked", x + w / 2, Y(0.3)); ctx.textAlign = "start"; }
+      else {
+        ctx.fillStyle = a === aE ? C.green : C.blue; ctx.globalAlpha = a === aE ? 1 : 0.7;
+        const y0 = Y(0), y1 = Y(q); ctx.fillRect(x, Math.min(y0, y1), w, Math.abs(y1 - y0)); ctx.globalAlpha = 1;
+        if (a !== aE) { ctx.strokeStyle = C.red; ctx.setLineDash([3, 3]); ctx.strokeRect(x, Y(q + 0.8), w, Y(q) - Y(q + 0.8)); ctx.setLineDash([]); }
+      }
+      ctx.fillStyle = a === aE ? C.green : C.muted; ctx.textAlign = "center"; ctx.fillText(nm[a] + (a === aE ? " (expert)" : ""), x + w / 2, H - 10); ctx.textAlign = "start";
+    });
+    ctx.strokeStyle = C.red; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, Y(best + 0.8)); ctx.lineTo(W - R, Y(best + 0.8)); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = C.red; ctx.fillText("best other Q + 0.8", W - R - 140, Y(best + 0.8) - 6);
+    $("mTxt").innerHTML = J > 1e-6
+      ? `J<sub>E</sub> = ${fmt(J, 3)}. The expert chose <b>n2</b>, but its Q is not yet 0.8 above <b>${nm[am === aE ? 0 : am]}</b>. Each update raises Q(n2) and lowers the others until the gap is 0.8. The dashed boxes show the margin added to the other actions.`
+      : `J<sub>E</sub> = 0. Q(n2) is at least 0.8 above every other valid action, so the margin loss stops pushing; J<sub>DQ</sub> keeps shaping the values from the rewards.`;
+  }
+  $("mStep").addEventListener("click", () => {
+    const [J, am] = loss(); if (J <= 1e-6) return;
+    Q[aE] += 0.18; if (am !== aE) Q[am] -= 0.08; draw();
+  });
+  $("mReset").addEventListener("click", () => { Q = init.slice(); draw(); });
+  addEventListener("resize", draw); draw();
+})();
+
+/* 10 · replay buffer */
+(() => {
+  const cv = $("buf"); let play = !reduce, head = 0, t = 0, batch = [];
+  let seed = 3; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const N = 120, D = 30;  // cells: D demo cells (fixed), N agent ring cells
+  const filled = new Array(N).fill(0);
+  function draw() {
+    const { ctx, W, H } = prep(cv);
+    ctx.clearRect(0, 0, W, H); ctx.font = "12px IBM Plex Sans, sans-serif";
+    const cols = 30, cs = Math.min(18, (W - 20) / cols - 3), gap = 3;
+    const cell = (i, y0) => [10 + (i % cols) * (cs + gap), y0 + Math.floor(i / cols) * (cs + gap)];
+    ctx.fillStyle = C.ink; ctx.fillText("Demonstrations · kept for the whole of training · priority bonus 1.0", 10, 16);
+    for (let i = 0; i < D; i++) { const [x, y] = cell(i, 24); ctx.fillStyle = batch.includes("d" + i) ? C.amber : C.green; ctx.fillRect(x, y, cs, cs); }
+    const y1 = 24 + cs + 30;
+    ctx.fillStyle = C.ink; ctx.fillText("Agent's own transitions · a ring of 100 000, oldest overwritten · bonus 0.001", 10, y1 - 8);
+    for (let i = 0; i < N; i++) {
+      const [x, y] = cell(i, y1);
+      ctx.fillStyle = batch.includes("a" + i) ? C.amber : filled[i] ? C.blue : C.soft; ctx.fillRect(x, y, cs, cs);
+      if (i === head) { ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.strokeRect(x - 1, y - 1, cs + 2, cs + 2); ctx.lineWidth = 1; }
+    }
+    ctx.fillStyle = C.faint; ctx.fillText("Orange: one sampled batch (64 in the real buffer; here 8). Each square stands for many transitions.", 10, H - 8);
+  }
+  function tick() {
+    if (play) {
+      t++;
+      filled[head] = 1; head = (head + 1) % N;
+      if (t % 4 === 0) {
+        batch = [];
+        for (let k = 0; k < 8; k++) batch.push(rnd() < 0.35 ? "d" + Math.floor(rnd() * D) : "a" + Math.floor(rnd() * N));
+      }
+      draw();
+    }
+    setTimeout(tick, 260);
+  }
+  $("bufPlay").addEventListener("click", () => { play = !play; $("bufPlay").textContent = play ? "Pause" : "Play"; $("bufPlay").classList.toggle("on", play); });
+  if (!play) { $("bufPlay").textContent = "Play"; $("bufPlay").classList.remove("on"); }
+  addEventListener("resize", draw); draw(); tick();
+})();
+
+/* 11 · training curves (grid, S3: real, moving mean of 5 episodes) */
+(() => {
+  const data = {"pcnme":[[0.0157,89.81],[0.0312,91.5],[0.0467,88.98],[0.0623,91.0],[0.0782,90.92],[0.0936,92.08],[0.1085,92.52],[0.1243,95.31],[0.1394,94.28],[0.1553,94.84],[0.1701,92.51],[0.1857,92.57],[0.2009,92.45],[0.2161,93.71],[0.2316,94.71],[0.2468,96.22],[0.2628,96.73],[0.2785,94.59],[0.2936,94.16],[0.3088,94.09],[0.3234,95.46],[0.3385,95.56],[0.3542,97.48],[0.369,98.0],[0.3852,98.0],[0.4005,97.99],[0.4159,97.89],[0.4315,98.16],[0.4469,98.11],[0.4626,97.61],[0.4781,97.35],[0.494,96.29],[0.5095,96.51],[0.5247,96.54],[0.54,96.87],[0.5555,97.05],[0.5714,97.42],[0.5869,96.39],[0.6023,95.03],[0.6165,92.0],[0.6314,91.4],[0.6472,91.5],[0.6607,87.22],[0.6764,88.05],[0.6921,90.51],[0.7076,89.74],[0.7231,89.76],[0.7386,94.1],[0.7544,94.34],[0.7699,94.92],[0.785,96.48],[0.801,96.68],[0.816,97.62],[0.8315,95.7],[0.8471,95.6],[0.8625,94.39],[0.8781,94.44],[0.8936,94.45],[0.9092,96.67],[0.9245,96.47],[0.9402,97.39],[0.9546,97.14],[0.9703,96.63],[0.9857,96.16],[1.0,96.14]],"d3qn-greedy":[[0.0152,88.32],[0.0306,91.75],[0.0464,93.04],[0.062,94.11],[0.0779,94.8],[0.0933,96.52],[0.1079,97.35],[0.1236,97.78],[0.1389,97.1],[0.1547,97.28],[0.1702,97.39],[0.1858,96.82],[0.2009,96.97],[0.2162,97.5],[0.2317,97.27],[0.2471,96.81],[0.2632,96.86],[0.2791,95.92],[0.2942,95.9],[0.3093,95.97],[0.3239,96.5],[0.339,96.96],[0.3545,97.64],[0.3693,97.8],[0.3854,97.84],[0.4006,97.5],[0.416,97.06],[0.4317,96.74],[0.447,96.02],[0.4627,95.41],[0.4781,95.71],[0.4939,95.86],[0.5095,95.93],[0.5247,96.41],[0.5401,96.73],[0.5556,95.93],[0.5713,96.06],[0.5869,95.88],[0.6026,95.26],[0.6174,94.75],[0.6324,94.91],[0.6483,94.09],[0.6632,93.05],[0.6788,93.94],[0.6944,94.14],[0.71,94.33],[0.7255,94.71],[0.7409,95.59],[0.7567,95.38],[0.772,94.89],[0.7871,95.28],[0.8032,95.21],[0.8182,95.92],[0.834,95.41],[0.8497,96.12],[0.8651,95.33],[0.8808,95.47],[0.8962,95.55],[0.9119,95.95],[0.9271,95.44],[0.9429,96.18],[0.9572,96.6],[0.9727,95.86],[0.9882,96.0],[1.0,96.76]],"d3qn-scratch":[[0.0144,79.3],[0.0289,79.53],[0.0439,79.19],[0.0591,80.52],[0.0743,81.02],[0.0891,81.55],[0.1038,84.1],[0.119,85.13],[0.133,83.82],[0.1483,84.0],[0.1634,84.66],[0.1788,83.08],[0.1939,84.3],[0.2092,86.2],[0.2247,87.09],[0.2397,87.14],[0.2556,87.54],[0.2712,86.52],[0.2859,86.22],[0.3007,85.59],[0.3153,86.22],[0.3302,86.58],[0.3451,86.23],[0.36,86.28],[0.3753,85.41],[0.3897,83.81],[0.4048,83.3],[0.4195,83.03],[0.4338,81.67],[0.4492,83.1],[0.4645,84.85],[0.4801,85.18],[0.4956,86.75],[0.5106,88.26],[0.5256,88.01],[0.5406,87.16],[0.5563,87.08],[0.5711,86.18],[0.5863,85.45],[0.6008,85.61],[0.6151,85.22],[0.6299,83.74],[0.6438,82.17],[0.6584,81.25],[0.6738,80.66],[0.689,81.33],[0.7045,83.03],[0.7198,85.21],[0.7347,85.47],[0.7497,85.33],[0.7648,85.99],[0.7804,85.31],[0.7954,85.73],[0.8107,87.06],[0.8264,88.05],[0.8418,87.82],[0.857,87.61],[0.8725,87.5],[0.8881,88.39],[0.9031,87.44],[0.9184,86.93],[0.9326,87.7],[0.948,87.44],[0.9635,86.7],[0.9791,86.82],[0.9937,86.61],[1.0,86.75]],"vfc-ppo":[[0.015,82.96],[0.0295,81.55],[0.0444,80.69],[0.0601,83.38],[0.0754,83.49],[0.0906,83.87],[0.1053,86.88],[0.1209,88.65],[0.1351,86.07],[0.1508,87.15],[0.1661,87.68],[0.1815,85.63],[0.1968,87.21],[0.2119,89.72],[0.227,88.83],[0.2419,88.41],[0.258,88.86],[0.2736,87.24],[0.2878,85.23],[0.3029,85.83],[0.3169,85.67],[0.3319,86.36],[0.3474,86.26],[0.3622,87.88],[0.3778,87.4],[0.3926,87.52],[0.4075,86.72],[0.4228,86.36],[0.4378,86.0],[0.4533,86.75],[0.4688,88.19],[0.4847,89.27],[0.5003,90.01],[0.5156,90.84],[0.5308,90.64],[0.5462,90.33],[0.5621,90.45],[0.577,89.72],[0.5917,87.55],[0.6066,88.23],[0.6213,87.69],[0.6369,86.87],[0.6506,85.28],[0.6659,86.46],[0.6809,84.48],[0.6963,84.8],[0.7114,84.67],[0.7264,86.09],[0.7418,86.17],[0.7567,86.82],[0.7717,87.53],[0.7879,88.74],[0.8031,90.55],[0.8189,91.17],[0.8343,92.37],[0.8496,91.71],[0.8652,90.74],[0.8807,89.6],[0.8963,90.05],[0.9113,89.45],[0.9271,89.66],[0.9416,90.26],[0.9574,91.11],[0.973,90.69],[0.9887,91.07],[1.0,90.34]],"tang-wong":[[0.0144,78.5],[0.0291,79.72],[0.0439,79.55],[0.0594,82.1],[0.0746,82.41],[0.0898,84.25],[0.1045,87.16],[0.1202,89.6],[0.1352,89.6],[0.1511,91.21],[0.1665,91.81],[0.182,90.61],[0.1971,90.81],[0.2124,91.23],[0.228,91.17],[0.2431,90.46],[0.2592,90.29],[0.2749,89.35],[0.2899,88.48],[0.305,88.16],[0.3197,88.79],[0.335,89.66],[0.3501,89.26],[0.365,89.7],[0.3807,88.85],[0.3957,88.08],[0.411,87.19],[0.4264,87.46],[0.4417,87.54],[0.4571,87.99],[0.4726,88.63],[0.4884,89.0],[0.5038,88.98],[0.5191,89.01],[0.5343,88.99],[0.5498,89.39],[0.5656,88.85],[0.5807,88.17],[0.5957,86.34],[0.6104,86.56],[0.6251,85.45],[0.6401,83.85],[0.6546,83.16],[0.6696,83.23],[0.6846,81.59],[0.6991,79.94],[0.7143,81.16],[0.7289,81.19],[0.7439,80.95],[0.7586,80.53],[0.7736,82.61],[0.7893,81.9],[0.8042,82.92],[0.8195,83.56],[0.8347,84.42],[0.8499,84.0],[0.8648,83.42],[0.8799,82.66],[0.8951,82.65],[0.9097,81.9],[0.9243,80.01],[0.9384,81.23],[0.9538,81.52],[0.9684,80.81],[0.9836,81.24],[0.9978,82.23],[1.0,81.89]],"qeco":[[0.0143,77.7],[0.0292,80.96],[0.0441,80.36],[0.0595,82.24],[0.0747,82.28],[0.0896,83.44],[0.1043,85.19],[0.1192,85.66],[0.1341,85.09],[0.1493,85.52],[0.1647,86.28],[0.1801,84.72],[0.1952,86.37],[0.2101,86.55],[0.2256,87.72],[0.2405,87.14],[0.2559,86.07],[0.2712,84.66],[0.2858,83.64],[0.3002,81.59],[0.3142,80.79],[0.3288,80.54],[0.3434,79.62],[0.3576,79.37],[0.3726,78.51],[0.387,78.31],[0.4021,79.7],[0.4167,79.31],[0.4311,78.94],[0.4455,78.71],[0.4605,79.08],[0.4756,77.52],[0.491,79.3],[0.5061,81.08],[0.5212,83.46],[0.5366,84.86],[0.5525,87.08],[0.5676,86.98],[0.5828,86.1],[0.5977,86.09],[0.612,84.42],[0.6273,83.04],[0.6408,80.3],[0.6557,79.45],[0.6703,77.38],[0.6844,75.93],[0.699,75.12],[0.7128,75.43],[0.7273,75.13],[0.742,75.87],[0.7573,79.2],[0.7734,81.05],[0.7884,84.13],[0.8034,85.16],[0.8188,86.34],[0.834,85.62],[0.8492,84.61],[0.8642,83.03],[0.8796,84.16],[0.8935,82.05],[0.9087,81.44],[0.9227,82.12],[0.938,83.26],[0.9533,83.04],[0.9684,84.23],[0.9826,84.28],[0.9968,83.09],[1.0,80.76]]};
+  const S = [
+    ["pcnme", "PCNME", C.blue, true], ["d3qn-greedy", "D3QN + greedy demos", C.teal, true],
+    ["d3qn-scratch", "D3QN from scratch", C.red, true], ["vfc-ppo", "VFC PPO", C.violet, false],
+    ["tang-wong", "Tang & Wong", C.amber, false], ["qeco", "QECO", C.grey, false],
+  ];
+  const btns = $("curveBtns");
+  btns.innerHTML = S.map((s, i) => `<button class="b ${s[3] ? "on" : ""}" data-i="${i}" style="${s[3] ? `background:${s[2]};border-color:${s[2]}` : ""}">${s[1]}</button>`).join("");
+  btns.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    const s = S[+b.dataset.i]; s[3] = !s[3]; b.classList.toggle("on", s[3]);
+    b.style.background = s[3] ? s[2] : ""; b.style.borderColor = s[3] ? s[2] : ""; draw();
+  }));
+  const cv = $("curves");
+  function draw() {
+    const { ctx, W, H } = prep(cv);
+    const L = 44, R = 14, T = 12, B = 36, y0 = 75, y1 = 100;
+    const X = (m) => L + (W - L - R) * m, Y = (v) => T + (H - T - B) * (1 - (v - y0) / (y1 - y0));
+    ctx.clearRect(0, 0, W, H); ctx.font = "12px IBM Plex Mono, monospace"; ctx.lineWidth = 1;
+    for (let v = 75; v <= 100; v += 5) { ctx.strokeStyle = C.line; ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W - R, Y(v)); ctx.stroke(); ctx.fillStyle = C.faint; ctx.fillText(v + "%", 4, Y(v) + 4); }
+    for (const m of [0, 0.25, 0.5, 0.75, 1]) { ctx.fillStyle = C.faint; ctx.fillText(m === 1 ? "1 M" : (m * 1000) + " k", X(m) - 12, H - 16); }
+    ctx.fillText("decisions", W - R - 64, H - 2);
+    S.forEach(([k, , col, on]) => {
+      if (!on) return;
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+      data[k].forEach(([m, v], i) => { const vv = Math.max(y0, v); i ? ctx.lineTo(X(m), Y(vv)) : ctx.moveTo(X(m), Y(vv)); });
+      ctx.stroke();
+      const [m0, v0] = data[k][0]; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(m0), Y(v0), 3.5, 0, 7); ctx.fill();
+    });
+    ctx.lineWidth = 1;
+  }
+  addEventListener("resize", draw); draw();
+})();
+})();
+</script>
+</body>
+</html>

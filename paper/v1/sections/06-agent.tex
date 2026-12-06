@@ -2,7 +2,7 @@
 \section{The Online Agent}\label{sec:agent}
 % =====================================================================
 
-The expert of \cref{sec:expert} needs the future of a window and minutes of computing; a zone must decide in a fraction of a millisecond. This section describes what the zone does instead: the fixed decision order in which the agent sits (\cref{sec:agent-order}), the agent's inputs and network (\cref{sec:agent-state}), its reward and learning target (\cref{sec:agent-reward}), and how it is pretrained on the demonstrations and then keeps learning (\cref{sec:agent-pretrain}).
+The expert of \cref{sec:expert} needs the future of a window and minutes of computing; a zone must decide in a fraction of a millisecond. Each zone therefore decides with a learned agent. This section describes the fixed decision order in which the agent operates, its inputs and network, its reward and learning target, and its pretraining on the demonstrations followed by online learning.
 
 \subsection{Decision order}\label{sec:agent-order}
 The anchor decides in three steps, of which only the last is learned.
@@ -25,7 +25,7 @@ for a hard task, and the same with $t_{\mathrm{left}} + L_{\max}$ on the right f
 The agent chooses among the options that remain. If none remains, the task is dropped at once, and no transition is stored because no decision was made.
 
 \subsection{Inputs, actions and network}\label{sec:agent-state}
-The state is 48 numbers that the zone builds from its own memory, without any network call (\cref{tab:inputs}). Times are divided by the task's deadline $D$ and energies by $\Eref$, so every input is unit-free and one network serves all task types. Time inputs are capped at 2 and energy ratios at $\Cenmax$, so a congested pipe cannot blow up the inputs.
+The state is 48 numbers that the zone builds from its own memory, without any network call (\cref{tab:inputs}). Times are divided by the task's deadline $D$ and energies by $\Eref$, so every input is unit-free and one network serves all task types. Time inputs are capped at 2 and energy ratios at $\Cenmax$, so a congested pipe cannot produce extreme input values.
 
 \begin{table}[t]
 \centering
@@ -71,7 +71,7 @@ The learning target is a double-DQN target~\cite{vanhasselt2016} restricted to t
 \begin{equation}\label{eq:target}
 y = r + \gamma^{\Delta t/\tau}\; Q_{\mathrm{target}}\Bigl(s',\, \arg\max_{a' \in \mathcal{A}(s')} Q(s',a')\Bigr),
 \end{equation}
-with $\gamma=0.9$ per $\tau=\SI{100}{\milli\second}$, as in~\cite{tang2022,rahmaty2025}. The horizon is about one second, the time a queue needs to drain. A fixed discount per decision would look less far ahead exactly when the load is high and decisions come fast; under critical load an anchor decides every \SI{13.5}{\milli\second}, which gives a factor of 0.986 per step.
+with $\gamma=0.9$ per $\tau=\SI{100}{\milli\second}$, as in~\cite{tang2022,rahmaty2025}. The effective horizon is therefore about ten periods of $\tau$, or one second. A fixed discount per decision would look less far ahead exactly when the load is high and decisions come fast; under critical load an anchor decides every \SI{13.5}{\milli\second}, which gives a factor of 0.986 per step.
 
 \subsection{Pretraining and online learning}\label{sec:agent-pretrain}
 Before deployment the network is pretrained on the demonstrations of \cref{sec:expert-demo} with the DQfD loss~\cite{hester2018}:
