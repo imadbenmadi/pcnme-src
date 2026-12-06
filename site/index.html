@@ -164,6 +164,7 @@
       <a href="#results">Results</a>
       <a href="#watch">Watch the runs</a>
       <a href="#explained">Explained</a>
+      <a href="explain/rl/pcnme-rl-explained.html">RL</a>
       <a href="#paper">Paper &amp; data</a>
     </nav>
     <div class="spacer"></div>
@@ -229,7 +230,7 @@
   <div class="wrap">
     <div class="eyebrow">The idea</div>
     <h2>Let the optimiser teach the agent before it goes live</h2>
-    <p class="intro">The slow optimiser works offline, in a simulator, where time is free. The fast agent learns from its plans
+    <p class="intro">The optimiser runs offline, in a simulator, where no deadline limits its computing time. The agent learns from its plans
       and then makes every real decision. A fixed rule and masks keep both away from options that cannot work.</p>
     <div class="two">
       <figure class="frame"><img src="img/overview.png" alt="PCNME overview: NSGA-II plans offline, the agent is pretrained on them, then decides online in every fog zone">
@@ -284,7 +285,7 @@
       </div>
     </div>
     <figure class="frame" style="margin-top:28px"><img src="img/training.png" alt="Training curves: pretrained PCNME starts high, the network from scratch starts low">
-      <figcaption>Training curves. The pretrained agent starts where the one from scratch is after many episodes.</figcaption></figure>
+      <figcaption>Training curves. The pretrained agent starts above the level that the same network trained from scratch reaches after one million decisions.</figcaption></figure>
   </div>
 </section>
 
@@ -317,7 +318,7 @@
       </a>
     </div>
     <figure class="frame" style="margin-top:28px"><img src="img/viewer-zone-panel.png" alt="The viewer's details panel for zone z1: the agent's decisions, its rewards and its tasks">
-      <figcaption>Click a zone: its agent's 2 874 decisions in this run, where they went, the reward over time, and how its tasks ended.</figcaption></figure>
+      <figcaption>Zone z1 of the PCNME run after 25 seconds: its agent's 2 874 decisions so far, where they went, the reward over time, and how its tasks ended.</figcaption></figure>
   </div>
 </section>
 
@@ -361,6 +362,10 @@
         <span class="i"><svg viewBox="0 0 28 28"><path d="M7 3h10l5 5v17H7z"/><path d="M17 3v5h5M10 14h9M10 18h9M10 22h6"/></svg></span>
         <span><h3>8 · Every window, in a table</h3><p>Seed, tasks, front size, knee weight, demonstrations and time (PDF).</p></span>
         <span class="go">→</span></a>
+      <a class="ex first" href="explain/rl/pcnme-rl-explained.html">
+        <span class="i"><svg viewBox="0 0 28 28"><circle cx="14" cy="6" r="3"/><circle cx="6" cy="20" r="3"/><circle cx="22" cy="20" r="3"/><path d="M12 8.5 7.5 17.5M16 8.5l4.5 9M9 20h10"/></svg></span>
+        <span><h3>9 · The learner: reinforcement learning</h3><p>From the NSGA-II plans to a deciding agent: the 48 inputs, the D3QN, the reward with w*, the demonstrations, DQfD pretraining, online learning and the real cold-start curves.</p></span>
+        <span class="go">→</span></a>
     </div>
   </div>
 </section>
@@ -392,7 +397,7 @@
   <div class="wrap">
     <div class="eyebrow">Open access</div>
     <h2>Paper, data and code</h2>
-    <p class="intro">Every number on this page comes from the published result files, and every file can be rebuilt from the code, the config and the seeds.</p>
+    <p class="intro">Every number on this page comes from the published configuration and result files, and every file can be rebuilt from the code, the config and the seeds.</p>
     <div class="links3">
       <div class="res-card"><span class="tag">PAPER · DRAFT, DECEMBER 2026</span><h3>The paper</h3>
         <p>The method, the experiments and every result, with the figures generated from the result files. Not yet peer reviewed.</p>
