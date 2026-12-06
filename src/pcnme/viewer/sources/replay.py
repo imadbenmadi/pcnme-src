@@ -1,4 +1,4 @@
-"""The replay source: finished runs read from their logs (final-design 16.3, METRICS.md; viewer/README.md).
+"""The replay source: finished runs read from their logs (system-design 16.3, METRICS.md; viewer/README.md).
 
 `ParquetSource` lists and loads the fast-mode and testbed run directories of one map
 (data/<map>/results/runs/<run_id>/, data/<map>/testbed/results/<run_id>/).
@@ -218,8 +218,8 @@ ATTEMPT_TIMES = {"send": "t_send_s", "arrive": "t_at_executor_s", "start": "t_st
 def anchor_offsets(t: dict[str, list[Any]], a: dict[str, list[Any]]) -> dict[str, float]:
     """Per anchor zone: its clock minus the cars' clocks, for display. On the testbed a task's creation time
     is its car's clock and its attempts' times are its anchor's (each container's clock starts with it; the
-    metrics use durations only, final-design 5.4). The median over the anchor's tasks of first send - upload -
-    created."""
+    metrics use durations only, system-design 5.4). The median over the anchor's tasks of first send -
+    upload - created."""
     import statistics
 
     first: dict[str, tuple[int, float]] = {}

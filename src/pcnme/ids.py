@@ -1,4 +1,4 @@
-"""Identifiers: task ids, attempt keys, snapshot versions (final-design 5.5).
+"""Identifiers: task ids, attempt keys, snapshot versions (system-design 5.5).
 
 No central id database: every id is built from parts that are already unique, so no message or shared store is
 needed and fast mode stays reproducible (no random UUIDs). In fast mode every epoch is 0.

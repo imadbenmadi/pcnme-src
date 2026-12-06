@@ -1,4 +1,4 @@
-"""Two pipes in series: a zone's backhaul pipe, then the shared WAN pipe (PLAN M1.3; final-design 4.1)."""
+"""Two pipes in series: a zone's backhaul pipe, then the shared WAN pipe (PLAN M1.3; system-design 4.1)."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def test_both_pipes_busy_by_hand(bw: tuple[float, float]) -> None:
     assert frame.wan_entry == pytest.approx(entry, rel=1e-12)
     assert frame.w_wan == pytest.approx(w_wan, rel=1e-12)
     assert frame.push_wan == pytest.approx(push, rel=1e-12)
-    # final-design 4.1: T = W_bh + δ_bh + W_WAN + S / B_WAN + δ_WAN
+    # system-design 4.1: T = W_bh + δ_bh + W_WAN + S / B_WAN + δ_WAN
     assert frame.duration == pytest.approx(w_bh + 0.003 + w_wan + push + 0.060, rel=1e-12)
     assert frame.delivery == pytest.approx(0.0005 + frame.duration, rel=1e-12)
     assert w_wan == pytest.approx(0.13585, abs=1e-5)  # the clip holds the narrow WAN for about 136 ms

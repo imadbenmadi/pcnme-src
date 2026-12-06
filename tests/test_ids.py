@@ -1,4 +1,4 @@
-"""Identifiers (PLAN M2.1; final-design 5.5)."""
+"""Identifiers (PLAN M2.1; system-design 5.5)."""
 
 from __future__ import annotations
 

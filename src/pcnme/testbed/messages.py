@@ -1,4 +1,4 @@
-"""Testbed-only payloads (final-design 5.3 POST /tasks, car -> its serving zone): the car's upload carries
+"""Testbed-only payloads (system-design 5.3 POST /tasks, car -> its serving zone): the car's upload carries
 T^bud_car and R_car with the task (15.3: the radio pipe runs in software at the zone's intake)."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Calibrate the dev map once (final-design 16.2, 18; QUESTIONS Q29, Q30; tag C).
+"""Calibrate the dev map once (system-design 16.2, 18; QUESTIONS Q29, Q30; tag C).
 
 Prints, per mobility, the share of task creations with coverage (and z1's share), from a positions-only run
 of the smallest fleet. The values go into config/default.yaml under cars.calibrated.

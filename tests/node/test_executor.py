@@ -1,4 +1,4 @@
-"""Executor: slots, queues, slot-type choice, refusals (PLAN M1.5; final-design 8.1-8.3, 8.5, 6C, 12.2).
+"""Executor: slots, queues, slot-type choice, refusals (PLAN M1.5; system-design 8.1-8.3, 8.5, 6C, 12.2).
 
 An F-GPU node from the config: c_GPU = 2, c_CPU = 2, n^max_GPU = 32, n^max_CPU = 16, n_res = 4. Run times are
 the placeholder means (deterministic), so every number below is computed by hand.
@@ -149,7 +149,7 @@ def test_one_task_per_slot_and_runs_take_their_drawn_time(make_node: Callable[..
 
 
 def test_the_finish_report_carries_the_execution_energy(make_node: Callable[..., Node]) -> None:
-    # final-design 12.2: E_exec = PUE_fog x P̄ x T^run = 1.5 x 25 W x 8 ms = 0.3 J on the F-GPU GPU slot.
+    # system-design 12.2: E_exec = PUE_fog x P̄ x T^run = 1.5 x 25 W x 8 ms = 0.3 J on the F-GPU GPU slot.
     node = make_node()
     node.submit("T1", LONG)
     node.run(1.0)

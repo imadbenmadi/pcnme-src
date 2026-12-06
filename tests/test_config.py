@@ -1,4 +1,4 @@
-"""Config loader and derived values (PLAN M0.2; final-design 18).
+"""Config loader and derived values (PLAN M0.2; system-design 18).
 
 Expected values are computed by hand from the numbers in config/default.yaml, written out in full so a
 reader can check them, and cross-checked against the output of tools/calc_defaults.py.
@@ -113,7 +113,7 @@ def test_loading_twice_gives_equal_configs(default_config_path: Path) -> None:
 
 
 def test_mean_gpu_run_of_the_whole_mix(cfg: Config) -> None:
-    # final-design 16.2 (whole mix, boulders included: QUESTIONS Q1)
+    # system-design 16.2 (whole mix, boulders included: QUESTIONS Q1)
     assert cfg.derived.mean_gpu_run == pytest.approx(MEAN_GPU_RUN, rel=1e-12)
     assert cfg.derived.mean_gpu_run == pytest.approx(0.02424, rel=1e-12)
 
@@ -129,13 +129,13 @@ def test_active_zones_leave_out_the_joining_zone(cfg: Config) -> None:
 
 
 def test_b_wan(cfg: Config) -> None:
-    # final-design 18 (Links): cloud-eligible bits per second at S2 / 0.9
+    # system-design 18 (Links): cloud-eligible bits per second at S2 / 0.9
     assert cfg.derived.b_wan == pytest.approx(B_WAN, rel=1e-12)
     assert cfg.derived.b_wan == pytest.approx(515e6, rel=1e-3)
 
 
 def test_t2_tight_deadline_is_1_1_times_e_strong(cfg: Config) -> None:
-    # final-design 18 (Workload): 1.1 x mean run on the strongest fog class, fastest slot type (720 ms)
+    # system-design 18 (Workload): 1.1 x mean run on the strongest fog class, fastest slot type (720 ms)
     assert cfg.task_types["T2"].deadline["tight"] == pytest.approx(1.1 * 0.720, rel=1e-12)
     assert cfg.task_types["T2"].deadline["tight"] == pytest.approx(0.792, rel=1e-12)
 
@@ -147,7 +147,7 @@ def test_e_strong_is_the_fastest_slot_on_the_strongest_class(cfg: Config) -> Non
 
 
 def test_only_t2_with_tight_deadlines_is_a_boulder(cfg: Config) -> None:
-    # final-design 7.1: boulder iff T_run_strong >= alpha x D; 0.720 >= 0.8 x 0.792 = 0.634
+    # system-design 7.1: boulder iff T_run_strong >= alpha x D; 0.720 >= 0.8 x 0.792 = 0.634
     boulders = {(t, mode) for t in cfg.task_types for mode in ("loose", "tight") if cfg.is_boulder(t, mode)}
     assert boulders == {("T2", "tight")}
 
@@ -160,7 +160,7 @@ def test_boulder_rule_uses_alpha(raw: dict[str, Any]) -> None:
 
 
 def test_boulder_rule_is_inclusive(raw: dict[str, Any]) -> None:
-    # final-design 7.1 uses >=: T_run_strong exactly alpha x D is a boulder (T1: 0.008 = 0.8 x 0.010).
+    # system-design 7.1 uses >=: T_run_strong exactly alpha x D is a boulder (T1: 0.008 = 0.8 x 0.010).
     cfg = edited(raw, assign("task_types.T1.deadline.tight", 0.010))
     assert cfg.is_boulder("T1", "tight")
 
@@ -174,7 +174,7 @@ def test_l_max_equals_d(cfg: Config) -> None:
     ("scenario", "rho"), [("S1", 0.5), ("S2", 0.9), ("S3", 1.5), ("S4", 0.9), ("S5", 0.9), ("S6", 0.9)]
 )
 def test_arrival_rates(cfg: Config, scenario: str, rho: float) -> None:
-    # final-design 18 (Workload): lambda_car = rho_fog x c_GPU / (mean GPU run x cars per zone).
+    # system-design 18 (Workload): lambda_car = rho_fog x c_GPU / (mean GPU run x cars per zone).
     # S4-S6 keep S2's rate (Q1).
     per_zone = rho * ZONE_CAPACITY
     assert cfg.derived.arrival_rate_per_zone[scenario] == pytest.approx(per_zone, rel=1e-12)
@@ -183,7 +183,7 @@ def test_arrival_rates(cfg: Config, scenario: str, rho: float) -> None:
 
 
 def test_arrival_rates_match_the_design_numbers(cfg: Config) -> None:
-    # final-design 18: S2 = 74 tasks/s per zone, 1.5 per car at 200 cars, 0.3 at 1 000
+    # system-design 18: S2 = 74 tasks/s per zone, 1.5 per car at 200 cars, 0.3 at 1 000
     assert round(cfg.derived.arrival_rate_per_zone["S2"]) == 74
     assert round(cfg.arrival_rate_per_car("S2", 200), 1) == 1.5
     assert round(cfg.arrival_rate_per_car("S2", 1000), 1) == 0.3
@@ -200,7 +200,7 @@ def test_arrival_rate_per_car_rejects_bad_arguments(cfg: Config) -> None:
     ("scenario", "ti"), [("S1", 0.5), ("S2", 0.9), ("S3", 1.5), ("S4", 0.9), ("S5", 0.9), ("S6", 0.9)]
 )
 def test_ti_wan_equals_rho_fog(cfg: Config, scenario: str, ti: float) -> None:
-    # final-design 16.2: one B_WAN gives TI_WAN = rho_fog. In S4-S6 T2 is a boulder but also soft, so the
+    # system-design 16.2: one B_WAN gives TI_WAN = rho_fog. In S4-S6 T2 is a boulder but also soft, so the
     # cloud-eligible bits (soft tasks and boulders) are the same.
     assert cfg.derived.ti_wan[scenario] == pytest.approx(ti, rel=1e-12)
 
@@ -219,7 +219,7 @@ def test_cloud_eligible_bits_include_hard_boulders(raw: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize("task", ["T1", "T3", "T4", "T2"])
 def test_e_ref(cfg: Config, task: str) -> None:
-    # final-design 12.3: PUE_fog x P̄ x T on the reference class's fastest slot + E_ret here
+    # system-design 12.3: PUE_fog x P̄ x T on the reference class's fastest slot + E_ret here
     assert cfg.derived.e_ref[task] == pytest.approx(E_REF[task], rel=1e-12)
 
 
@@ -233,13 +233,13 @@ def test_e_ref_rounded_as_in_the_design(cfg: Config) -> None:
 
 
 def test_e_bar(cfg: Config) -> None:
-    # final-design 12.3: largest E_k / E_ref over every type and option, p95 run times (18: about 11.7)
+    # system-design 12.3: largest E_k / E_ref over every type and option, p95 run times (18: about 11.7)
     assert cfg.derived.c_en_max == pytest.approx(E_BAR, rel=1e-12)
     assert round(cfg.derived.c_en_max, 2) == 11.70
 
 
 def test_network_energy_per_bit_and_pue(cfg: Config) -> None:
-    # final-design 18 (Energy): e_bh and e_wan x PUE 1.5; e_down not (QUESTIONS Q3)
+    # system-design 18 (Energy): e_bh and e_wan x PUE 1.5; e_down not (QUESTIONS Q3)
     assert cfg.energy.e_bh == pytest.approx(E_BH, rel=1e-12)
     assert cfg.energy.e_wan == pytest.approx(E_WAN, rel=1e-12)
     assert cfg.energy.e_down == pytest.approx(E_DOWN, rel=1e-12)
@@ -480,7 +480,7 @@ def test_the_knee_weight_is_read_from_the_config(cfg: Config) -> None:
     assert cfg.reward.w == 0.0788
 
 
-# --- one dynamic power per time-table row (final-design 12.2, 14.4; Q52 c) ---------------------------------
+# --- one dynamic power per time-table row (system-design 12.2, 14.4; Q52 c) ---------------------------------
 
 
 def test_a_measured_row_carries_its_own_power_energy_per_run_over_mean(raw: dict[str, Any]) -> None:
@@ -518,7 +518,7 @@ def test_energy_needs_a_positive_number(raw: dict[str, Any]) -> None:
         edited(raw, edit)
 
 
-# --- the testbed runner (PLAN M9.3; final-design 15.4, 15.7) ---------------------------------------------
+# --- the testbed runner (PLAN M9.3; system-design 15.4, 15.7) ---------------------------------------------
 
 
 def test_the_testbed_section_has_a_drain_and_scheduled_events(raw: dict[str, Any]) -> None:

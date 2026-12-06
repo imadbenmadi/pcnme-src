@@ -1,5 +1,5 @@
-"""DQfD pretraining on the demonstrations (final-design 13.5, 18 Pretraining row; PLAN M6.4). THIS TOUCHES THE
-AGENT.
+"""DQfD pretraining on the demonstrations (system-design 13.5, 18 Pretraining row; PLAN M6.4). THIS TOUCHES
+THE AGENT.
 
 One global network learns from the demonstrations with the DQfD loss (agent/losses.py) and prioritized replay
 (agent/replay.py): every demonstration transition goes into the expert part, never overwritten (the margin

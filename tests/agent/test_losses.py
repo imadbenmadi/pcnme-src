@@ -1,4 +1,4 @@
-"""The n-step samples and the DQfD loss (PLAN M6.2, M6 acceptance; final-design 11.3.6-11.3.7, 13.5; Q36).
+"""The n-step samples and the DQfD loss (PLAN M6.2, M6 acceptance; system-design 11.3.6-11.3.7, 13.5; Q36).
 
 A stub network whose Q-values are the first 6 inputs makes every target computable by hand. γ = 0.9 per
 τ = 100 ms (18).

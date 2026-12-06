@@ -1,4 +1,4 @@
-"""Discrete-event clock for fast mode (final-design 15.2; PLAN M1.1).
+"""Discrete-event clock for fast mode (system-design 15.2; PLAN M1.1).
 
 One event queue and a simulated time; nothing ever waits on a real clock. Events run in time order, and
 events at the same time in the order they were scheduled (a sequence number), so a run is deterministic.

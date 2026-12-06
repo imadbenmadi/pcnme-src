@@ -1,4 +1,4 @@
-"""The fast-mode bus: an in-process topic table with the modelled broker delay (final-design 5.1, 5.2, 9.6,
+"""The fast-mode bus: an in-process topic table with the modelled broker delay (system-design 5.1, 5.2, 9.6,
 15.2).
 
 One broker (the EMQX cluster at the metro edge). A message published at t reaches the broker after the

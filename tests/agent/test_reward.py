@@ -1,4 +1,4 @@
-"""Rewards, one per attempt (PLAN M4.2; final-design 11.4, 12.5, 13.2, 11.3.3; QUESTIONS Q32).
+"""Rewards, one per attempt (PLAN M4.2; system-design 11.4, 12.5, 13.2, 11.3.3; QUESTIONS Q32).
 
 By hand with the config's r_ok = 1, w3 = 1, C_drop = 5 and C^en_max = 11.697, and w pinned to 0.5 (the
 config's w is M5's w*, which the full NSGA-II runs will change). Scripted two zones

@@ -1,1 +1,1 @@
-"""Scenario runner, seeds, ablations and sweeps (final-design 16)."""
+"""Scenario runner, seeds, ablations and sweeps (system-design 16)."""

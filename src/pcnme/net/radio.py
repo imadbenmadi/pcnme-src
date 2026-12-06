@@ -1,4 +1,4 @@
-"""The radio uplink of a zone (final-design 4.2, 18; CHANGES C1).
+"""The radio uplink of a zone (system-design 4.2, 18; CHANGES C1).
 
 A car's rate is the Shannon rate at its distance with free-space path loss (the VFC model, noise in correct
 units, C1): R = B log2(1 + P G_t G_r (lambda / (4 pi d))^2 / (N0 B)), lambda = c / f. One uplink per zone,

@@ -1,4 +1,4 @@
-"""Demonstrations from NSGA-II plans (final-design 13.4; PLAN M5.4). THIS TOUCHES THE AGENT: these are its
+"""Demonstrations from NSGA-II plans (system-design 13.4; PLAN M5.4). THIS TOUCHES THE AGENT: these are its
 pretraining data (13.5).
 
 A plan is replayed in fast mode with the agent's input builder on (13.4.1-13.4.2): the real simulator, so s

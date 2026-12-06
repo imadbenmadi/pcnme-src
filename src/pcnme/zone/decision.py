@@ -1,4 +1,4 @@
-"""What a placement decision sees and returns (final-design 6B, 7.2, 7.3, 11.2).
+"""What a placement decision sees and returns (system-design 6B, 7.2, 7.3, 11.2).
 
 The anchor builds the context, the masks turn it into one view per option (zone/masks.py), and a placement
 method (Greedy, Random, later the agent) picks one unmasked option, or None when every option is masked.

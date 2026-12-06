@@ -1,4 +1,4 @@
-"""The time table a node runs from, and run-time draws (final-design 14.4, 12.2, 18; CHANGES C3).
+"""The time table a node runs from, and run-time draws (system-design 14.4, 12.2, 18; CHANGES C3).
 
 One row per (task type, hardware class, slot type): the mean run T̄^run, T^run,lo = p5 and T^run,hi = p95, the
 longest step (T_abort, 8.6) and the mean dynamic energy per run. A missing row means the task cannot run

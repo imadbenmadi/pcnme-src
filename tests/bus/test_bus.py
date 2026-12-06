@@ -1,4 +1,4 @@
-"""The fast-mode bus and calls (PLAN M3.1; final-design 5.1-5.3, 9.5, 9.6, 15.2; QUESTIONS Q19)."""
+"""The fast-mode bus and calls (PLAN M3.1; system-design 5.1-5.3, 9.5, 9.6, 15.2; QUESTIONS Q19)."""
 
 from __future__ import annotations
 

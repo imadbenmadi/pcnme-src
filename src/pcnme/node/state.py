@@ -1,4 +1,4 @@
-"""What a node publishes per slot type, and the wait estimate (final-design 8.5; CHANGES C4).
+"""What a node publishes per slot type, and the wait estimate (system-design 8.5; CHANGES C4).
 
 Per slot type with c_q > 0 a node publishes c_q, n^max_q, n_q^hard, n_q^soft, Ω_q^hard and Ω_q^soft (the mean
 run times of the queued tasks), the remaining time T^rem_q,j of each of its c_q slots (0 when free) and

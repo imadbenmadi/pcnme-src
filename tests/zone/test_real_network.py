@@ -1,4 +1,4 @@
-"""The zone on a real network (QUESTIONS Q53; final-design 4.3, 9.3, CHANGES C7; PLAN M9.1 step 6).
+"""The zone on a real network (QUESTIONS Q53; system-design 4.3, 9.3, CHANGES C7; PLAN M9.1 step 6).
 
 netem gives the real delays, so a zone with real-network calls sends every request now, with no modelled
 pipe delay; the upload timeout starts when the request body has been written (on_sent). The own backhaul

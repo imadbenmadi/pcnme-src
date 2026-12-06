@@ -1,4 +1,4 @@
-"""The network and the masked argmax (PLAN M6.1; final-design 11.2, 11.3.7, 18)."""
+"""The network and the masked argmax (PLAN M6.1; system-design 11.2, 11.3.7, 18)."""
 
 from __future__ import annotations
 

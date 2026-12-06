@@ -48,7 +48,7 @@ testbed = [
   "minio>=7.2",
 ]
 maps = [
-  "eclipse-sumo>=1.20",   # SUMO tools to export LuST FCD traces (final-design 16.2)
+  "eclipse-sumo>=1.20",   # SUMO tools to export LuST FCD traces (system-design 16.2)
 ]
 all = ["pcnme[dev,ml,nsga,analysis,testbed,maps]"]
 

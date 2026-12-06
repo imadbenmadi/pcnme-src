@@ -1,4 +1,4 @@
-"""VFC PPO (PLAN M7; final-design 16.1, 18: clip 0.2, lr 3e-4, GAE 0.95, 10 epochs, minibatch 64)."""
+"""VFC PPO (PLAN M7; system-design 16.1, 18: clip 0.2, lr 3e-4, GAE 0.95, 10 epochs, minibatch 64)."""
 
 from __future__ import annotations
 

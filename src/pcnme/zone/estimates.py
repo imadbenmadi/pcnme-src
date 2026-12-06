@@ -1,4 +1,4 @@
-"""The anchor's path estimates (final-design 4.3; QUESTIONS Q16).
+"""The anchor's path estimates (system-design 4.3; QUESTIONS Q16).
 
 Bandwidths and mean delays are configuration; only pipe waits change (4.3):
 

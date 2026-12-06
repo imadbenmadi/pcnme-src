@@ -1,4 +1,4 @@
-"""Which task a free slot takes (PLAN M1.6; final-design 8.4; QUESTIONS Q10, Q11).
+"""Which task a free slot takes (PLAN M1.6; system-design 8.4; QUESTIONS Q10, Q11).
 
 One test or more per rule of 8.4. Most use a small node with explicit rows, because with run times equal to
 their means a hard task is never skipped: the hard estimate already counts every queued hard task (8.5, safe

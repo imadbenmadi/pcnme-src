@@ -1,4 +1,4 @@
-"""FedAvg rounds (PLAN M8.1; final-design 13.7, 4.2, 5.2; QUESTIONS Q50)."""
+"""FedAvg rounds (PLAN M8.1; system-design 13.7, 4.2, 5.2; QUESTIONS Q50)."""
 
 from __future__ import annotations
 

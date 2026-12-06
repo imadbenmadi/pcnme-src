@@ -1,4 +1,4 @@
-"""The agent's network (final-design 11.2, 11.3.7, 18 RL rows; PLAN M6.1). THIS TOUCHES THE AGENT.
+"""The agent's network (system-design 11.2, 11.3.7, 18 RL rows; PLAN M6.1). THIS TOUCHES THE AGENT.
 
 48 inputs -> 256 -> 256 -> dueling heads (V: 1, A: 6), Q(s, a) = V(s) + A(s, a) - mean_a A(s, a) (Wang et
 al.'s mean form). The agent takes the highest unmasked Q (11.2); the double-DQN target uses only the actions

@@ -1,4 +1,4 @@
-"""M7 acceptance tests (PLAN M7; final-design 16.1, 16.3, 16.4).
+"""M7 acceptance tests (PLAN M7; system-design 16.1, 16.3, 16.4).
 
 - Every method runs S1 for a short episode on 2 evaluation seeds and keeps the M3 and M4 invariants: every
   task closes once or is given up by its car; every decision has 48 inputs in their ranges, its action was

@@ -1,4 +1,4 @@
-"""Layout and neighbours (PLAN M3.2; final-design 7.5, 18 Layout)."""
+"""Layout and neighbours (PLAN M3.2; system-design 7.5, 18 Layout)."""
 
 from __future__ import annotations
 

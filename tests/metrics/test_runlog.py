@@ -1,4 +1,4 @@
-"""The run's logs (PLAN M3.10; final-design 16.3; docs/METRICS.md; QUESTIONS Q28)."""
+"""The run's logs (PLAN M3.10; system-design 16.3; docs/METRICS.md; QUESTIONS Q28)."""
 
 from __future__ import annotations
 

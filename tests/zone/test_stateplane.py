@@ -1,4 +1,4 @@
-"""The zone state plane (PLAN M3.3; final-design 4.3, 5.2, 5.4, 5.5, 9.2; QUESTIONS Q20)."""
+"""The zone state plane (PLAN M3.3; system-design 4.3, 5.2, 5.4, 5.5, 9.2; QUESTIONS Q20)."""
 
 from __future__ import annotations
 

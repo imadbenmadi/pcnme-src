@@ -1,4 +1,4 @@
-"""M1 acceptance tests (PLAN M1; final-design 8.7, 16.5).
+"""M1 acceptance tests (PLAN M1; system-design 8.7, 16.5).
 
 - M/M/1 at rho 0.5 and 0.8 and M/M/c with c = 2 and 4 against Erlang C, within 3 %, on the real executor
   (one slot type, one class, FIFO order, Poisson arrivals, exponential run times). Tolerance checked as a

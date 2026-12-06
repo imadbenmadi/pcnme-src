@@ -1,4 +1,4 @@
-"""The expert data online (final-design 16.4: kept with priorities, shrinking share + fading margin, cleared
+"""The expert data online (system-design 16.4: kept with priorities, shrinking share + fading margin, cleared
 after pretraining; Hester et al., Zhang et al.) and pretraining only. THIS TOUCHES THE AGENT."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""NSGA-II windows and their evaluation (PLAN M5.1; final-design 13.2, 13.4.3, 16.3; QUESTIONS Q37).
+"""NSGA-II windows and their evaluation (PLAN M5.1; system-design 13.2, 13.4.3, 16.3; QUESTIONS Q37).
 
 A short window keeps the tests fast: T_warmup 1 s, T_win 0.3 s, S2 with 40 cars (the per-zone load is the
 scenario's: λ_car scales with the fleet, 18).

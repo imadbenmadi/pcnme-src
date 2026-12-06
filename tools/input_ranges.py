@@ -1,4 +1,4 @@
-"""The 48 inputs over every decision of Greedy runs (PLAN M4 acceptance; final-design 11.1).
+"""The 48 inputs over every decision of Greedy runs (PLAN M4 acceptance; system-design 11.1).
 
 Per input: min, mean and max over all decisions, the share of decisions where it is 0 and where it is at its
 cap, and a flag when it is always 0 or always at its cap. Default: S2, 60 s, training seeds 2000-2002.

@@ -1,4 +1,4 @@
-"""Time table and run-time draws (PLAN M1.4; final-design 14.4, 12.2, 18; CHANGES C3; QUESTIONS Q7)."""
+"""Time table and run-time draws (PLAN M1.4; system-design 14.4, 12.2, 18; CHANGES C3; QUESTIONS Q7)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from pcnme.node.timetable import Deterministic, Exponential, RunTimeTable, deter
 from pcnme.sim.quantize import to_ns
 from pcnme.sim.rng import RandomStreams
 
-TASK = ("c03-047", 0, 1187)  # task_id = (car_id, epoch, seq), final-design 5.5
+TASK = ("c03-047", 0, 1187)  # task_id = (car_id, epoch, seq), system-design 5.5
 
 
 @pytest.fixture(scope="module")

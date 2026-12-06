@@ -1,4 +1,4 @@
-"""The TOF-Broker, the fixed first filter at the zone entry (final-design 7.1).
+"""The TOF-Broker, the fixed first filter at the zone entry (system-design 7.1).
 
 1. Boulder iff T̄^run_strong >= α_TOF · D (the mean run on the strongest fog class's fastest slot type).
 2. A boulder goes to the cloud, never to a fog queue.

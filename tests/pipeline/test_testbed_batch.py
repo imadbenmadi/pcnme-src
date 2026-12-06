@@ -1,5 +1,5 @@
 """run_testbed.py's batch (src/pcnme/pipeline/testbed.py): what is left to run, and the fast-mode vs testbed
-gap table (PLAN M9.4; final-design 16.3)."""
+gap table (PLAN M9.4; system-design 16.3)."""
 
 from __future__ import annotations
 

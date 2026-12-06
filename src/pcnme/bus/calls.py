@@ -1,4 +1,4 @@
-"""Direct calls in fast mode: the HTTP calls of final-design 5.3 (POST, GET, DELETE /tasks) (15.2).
+"""Direct calls in fast mode: the HTTP calls of system-design 5.3 (POST, GET, DELETE /tasks) (15.2).
 
 "Direct call on the target object after the modelled transfer time": the caller works out when its request
 arrives (an input pays its pipes, 4.1; a GET or DELETE carries no bulk data, so only the link delay), the

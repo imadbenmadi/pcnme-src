@@ -1,4 +1,4 @@
-"""The mobility predictor (PLAN M3.9; final-design 10.2, C3, C8; QUESTIONS Q27). Hand calculations."""
+"""The mobility predictor (PLAN M3.9; system-design 10.2, C3, C8; QUESTIONS Q27). Hand calculations."""
 
 from __future__ import annotations
 

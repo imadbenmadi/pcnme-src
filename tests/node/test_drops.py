@@ -1,4 +1,4 @@
-"""Drops, aborts, cancels and T_keep (PLAN M1.7; final-design 8.6, 9.4, 5.5, 12.2, 12.5).
+"""Drops, aborts, cancels and T_keep (PLAN M1.7; system-design 8.6, 9.4, 5.5, 12.2, 12.5).
 
 One test or more per row of the 8.6 table, on the executor's side:
 

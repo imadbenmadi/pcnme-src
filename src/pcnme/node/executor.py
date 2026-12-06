@@ -1,4 +1,4 @@
-"""The executor of one node: slots, queues, slot-type choice and runs (final-design 8.1-8.5, 6C, 12.2).
+"""The executor of one node: slots, queues, slot-type choice and runs (system-design 8.1-8.5, 6C, 12.2).
 
 Every node, fog or cloud, runs this same executor. A node has c_GPU GPU slots and c_CPU CPU slots; one task
 holds one slot for its whole run (8.1). There is one queue per slot type, ordered hard before soft, earliest
@@ -30,7 +30,7 @@ class TaskRequest:
     key: AttemptKey
     task_type: str
     cls: TaskClass
-    l_max: float  # how late a soft task may still be delivered (= D, final-design 2)
+    l_max: float  # how late a soft task may still be delivered (= D, system-design 2)
     budget: float  # T^bud_k; the executor sets d_k = arrival + T^bud_k
 
 

@@ -1,4 +1,4 @@
-"""The car container (PLAN M9.1 step 6; final-design 15.3, 15.4): a share of the fleet, simulated with the
+"""The car container (PLAN M9.1 step 6; system-design 15.3, 15.4): a share of the fleet, simulated with the
 fast-mode code (Car, mobility, zone choice with hysteresis), talking HTTP over radio_net to the zones.
 
 Per GPS period (10, C13): move, choose the zone; on a change, cut the open uploads to the old zone (DELETE

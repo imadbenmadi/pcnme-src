@@ -1,4 +1,4 @@
-"""Placement to neighbours and the cloud, refusals and the one re-decision (PLAN M3.5; final-design 6C, 9.1,
+"""Placement to neighbours and the cloud, refusals and the one re-decision (PLAN M3.5; system-design 6C, 9.1,
 9.2, 12.5; QUESTIONS Q22). Every delay at its mean and every run at its mean, so the numbers are by hand."""
 
 from __future__ import annotations

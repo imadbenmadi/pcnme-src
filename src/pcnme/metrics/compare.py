@@ -1,4 +1,4 @@
-"""Comparisons from summary.csv rows (final-design 16.3; PLAN T3c).
+"""Comparisons from summary.csv rows (system-design 16.3; PLAN T3c).
 
     paired.csv / .md      PCNME vs each baseline per scenario and metric: the mean paired difference over
                           the seeds both ran, the paired Student t statistic and its two-sided p value

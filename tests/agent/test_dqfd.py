@@ -1,4 +1,4 @@
-"""DQfD pretraining (PLAN M6.4; final-design 13.5, 18). Synthetic demonstrations keep the tests fast: the
+"""DQfD pretraining (PLAN M6.4; system-design 13.5, 18). Synthetic demonstrations keep the tests fast: the
 expert takes action 0 when input 0 is above 0.5, else action 1, and is rewarded for it."""
 
 from __future__ import annotations

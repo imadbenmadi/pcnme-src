@@ -1,6 +1,6 @@
 # PCNME notation
 
-Approved by Imed on 15 Nov 2026. This table decides every symbol in `docs/final-design.md`, in code comments and
+Approved by Imed on 15 Nov 2026. This table decides every symbol in `docs/system-design.md`, in code comments and
 in docstrings. It replaces the symbols used up to revision 128 of the design.
 
 It changes names only. No rule, formula, number or behaviour changes.
@@ -50,7 +50,7 @@ rules), F-GPU and F-CPU (hardware classes) never appear inside an equation and k
 
 ## 2. Old → new
 
-"Sections" are the sections of `docs/final-design.md` where the symbol appears.
+"Sections" are the sections of `docs/system-design.md` where the symbol appears.
 
 ### 2.1 Run times, budgets and timers
 

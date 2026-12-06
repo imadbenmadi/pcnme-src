@@ -1,4 +1,4 @@
-"""The DQfD loss (final-design 13.5, 11.3.7; PLAN M6.2). THIS TOUCHES THE AGENT.
+"""The DQfD loss (system-design 13.5, 11.3.7; PLAN M6.2). THIS TOUCHES THE AGENT.
 
     loss = J_DQ + λ1 J_n + λ2 J_E + λ3 L2
 

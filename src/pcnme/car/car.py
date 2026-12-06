@@ -1,4 +1,4 @@
-"""The car app: creates tasks, keeps its latency clock, keeps the first result, confirms (final-design
+"""The car app: creates tasks, keeps its latency clock, keeps the first result, confirms (system-design
 6A, 9.5, 14.1-14.3, 18).
 
 A car creates tasks at its arrival rate λ_car (18; Poisson, QUESTIONS Q12), from the run's fleet size, each

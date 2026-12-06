@@ -1,4 +1,4 @@
-"""TOF-Broker and the path estimates (PLAN M2.5; final-design 7.1, 4.3, 16.2; QUESTIONS Q16)."""
+"""TOF-Broker and the path estimates (PLAN M2.5; system-design 7.1, 4.3, 16.2; QUESTIONS Q16)."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def test_t_ret_is_the_mean_delays_down_to_the_car(est: PathEstimates) -> None:
 
 
 def test_a_t1_cloud_round_trip_is_about_140_ms(cfg: Config, est: PathEstimates) -> None:
-    # final-design 16.2: "T1: about 140 ms mean round trip against D = 100 ms": 67.83 + 4 (cloud GPU) + 69.5.
+    # system-design 16.2: "T1: about 140 ms mean round trip against D = 100 ms": 67.83 + 4 (cloud GPU) + 69.5.
     rt = est.t_in_cloud(1.2e6, 0.0) + est.e_cloud("T1") + est.t_ret_cloud()
     assert rt == pytest.approx(0.1413, abs=5e-4)
 

@@ -1,4 +1,4 @@
-"""The 16.4 switches of the environment (PLAN M7; final-design 16.4, 9.2 R3; QUESTIONS Q47): no neighbours,
+"""The 16.4 switches of the environment (PLAN M7; system-design 16.4, 9.2 R3; QUESTIONS Q47): no neighbours,
 no predictor, no result forwarding, no TOF-Broker, R3 event-driven state, and the broker's message count.
 Every switch is off by default (the design itself)."""
 

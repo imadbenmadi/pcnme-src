@@ -1,4 +1,4 @@
-"""A cloud transfer: the zone's own backhaul pipe, then the WAN pipe shared by all zones (final-design 4.1).
+"""A cloud transfer: the zone's own backhaul pipe, then the WAN pipe shared by all zones (system-design 4.1).
 
     T = W_bh + δ_bh + W_WAN + S / B_WAN + δ_WAN
 
@@ -46,7 +46,7 @@ class CloudPath:
         if wan.bandwidth is None or backhaul.bandwidth is None:
             raise ValueError("both pipes of a cloud path need a fixed bandwidth")
         if wan.bandwidth > backhaul.bandwidth:
-            # final-design 4.1 and 4.2: the WAN is the narrowest pipe and sets the push time.
+            # system-design 4.1 and 4.2: the WAN is the narrowest pipe and sets the push time.
             raise ValueError(
                 f"the WAN ({wan.bandwidth:g} bit/s) must be the narrow pipe, "
                 f"not wider than the backhaul ({backhaul.bandwidth:g} bit/s)"

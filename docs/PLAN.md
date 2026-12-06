@@ -1,8 +1,8 @@
 # PCNME build plan
 
-> Symbols in this file follow the old notation (up to final-design revision 128, before 15 Nov 2026); see [docs/NOTATION.md](NOTATION.md) for the new names.
+> Symbols in this file follow the old notation (up to system-design revision 128, before 15 Nov 2026); see [docs/NOTATION.md](NOTATION.md) for the new names.
 
-Build in this order. Each milestone ends with its acceptance tests passing and Imed's review. Do not start a milestone before the previous one is approved. Section numbers refer to `docs/final-design.md`.
+Build in this order. Each milestone ends with its acceptance tests passing and Imed's review. Do not start a milestone before the previous one is approved. Section numbers refer to `docs/system-design.md`.
 
 Status legend: `[ ]` not started, `[~]` in progress, `[x]` done and approved.
 
@@ -134,7 +134,7 @@ Skeleton already in `docker/` (Dockerfile, compose with every container and netw
   4. [x] `bus/calls.py` Calls / FastCalls: the zone's POST/GET/DELETE go through `zone.calls`; `testbed/http.py` HttpCalls + `make_app` (FastAPI). Fast mode unchanged: `tests/zone/test_calls_golden.py` pins an S2 run digest.
   5. [x] `testbed/radio.py`: the Shannon pipe runs in software at the zone's intake (15.3); the car's POST /tasks carries `Upload(task, b_car, rate)` and is answered at t_rx (409 if cut, 9.7); `software_radio()` leaves the base radio delays to netem; `RemoteCar` posts results to the car container and hands its Confirm to `Zone.car_confirmed`.
   6. [x] Entry points `pcnme.testbed.{zone,car,cloud}` (+ `serve.py`), Q53 built (no modelled delays, C7 from the written body, own-backhaul bookkeeping kept); zone endpoints POST /cars, POST /gps, GET /closed, GET /status; `@pytest.mark.testbed` compose test (broker, wan-gw, cloud, 4 zones, car-1 with 20 cars): tasks close on time end to end.
-  7. [-] FedAvg + fine-tuning on the testbed: future work (QUESTIONS Q64; phase 2 is evaluated in fast mode only, final-design 13.7); the learning methods run in the containers, and the learning methods in the containers (done 5 Nov): **Q54** (proposal: Greedy for M9.2–M9.4 first; then CPU torch in the zone image).
+  7. [-] FedAvg + fine-tuning on the testbed: future work (QUESTIONS Q64; phase 2 is evaluated in fast mode only, system-design 13.7); the learning methods run in the containers, and the learning methods in the containers (done 5 Nov): **Q54** (proposal: Greedy for M9.2–M9.4 first; then CPU torch in the zone image).
 - [x] **M9.2** Verify the network (15.4 "to verify"): routing through wan-gw, netem jitter distribution and reordering, `tcp_slow_start_after_idle=0`, one shaped crossing per hop (`tests/testbed/test_network.py`, `pytest -m testbed`). Found and fixed: jitter reordering distorted WAN transfers (netem now keeps packets in order, **Q56**); a warm 1 MB upload fits 4.2's S/B + d. MinIO cannot be pinned: its public images are gone (**Q55**, proposal: bind-mounted results).
 - [x] **M9.3** Runner: per-scenario shaping, results to the bind-mounted data/ (Q55); the topology events (zone join / kill / broker restart, 15.7, Q57) are future work.
   Built (branch `m9-3-runner`): `python -m pcnme.testbed.runner --scenario S2 --seed 3000 --method greedy --seconds 60
@@ -182,7 +182,7 @@ Skeleton already in `docker/` (Dockerfile, compose with every container and netw
   Later (after Friday; fast mode, not the testbed): the 16.3 metrics still missing (next-zone acc@1, T_exit error,
   delivery success after a zone change, decisions until the on-time rate is stable, front hypervolume); they need
   small additions to the fast-mode logs, then a re-evaluation. The knee reference (16.1, Q45) is optional.
-- [x] **T5** (done 7 Nov: trained 12.2 h, evaluated; RESULTS_VFC, RUN_LOG 7 Nov. 6 Nov: Q60 applied: config and final-design 16.2/18; S6-only revision built and smoke-tested,
+- [x] **T5** (done 7 Nov: trained 12.2 h, evaluated; RESULTS_VFC, RUN_LOG 7 Nov. 6 Nov: Q60 applied: config and system-design 16.2/18; S6-only revision built and smoke-tested,
   pipeline/revision.py; the S6 training and evaluation are the user's to run, RUN_TRAINING.md) S6 (QUESTIONS Q60): if agreed, S6 with loose deadlines: rerun S6's NSGA-II windows, check w*, retrain S6 only, evaluate S6 only. Results summary for the supervisor: docs/RESULTS_VFC.md.
   The pipeline cannot do this safely yet (checked 6 Nov), so build it first:
   1. `train.py --maps vfc --scenarios S6` refuses: the config hash and the plan changed (manifest identity), and
@@ -195,7 +195,7 @@ Skeleton already in `docker/` (Dockerfile, compose with every container and netw
 - [x] **D1** (done 6 Nov; deletions listed in RUN_LOG 6 Nov) Docs cleanup (after the evaluations, before the write-up): update every .md file to match the code
   and the results (README, READ, RUN_TRAINING, CLAUDE, data/DATA, docs/PLAN, METRICS, RUN_LOG, QUESTIONS, CHANGES,
   data/calibration/cpu-power, visual/city/README, .claude/skills/*); delete the ones nothing needs any more and list
-  each deletion with its reason; check every path and command in them still works. final-design.md: content only,
+  each deletion with its reason; check every path and command in them still works. system-design.md: content only,
   no notation renames (Imed does those later).
 - [-] **T6** S6 analysis (future work, 16 Nov: S6 is reported by its tables; docs/RESULTS.md) (7 Nov finding: in S6 with loose deadlines Greedy is best, 96.9 % on time, against PCNME
   92.1 %, level with both D3QN variants). Read-only first: compare PCNME's decisions with Greedy's per anchor zone
@@ -215,7 +215,7 @@ Skeleton already in `docker/` (Dockerfile, compose with every container and netw
       written to points.lp after it); Grafana dashboards per run, zone and method (docker/grafana/);
    c. V3 live mode: the viewer's `live-testbed` source (MQTT -> server-sent events), the same CityView;
    d. done except the topology runs (Q57, future work); the testbed is reported at 40 cars.
-3. **LuST v1** (the 1.2 km crop, 4 zones, final-design 16.2): L5 traces, T3 training and evaluation, V2 the road map
+3. **LuST v1** (the 1.2 km crop, 4 zones, system-design 16.2): L5 traces, T3 training and evaluation, V2 the road map
    in the viewer, then its testbed (the car containers replay traces instead of walking the grid: new work).
 4. **One platform for both maps.** Keep one viewer, one Grafana and one testbed, with the map as a parameter
    everywhere (sources per map in the viewer, a `map` tag on every Influx point, `--maps` in the scripts),
@@ -241,7 +241,7 @@ testbed correct"). Claude owns these; an item is done only when its check passes
   drop_no_ack 88 %, Greedy fine on the same build). Then every method (Greedy, Random and the 6 learners) runs on
   the testbed at 40 cars with no drop_no_ack beyond fast mode's, and its gap to fast mode on the same seed is
   explained metric by metric (network jitter Q56, real run times), not by a bug. A test pins the fix.
-- [x] **Q2 Fast mode = the design.** (the manual section-by-section re-read is future work, 16 Nov. 15 Nov, automated part: every final-design section the code cites exists; the full suite incl. the M1-M8 acceptance tests and the pinned determinism hash passes on the final config. Not done: the section-by-section manual re-read.) Re-read every final-design section the code cites against the code (a
+- [x] **Q2 Fast mode = the design.** (the manual section-by-section re-read is future work, 16 Nov. 15 Nov, automated part: every system-design section the code cites exists; the full suite incl. the M1-M8 acceptance tests and the pinned determinism hash passes on the final config. Not done: the section-by-section manual re-read.) Re-read every system-design section the code cites against the code (a
   section-by-section review, findings to QUESTIONS/CHANGES, never silent fixes); the acceptance tests of M1-M8 and
   the determinism test (same config and seed, bit-identical logs) pass on the final config.
 - [x] **Q3 Results are reproducible.** (15 Nov: a clean checkout with the documented extras runs train.py --smoke and evaluate.py --smoke; seed 3000 of PCNME and Greedy in every scenario of both maps reproduces summary.csv bit for bit, 24/24, tools/reproduce.py, data/<map>/results/reproduce.md; the RESULTS tables are written by evaluate.py.) From a clean checkout: `train.py --smoke`, `evaluate.py --smoke` and one
@@ -264,7 +264,7 @@ testbed correct"). Claude owns these; an item is done only when its check passes
   with the new S6 and the archived tight S6 (data/vfc/_archive/S6-tight-<time>/,
   results/archive/S6-tight/). Inside the copy the archived folders keep their names (S6-tight...).
 
-## L — LuST map (Codeca et al. 2015; final-design 16.2, 18)
+## L — LuST map (Codeca et al. 2015; system-design 16.2, 18)
 
 - [x] **L1** SUMO (eclipse-sumo, the `maps` extra) and the LuST scenario in data/maps/lust/ (MIT licence).
 - [x] **L2** 1.2 x 1.2 km central crop (config maps.lust: centre 6.1319 E, 49.6116 N; the layout's area and

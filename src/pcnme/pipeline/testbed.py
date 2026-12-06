@@ -1,4 +1,4 @@
-"""run_testbed.py: every method on the Docker testbed next to its fast-mode twin (final-design 15.4,
+"""run_testbed.py: every method on the Docker testbed next to its fast-mode twin (system-design 15.4,
 16.3; PLAN M9.4).
 
 For each seed, scenario and method: one testbed run (pcnme.testbed.runner: the real containers and network,

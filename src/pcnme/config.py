@@ -1,4 +1,4 @@
-"""Config loader and derived values (final-design 18).
+"""Config loader and derived values (system-design 18).
 
 `load_config` reads `config/default.yaml` into typed, frozen dataclasses and computes the derived values of
 section 18 (tag C) the same way as `tools/calc_defaults.py`. Every key is required and every unknown key is
@@ -29,14 +29,14 @@ Mobility = Literal["low", "high"]
 
 SLOT_TYPES: tuple[SlotType, ...] = ("gpu", "cpu")
 DEADLINE_MODES: tuple[DeadlineMode, ...] = ("loose", "tight")
-CLOUD = "cloud"  # the hardware class of the cloud (final-design 3); every other class is a fog class
+CLOUD = "cloud"  # the hardware class of the cloud (system-design 3); every other class is a fog class
 
 # Unit conversions (not model numbers).
 _BITS_PER_KB = 8_000
 _J_PER_NJ = 1e-9
 _MPS_PER_KMH = 1_000 / 3_600
 
-# final-design 18 (Links): B_WAN is set from the cloud-eligible bits per second at S2.
+# system-design 18 (Links): B_WAN is set from the cloud-eligible bits per second at S2.
 _WAN_CALIBRATION_SCENARIO = "S2"
 
 K = TypeVar("K")
@@ -127,7 +127,7 @@ class _Node:
     def done(self) -> None:
         unread = [k for k in self._data if k not in self._read]
         if unread:
-            raise ConfigError(self.key(unread[0]), "unknown key (misspelled, or not in final-design 18?)")
+            raise ConfigError(self.key(unread[0]), "unknown key (misspelled, or not in system-design 18?)")
 
     def node(self, name: str) -> _Node:
         return _Node(self.raw(name), self.key(name))
@@ -160,7 +160,7 @@ class _Node:
         return value
 
     def marker(self, name: str, expected: str) -> None:
-        """A value computed by the code (tag C in final-design 18): the config must say so, nothing else."""
+        """A value computed by the code (tag C in system-design 18): the config must say so, nothing else."""
         value = self.raw(name)
         if value != expected:
             raise ConfigError(
@@ -222,7 +222,7 @@ def _db_to_linear(db: float) -> float:
 
 @dataclass(frozen=True, slots=True)
 class Layout:
-    """Zone layout (final-design 18, Layout; 7.5)."""
+    """Zone layout (system-design 18, Layout; 7.5)."""
 
     area_m: tuple[float, float]
     zone_radius_m: float
@@ -263,7 +263,7 @@ class Calibration:
 
 @dataclass(frozen=True, slots=True)
 class Grid:
-    """The dev map: the VFC grid (final-design 16.2; stand-ins for lights and stops: QUESTIONS Q24)."""
+    """The dev map: the VFC grid (system-design 16.2; stand-ins for lights and stops: QUESTIONS Q24)."""
 
     block_m: float
     complex: bool
@@ -274,7 +274,7 @@ class Grid:
 
 @dataclass(frozen=True, slots=True)
 class Radio:
-    """Radio uplink (final-design 4.2, 18; CHANGES C1). Gains are linear, noise in W/Hz."""
+    """Radio uplink (system-design 4.2, 18; CHANGES C1). Gains are linear, noise in W/Hz."""
 
     bandwidth_hz: float
     tx_power_w: float
@@ -288,7 +288,7 @@ class Radio:
 
 @dataclass(frozen=True, slots=True)
 class Links:
-    """Backhaul and WAN (final-design 4.2). B_WAN is derived: `Derived.b_wan`."""
+    """Backhaul and WAN (system-design 4.2). B_WAN is derived: `Derived.b_wan`."""
 
     backhaul_bw: float
     backhaul_delay: tuple[float, float]
@@ -298,7 +298,7 @@ class Links:
 
 @dataclass(frozen=True, slots=True)
 class TaskType:
-    """One task type (final-design 14.1, 18). Deadlines are resolved: T2's tight D is a number here."""
+    """One task type (system-design 14.1, 18). Deadlines are resolved: T2's tight D is a number here."""
 
     name: str
     model: str
@@ -312,7 +312,7 @@ class TaskType:
 
 @dataclass(frozen=True, slots=True)
 class HardwareClass:
-    """Slots, queues and powers of one hardware class (final-design 8.1, 8.2, 18)."""
+    """Slots, queues and powers of one hardware class (system-design 8.1, 8.2, 18)."""
 
     name: str
     c_gpu: int
@@ -335,7 +335,7 @@ class HardwareClass:
 
 @dataclass(frozen=True, slots=True)
 class TimeRow:
-    """One time-table row (final-design 14.4), in seconds."""
+    """One time-table row (system-design 14.4), in seconds."""
 
     mean: float
     p5: float
@@ -368,7 +368,7 @@ class TimeTable:
 
 @dataclass(frozen=True, slots=True)
 class Energy:
-    """Energy constants (final-design 12, 18). Per-bit energies are in J/bit."""
+    """Energy constants (system-design 12, 18). Per-bit energies are in J/bit."""
 
     pue_fog: float
     pue_cloud: float
@@ -419,7 +419,7 @@ class StatePlane:
 
 @dataclass(frozen=True, slots=True)
 class Sweep:
-    """final-design 16.4 sensitivity factors (1 = the design); applied after the calibration (Q48)."""
+    """system-design 16.4 sensitivity factors (1 = the design); applied after the calibration (Q48)."""
 
     arrival_rate: float
     deadline: float
@@ -435,7 +435,7 @@ class Sweep:
 
 @dataclass(frozen=True, slots=True)
 class Ablation:
-    """final-design 16.4 switches; every default (true) is the design itself."""
+    """system-design 16.4 switches; every default (true) is the design itself."""
 
     neighbours: bool
     predictor: bool
@@ -474,7 +474,7 @@ class Timing:
 
 @dataclass(frozen=True, slots=True)
 class Tof:
-    """TOF-Broker (final-design 7.1)."""
+    """TOF-Broker (system-design 7.1)."""
 
     alpha: float
     alpha_sweep: tuple[float, ...]
@@ -483,7 +483,7 @@ class Tof:
 
 @dataclass(frozen=True, slots=True)
 class Reward:
-    """Reward constants (final-design 11.4). w, the time weight (the energy weight is 1 - w): the median knee
+    """Reward constants (system-design 11.4). w, the time weight (the energy weight is 1 - w): the median knee
     weight w* (13.3) once M5 computes it; until then a stand-in from the config (QUESTIONS Q32)."""
 
     r_ok: float
@@ -536,7 +536,7 @@ class Rl:
 
 @dataclass(frozen=True, slots=True)
 class Per:
-    """Prioritized replay (final-design 13.5, 18)."""
+    """Prioritized replay (system-design 13.5, 18)."""
 
     alpha: float
     beta0: float
@@ -561,7 +561,7 @@ class Dqfd:
 
 @dataclass(frozen=True, slots=True)
 class Nsga2:
-    """NSGA-II (final-design 13.2, 18). The mutation rate is 1 / number of genes, set per window."""
+    """NSGA-II (system-design 13.2, 18). The mutation rate is 1 / number of genes, set per window."""
 
     population: int
     generations: int
@@ -609,7 +609,7 @@ class Testbed:
 
 @dataclass(frozen=True, slots=True)
 class Scenario:
-    """One scenario (final-design 16.2). `fog` gives every zone's fog class, joining zones included."""
+    """One scenario (system-design 16.2). `fog` gives every zone's fog class, joining zones included."""
 
     name: str
     rho_fog: float
@@ -629,7 +629,7 @@ class FedAvg:
 
 @dataclass(frozen=True, slots=True)
 class Derived:
-    """Values computed when the config loads (tag C in final-design 18)."""
+    """Values computed when the config loads (tag C in system-design 18)."""
 
     mean_gpu_run: float  # s: the whole mix on the reference class's GPU slot (16.2)
     zone_capacity: float  # tasks/s: c_GPU / mean_gpu_run
@@ -646,7 +646,7 @@ MAP_KINDS = ("grid", "trace")
 
 @dataclass(frozen=True, slots=True)
 class MapSpec:
-    """One city map (final-design 16.2, 18): the VFC grid, built in code, or SUMO traces replayed
+    """One city map (system-design 16.2, 18): the VFC grid, built in code, or SUMO traces replayed
     (mobility/traces.py; LuST, Codeca et al. 2015). Paths are under the data directory (data/DATA.md)."""
 
     name: str
@@ -691,13 +691,13 @@ class Config:
     sweep: Sweep
 
     def is_boulder(self, task: str, mode: DeadlineMode) -> bool:
-        """final-design 7.1: boulder iff T_run_strong >= alpha x D."""
+        """system-design 7.1: boulder iff T_run_strong >= alpha x D."""
         return _is_boulder(
             self.derived.t_run_strong[task], self.tof.alpha, self.task_types[task].deadline[mode]
         )
 
     def arrival_rate_per_car(self, scenario: str, n_cars: int) -> float:
-        """lambda_car = rho_fog x c_GPU / (mean GPU run x cars per zone) (final-design 18, Workload)."""
+        """lambda_car = rho_fog x c_GPU / (mean GPU run x cars per zone) (system-design 18, Workload)."""
         if n_cars <= 0:
             raise ValueError(f"n_cars must be > 0, got {n_cars}")
         cars_per_zone = n_cars / len(self.layout.active_zones)
@@ -705,7 +705,7 @@ class Config:
 
 
 def _is_boulder(t_run_strong: float, alpha: float, deadline: float) -> bool:
-    return t_run_strong >= alpha * deadline  # final-design 7.1 step 1
+    return t_run_strong >= alpha * deadline  # system-design 7.1 step 1
 
 
 # --- Loading ------------------------------------------------------------------------------------------------
@@ -865,7 +865,7 @@ def _radio(n: _Node) -> Radio:
 
 def _links(n: _Node) -> Links:
     with n:
-        n.marker("wan_bw", "calibrated")  # final-design 18: B_WAN is derived
+        n.marker("wan_bw", "calibrated")  # system-design 18: B_WAN is derived
         return Links(
             backhaul_bw=n.number("backhaul_bw", gt=0.0),
             backhaul_delay=n.interval("backhaul_delay"),
@@ -897,7 +897,7 @@ def _task_type_specs(n: _Node) -> tuple[dict[str, _TaskSpec], tuple[str, ...]]:
         disabled: list[str] = []
         for name in n.names():
             if name == "L_max":
-                n.marker("L_max", "equal_to_D")  # final-design 2: L_max = D
+                n.marker("L_max", "equal_to_D")  # system-design 2: L_max = D
                 continue
             with n.node(name) as t:
                 if t.has("enabled") and not t.flag("enabled"):
@@ -945,7 +945,7 @@ def _resolve_task_types(
     for name, s in specs.items():
         deadline: dict[DeadlineMode, float] = {}
         for mode, rule in s.deadline.items():
-            # final-design 18 (Workload): T2's tight D = 1.1 x T_run_strong(T2)
+            # system-design 18 (Workload): T2's tight D = 1.1 x T_run_strong(T2)
             deadline[mode] = rule[1] * t_run_strong[name] if isinstance(rule, tuple) else rule
         frozen = _frozen(deadline)
         out[name] = TaskType(
@@ -956,7 +956,7 @@ def _resolve_task_types(
             input_bits=s.input_bits,
             result_bits=s.result_bits,
             deadline=frozen,
-            l_max=frozen,  # final-design 2: L_max = D
+            l_max=frozen,  # system-design 2: L_max = D
         )
     return _frozen(out)
 
@@ -1053,7 +1053,7 @@ def _time_row(h: _Node, q: str, p5_f: float, p95_f: float, step_f: float, slot_w
 
 
 def _t_run_strong(specs: Mapping[str, _TaskSpec], table: TimeTable, strongest: str) -> Mapping[str, float]:
-    """final-design 7.1: mean run on the strongest fog class, on its fastest slot type."""
+    """system-design 7.1: mean run on the strongest fog class, on its fastest slot type."""
     out: dict[str, float] = {}
     for task in specs:
         if not table.slot_types(task, strongest):
@@ -1064,7 +1064,7 @@ def _t_run_strong(specs: Mapping[str, _TaskSpec], table: TimeTable, strongest: s
 
 def _energy(n: _Node, hardware: Mapping[str, HardwareClass]) -> Energy:
     with n:
-        n.marker("c_en_max", "computed")  # final-design 12.3: derived
+        n.marker("c_en_max", "computed")  # system-design 12.3: derived
         return Energy(
             pue_fog=n.number("pue_fog", ge=1.0),
             pue_cloud=n.number("pue_cloud", ge=1.0),
@@ -1282,7 +1282,7 @@ def _dqfd(n: _Node) -> Dqfd:
 
 def _nsga2(n: _Node) -> Nsga2:
     with n:
-        n.marker("mutation_per_gene", "inverse_n")  # final-design 13.2: 1 / number of genes
+        n.marker("mutation_per_gene", "inverse_n")  # system-design 13.2: 1 / number of genes
         with n.node("knee_reference") as knee:
             knee_scenarios, knee_seeds = knee.texts("scenarios"), knee.integer("seeds", ge=1)
         return Nsga2(
@@ -1402,7 +1402,7 @@ def _fast_mode(n: _Node) -> FastMode:
 
 def _scenarios(n: _Node, layout: Layout, hardware: Mapping[str, HardwareClass]) -> Mapping[str, Scenario]:
     with n:
-        n.marker("arrival_rate", "calibrated")  # final-design 18: lambda_car is derived
+        n.marker("arrival_rate", "calibrated")  # system-design 18: lambda_car is derived
         out: dict[str, Scenario] = {}
         for name in n.names():
             if name == "arrival_rate":
@@ -1449,7 +1449,7 @@ def _fedavg(n: _Node) -> FedAvg:
         )
 
 
-# --- Derived values (tag C in final-design 18) --------------------------------------------------------------
+# --- Derived values (tag C in system-design 18) -------------------------------------------------------------
 
 
 def _derive(
@@ -1469,7 +1469,7 @@ def _derive(
     capacity = ref.c_gpu / mean_gpu
     zones = len(layout.active_zones)
 
-    # final-design 18 (Workload): lambda per zone = rho_fog x c_GPU / mean GPU run; the same mix in every
+    # system-design 18 (Workload): lambda per zone = rho_fog x c_GPU / mean GPU run; the same mix in every
     # scenario, boulders included, so S4-S6 keep S2's rate (16.2, QUESTIONS Q1).
     per_zone = {s.name: s.rho_fog * capacity for s in scenarios.values()}
 
@@ -1481,7 +1481,7 @@ def _derive(
             if t.cls == "soft" or _is_boulder(t_run_strong[t.name], tof.alpha, t.deadline[mode])
         )
 
-    # final-design 18 (Links): cloud-eligible bits/s at S2 / 0.9. The 0.9 is S2's rho_fog: one B_WAN gives
+    # system-design 18 (Links): cloud-eligible bits/s at S2 / 0.9. The 0.9 is S2's rho_fog: one B_WAN gives
     # TI_WAN = rho_fog in S1-S3 (16.2).
     cal = scenarios[_WAN_CALIBRATION_SCENARIO]
     b_wan = per_zone[cal.name] * zones * eligible_bits(cal.deadlines) / cal.rho_fog
@@ -1503,7 +1503,7 @@ def _derive(
 
 
 def _mean_gpu_run(types: Mapping[str, TaskType], table: TimeTable, ref: str) -> float:
-    """final-design 16.2: the mix's mean GPU run on the reference class (F-GPU)."""
+    """system-design 16.2: the mix's mean GPU run on the reference class (F-GPU)."""
     total = 0.0
     for name, t in types.items():
         row = table.row(name, ref, "gpu")
@@ -1516,14 +1516,14 @@ def _mean_gpu_run(types: Mapping[str, TaskType], table: TimeTable, ref: str) -> 
 
 
 def _e_ret(task: TaskType, executor: HardwareClass, energy: Energy) -> float:
-    """final-design 12.2 (Return): fog executor -> broker -> serving zone = 2 backhaul crossings; cloud ->
+    """system-design 12.2 (Return): fog executor -> broker -> serving zone = 2 backhaul crossings; cloud ->
     broker = 1 WAN + 1 backhaul; then the radio downlink. One delivery, no republish."""
     network = energy.e_wan + energy.e_bh if executor.is_cloud else 2 * energy.e_bh
     return (network + energy.e_down) * task.result_bits
 
 
 def _e_ref(task: TaskType, table: TimeTable, ref: HardwareClass, energy: Energy) -> float:
-    """final-design 12.3: PUE_fog x P̄ x T on the reference class's fastest slot type + E_ret here.
+    """system-design 12.3: PUE_fog x P̄ x T on the reference class's fastest slot type + E_ret here.
 
     P̄ = dynamic energy per run / run time (the row's p_dyn_w; the slot's power for a placeholder row, 18).
     """
@@ -1538,7 +1538,7 @@ def _c_en_max(
     energy: Energy,
     e_ref: Mapping[str, float],
 ) -> float:
-    """final-design 12.3: the largest E_k / E_ref over every task type and option, with p95 run times.
+    """system-design 12.3: the largest E_k / E_ref over every task type and option, with p95 run times.
 
     Options: every fog class as here or a neighbour, and the cloud, on every slot type with a row.
     """

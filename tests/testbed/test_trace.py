@@ -1,4 +1,4 @@
-"""Hop times on the testbed (src/pcnme/testbed/trace.py; final-design 5.4: analysis only)."""
+"""Hop times on the testbed (src/pcnme/testbed/trace.py; system-design 5.4: analysis only)."""
 
 from __future__ import annotations
 

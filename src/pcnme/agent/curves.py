@@ -1,4 +1,4 @@
-"""Training curves (PLAN M6.6; final-design 16.3; docs/METRICS.md `learning`). THIS TOUCHES THE AGENT only in
+"""Training curves (PLAN M6.6; system-design 16.3; docs/METRICS.md `learning`). THIS TOUCHES THE AGENT only in
 what is logged.
 
 Two tables, written like every run's logs (metrics/runlog.py: Parquet for the numbers, InfluxDB line protocol

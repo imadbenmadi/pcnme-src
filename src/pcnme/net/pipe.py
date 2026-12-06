@@ -1,4 +1,4 @@
-"""One shared FIFO pipe, the model of every link that carries task data (final-design 4.1; PLAN M1.2).
+"""One shared FIFO pipe, the model of every link that carries task data (system-design 4.1; PLAN M1.2).
 
     W_pipe = max(0, t_free - t_now)          t_free <- max(t_now, t_free) + S / B
     delivery = t_now + W_pipe + S / B + d

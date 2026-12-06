@@ -91,7 +91,7 @@ td.detail { padding: 0 !important; text-align: left !important; white-space: nor
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:10px">
     <h1>PCNME Energy Trace: the same 100 tasks at overload (S3)</h1>
-    <p class="lead">The energy of every task in the latency trace, worked out with the energy model (section 4 of the Mathematical Models document, final design 12) and the numbers in the config. Same tasks, same placements, same real run times. Click a row to see its full calculation.</p>
+    <p class="lead">The energy of every task in the latency trace, worked out with the energy model (section 4 of the Mathematical Models document, system design 12) and the numbers in the config. Same tasks, same placements, same real run times. Click a row to see its full calculation.</p>
   </header>
 
   <section class="cols">
@@ -148,7 +148,7 @@ td.detail { padding: 0 !important; text-align: left !important; white-space: nor
 
   <section class="box">
     <h2>What this example simplifies</h2>
-    <p class="note">The tasks, placements and real run times are those of the latency trace (seed 5, greedy placement, one zone with one neighbour and the cloud). Every task here is delivered in one attempt, so retries, refusals and aborts (final design 12.5) do not appear. Fog CPU power (41.7 W) is an estimate and the cloud powers (150 W GPU, 30 W CPU) are assumptions; fog GPU power is measured per task type. The reward uses w* = 0.414.</p>
+    <p class="note">The tasks, placements and real run times are those of the latency trace (seed 5, greedy placement, one zone with one neighbour and the cloud). Every task here is delivered in one attempt, so retries, refusals and aborts (system design 12.5) do not appear. Fog CPU power (41.7 W) is an estimate and the cloud powers (150 W GPU, 30 W CPU) are assumptions; fog GPU power is measured per task type. The reward uses w* = 0.414.</p>
   </section>
 </div>
 
@@ -273,14 +273,14 @@ td.detail { padding: 0 !important; text-align: left !important; white-space: nor
         + `<td>${mJ(o.ret)}</td><td><b>${J(o.E_hat)}</b></td><td>${num(o.ratio, 3)}</td>`
         + `<td class="l" style="font-family:var(--f-text);font-weight:600;color:${o.masked ? "var(--bad)" : "var(--ok)"}">${o.masked || "passes"}</td></tr>`;
     });
-    h += `<div class="step"><h3>1. Energy of each option, estimated before sending <small>final design 12.4</small></h3>`
+    h += `<div class="step"><h3>1. Energy of each option, estimated before sending <small>system design 12.4</small></h3>`
       + `<div class="big-eq" style="font-size:20px;margin-bottom:10px">${S.Ehat} = ${S.Efwd}<sub><i>k</i></sub> + PUE<sub><i>k</i></sub> · ${S.Pbar}<sub><i>k</i>,<i>q</i>*</sub> · ${S.Tbrun}<sub><i>k</i>,<i>q</i>*</sub> + ${S.Eret}<sub><i>k</i></sub></div>`
       + `<div style="overflow-x:auto"><table class="opts"><tr><th class="l">option <span class="m"><i>k</i></span></th><th><span class="m"><i>q</i>*</span></th><th><span class="m">${S.Efwd}</span> (mJ)</th>`
       + `<th class="l">execution: PUE × <span class="m">${S.Pbar}</span> × <span class="m">${S.Tbrun}</span></th><th><span class="m">${S.Eret}</span> (mJ)</th><th><span class="m">${S.Ehat}</span> (J)</th><th><span class="m">${S.Ehat}/${S.Eref}</span></th><th class="l">deadline mask</th></tr>${tr}</table></div>`
       + `<p class="verdict">The agent sees these estimates (as <span class="m">${S.Ehat}/${S.Eref}</span>) next to the time estimates. The choice in this example was made on time alone (greedy), so the cheapest option is not always the one chosen.</p></div>`;
 
     if (!t.real) {
-      h += `<div class="step"><h3>2. Dropped at the anchor <small>final design 11.4</small></h3>` + calc([
+      h += `<div class="step"><h3>2. Dropped at the anchor <small>system design 11.4</small></h3>` + calc([
         line("energy spent", `${S.E} = 0 J (no attempt was made)`),
         line("time cost", `${S.Ctime} = ${S.Cdrop} = 1 + (1 + ${S.w3}) · <i>L</i><sub>max</sub>/${S.Dd} + <i>C</i><sub>pen</sub> = 1 + 2 + 2 = ${num(t.drop.C_time, 0)}`),
         line("energy cost", `${S.Cen} = ${S.Cenmax} = ${num(C.C_EN_MAX, 3)}`),
@@ -290,7 +290,7 @@ td.detail { padding: 0 !important; text-align: left !important; white-space: nor
     }
 
     const r = t.real;
-    h += `<div class="step"><h3>2. Energy actually spent <small>final design 12.2, with the real run time</small></h3>` + calc([
+    h += `<div class="step"><h3>2. Energy actually spent <small>system design 12.2, with the real run time</small></h3>` + calc([
       line("input size", `${S.S} = <span class="n">${t.S}</span> bit, result ${S.Sres} = <span class="n">${t.S_res}</span> bit`),
       line("forwarding", `${S.Efwd} = ${fwdFormula(t.choice, t.S)} = ${mJ(r.fwd)} mJ`),
       line("slot power", `${S.Pbar} = ${num(r.P, 2)} W <span class="dim" style="font-family:var(--f-text);font-size:15px">(${powerWhy(r.P_how, r)})</span>`),
@@ -300,20 +300,20 @@ td.detail { padding: 0 !important; text-align: left !important; white-space: nor
     ]) + `</div>`;
 
     const e = t.E_ref;
-    h += `<div class="step"><h3>3. Unit-free energy cost <small>final design 12.3</small></h3>` + calc([
+    h += `<div class="step"><h3>3. Unit-free energy cost <small>system design 12.3</small></h3>` + calc([
       line(`reference for ${t.type}`, `${S.Eref} = 1.5 × ${num(e.P, 2)} W × ${msN(e.mean, 1)} ms + ${mJ(e.ret)} mJ = ${J(e.E_ref, 4)} J`),
       line("ratio", `${S.E} / ${S.Eref} = ${J(r.E, 4)} / ${J(e.E_ref, 4)} = ${num(r.ratio, 3)}`),
       line("energy cost", `${S.Cen} = min(${num(r.ratio, 3)}, ${num(C.C_EN_MAX, 3)}) = ${num(r.C_en, 3)}`, true)
     ]) + `<p class="verdict">${r.ratio < 0.95 ? "Cheaper than running it on its own standard fog node." : r.ratio > 1.05 ? "Costlier than running it on its own standard fog node." : "About as costly as running it on its own standard fog node."}</p></div>`;
 
     const late = Math.max(0, t.L - t.D);
-    h += `<div class="step"><h3>4. Into the costs and the reward <small>final design 11.4, with w* = 0.414</small></h3>` + calc([
+    h += `<div class="step"><h3>4. Into the costs and the reward <small>system design 11.4, with w* = 0.414</small></h3>` + calc([
       line("time cost", `${S.Ctime} = ${S.L}/${S.Dd} + ${S.w3} · max(0, ${S.L} − ${S.Dd})/${S.Dd} = ${msN(t.L, 2)}/${msN(t.D, 0)} + 1 · ${msN(late, 2)}/${msN(t.D, 0)} = ${num(r.C_time, 3)}`),
       line("energy cost", `${S.Cen} = ${num(r.C_en, 3)}`),
       line("reward", `${S.r} = ${S.rok} − ${S.w} · ${S.Ctime} − (1 − ${S.w}) · ${S.Cen} = 1 − 0.414 × ${num(r.C_time, 3)} − 0.586 × ${num(r.C_en, 3)} = ${num(r.reward, 3)}`, true)
     ]) + `</div>`;
 
-    h += `<div class="step"><h3>5. Reported only: the car's upload <small>final design 12.1</small></h3>` + calc([
+    h += `<div class="step"><h3>5. Reported only: the car's upload <small>system design 12.1</small></h3>` + calc([
       line("car's radio energy", `${S.Ptx} · ${S.S} / ${S.Rcar} = 0.158 W × <span class="n">${t.S}</span> bit / ${num(t.car.R_car / 1e6, 1)} Mbit/s = ${mJ(t.car.E_up)} mJ`)
     ]) + `<p class="verdict">The same whatever option is chosen, so it is not in the reward.</p></div>`;
     return `<div class="det">${h}</div>`;

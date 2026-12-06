@@ -1,4 +1,4 @@
-"""Metrics and confidence intervals from Parquet (PLAN M7 acceptance; final-design 16.3; QUESTIONS Q46).
+"""Metrics and confidence intervals from Parquet (PLAN M7 acceptance; system-design 16.3; QUESTIONS Q46).
 
 Synthetic run directories with hand-picked rows, so every number is checked by hand.
 """

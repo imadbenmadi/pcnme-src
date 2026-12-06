@@ -1,4 +1,4 @@
-"""A map's configuration (final-design 16.2, 18): config/default.yaml with the map selected (`map:`), its
+"""A map's configuration (system-design 16.2, 18): config/default.yaml with the map selected (`map:`), its
 `overrides` and, for a trace map, the coverage measured on its traces (data/<map>/calibrated.yaml) merged in.
 The config hash names exactly what a run used, so outputs of different configs are never mixed (train.py)."""
 

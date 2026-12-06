@@ -1,4 +1,4 @@
-"""Rewards, one per attempt (final-design 11.4, 12.5, 13.2; PLAN M4.2). THIS TOUCHES THE AGENT.
+"""Rewards, one per attempt (system-design 11.4, 12.5, 13.2; PLAN M4.2). THIS TOUCHES THE AGENT.
 
 Every reward is r_ok minus the per-task cost NSGA-II minimises (13.2): w C^time + (1 - w) C^en,
 C^en = min(E / E_ref, C^en_max) and C^time = L/D + w3 max(0, L - D)/D.

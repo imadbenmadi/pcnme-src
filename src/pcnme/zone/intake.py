@@ -1,4 +1,4 @@
-"""Intake at the anchor: the anchor deadline and the anchor table (final-design 6A, 6E, 9.7).
+"""Intake at the anchor: the anchor deadline and the anchor table (system-design 6A, 6E, 9.7).
 
 A task exists only once its whole upload has arrived (t_rx, 6A.2, 9.7.1). The anchor sets its deadline on its
 own clock, taking off the upload time (6A.3):

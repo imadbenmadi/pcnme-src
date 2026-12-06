@@ -1,4 +1,4 @@
-"""M/M/c runs of the real executor, for the M1 acceptance tests (final-design 8.7, 16.5)."""
+"""M/M/c runs of the real executor, for the M1 acceptance tests (system-design 8.7, 16.5)."""
 
 from __future__ import annotations
 

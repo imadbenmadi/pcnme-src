@@ -1,4 +1,4 @@
-"""VFC PPO in the agent's seat (final-design 16.1, 18 RL rows; PLAN M7). THIS TOUCHES THE AGENT: the same 48
+"""VFC PPO in the agent's seat (system-design 16.1, 18 RL rows; PLAN M7). THIS TOUCHES THE AGENT: the same 48
 inputs, 6 actions, masks and time-based discount; masked actions get probability 0.
 
 An actor-critic (48 -> 256 -> 256, a policy head of 6 and a value head) trained with PPO's clipped objective

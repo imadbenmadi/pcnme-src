@@ -1,4 +1,4 @@
-"""Metrics and confidence intervals from the Parquet logs only (final-design 16.3; docs/METRICS.md; PLAN M7).
+"""Metrics and confidence intervals from the Parquet logs only (system-design 16.3; docs/METRICS.md; PLAN M7).
 
 Per run (one scenario, method and evaluation seed), from tasks, attempts, zones, decisions and events:
 

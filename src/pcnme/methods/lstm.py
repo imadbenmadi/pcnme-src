@@ -1,4 +1,4 @@
-"""Tang & Wong and QECO in the agent's seat (final-design 16.1, 18 RL rows; PLAN M7). THIS TOUCHES THE AGENT:
+"""Tang & Wong and QECO in the agent's seat (system-design 16.1, 18 RL rows; PLAN M7). THIS TOUCHES THE AGENT:
 the same 48 inputs, 6 actions, masks, reward and time-based discount as PCNME.
 
 Both are a dueling double DQN with an LSTM over the anchor's last H = 10 decision inputs (zero-padded at the

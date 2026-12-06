@@ -1,4 +1,4 @@
-"""NSGA-II windows and their evaluation (final-design 13.2; PLAN M5.1). THIS TOUCHES THE AGENT: it decides
+"""NSGA-II windows and their evaluation (system-design 13.2; PLAN M5.1). THIS TOUCHES THE AGENT: it decides
 what the expert's demonstrations are made of (13.4).
 
 A window is every pebble arriving in the whole city during T_win of one scenario, with its seed (13.2.1);

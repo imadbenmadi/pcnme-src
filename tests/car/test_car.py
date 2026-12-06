@@ -1,4 +1,4 @@
-"""Cars and tasks (PLAN M2.2; final-design 6A, 9.5, 14.1-14.3, 18; QUESTIONS Q12-Q14)."""
+"""Cars and tasks (PLAN M2.2; system-design 6A, 9.5, 14.1-14.3, 18; QUESTIONS Q12-Q14)."""
 
 from __future__ import annotations
 

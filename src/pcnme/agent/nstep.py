@@ -1,4 +1,4 @@
-"""Training samples: the 1-step and the n-step parts of every transition (final-design 11.3.6-11.3.7, 13.5;
+"""Training samples: the 1-step and the n-step parts of every transition (system-design 11.3.6-11.3.7, 13.5;
 PLAN M6.2; QUESTIONS Q36). THIS TOUCHES THE AGENT.
 
 Time-based discount (11.3.6): a step of Δt is discounted by γ^(Δt/τ). The 1-step target bootstraps from s'

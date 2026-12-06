@@ -1,4 +1,4 @@
-"""FedAvg rounds (final-design 13.7, 5.2, 5.3, 4.2; PLAN M8).
+"""FedAvg rounds (system-design 13.7, 5.2, 5.3, 4.2; PLAN M8).
 
 1. The cloud starts a round every T_fl (fast mode: simulated time) and publishes fl/round = {k, the global
    version, the upload deadline}.

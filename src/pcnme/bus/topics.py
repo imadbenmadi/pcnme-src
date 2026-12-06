@@ -1,4 +1,4 @@
-"""The MQTT topics of final-design 5.2, as fixed strings in one place. No wildcards (9.6)."""
+"""The MQTT topics of system-design 5.2, as fixed strings in one place. No wildcards (9.6)."""
 
 from __future__ import annotations
 

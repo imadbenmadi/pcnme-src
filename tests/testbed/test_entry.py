@@ -1,4 +1,4 @@
-"""The testbed entry points (PLAN M9.1 step 6; final-design 15.4): a zone on RealClock with real-network
+"""The testbed entry points (PLAN M9.1 step 6; system-design 15.4): a zone on RealClock with real-network
 calls, the car endpoints at its intake (POST /cars, POST /gps, GET /closed), and the cloud."""
 
 from __future__ import annotations

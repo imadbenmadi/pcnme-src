@@ -1,4 +1,4 @@
-"""The testbed runner (PLAN M9.3; final-design 15.4, 15.7, 16.3), run on the host:
+"""The testbed runner (PLAN M9.3; system-design 15.4, 15.7, 16.3), run on the host:
 
     python -m pcnme.testbed.runner --scenario S2 --seed 3000 --method greedy --seconds 60
 

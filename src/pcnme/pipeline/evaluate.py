@@ -1,4 +1,4 @@
-"""evaluate.py: every scenario x method x evaluation seed on a trained map (final-design 16.1, 16.3).
+"""evaluate.py: every scenario x method x evaluation seed on a trained map (system-design 16.1, 16.3).
 
 Learning methods are deployed from data/<map>/train/<scenario>-<method>/trained.pt (they keep learning
 online, Q42); Greedy and Random run as they are. Each finished run appends one row to

@@ -1,4 +1,4 @@
-"""Radio uplink and the hop delays (PLAN M2.3; final-design 4.1, 4.2, 18; CHANGES C1, C3; QUESTIONS Q17)."""
+"""Radio uplink and the hop delays (PLAN M2.3; system-design 4.1, 4.2, 18; CHANGES C1, C3; QUESTIONS Q17)."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def test_the_shannon_rate_at_300_m_by_hand(cfg: Config) -> None:
 
 
 def test_rates_span_540_to_930_mbps_over_10_to_300_m(cfg: Config) -> None:
-    # final-design 18 (Radio) and 17: "about 540-930 Mbps at 10-300 m".
+    # system-design 18 (Radio) and 17: "about 540-930 Mbps at 10-300 m".
     assert shannon_rate(10.0, cfg.radio) == pytest.approx(931e6, rel=2e-3)
     assert shannon_rate(300.0, cfg.radio) == pytest.approx(539e6, rel=2e-3)
     d = np.linspace(10, 300, 50)

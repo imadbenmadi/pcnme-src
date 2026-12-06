@@ -1,4 +1,4 @@
-"""Greedy and Random, over the options the masks leave (final-design 16.1, 7.2, 7.3, 12.4).
+"""Greedy and Random, over the options the masks leave (system-design 16.1, 7.2, 7.3, 12.4).
 
 Greedy: the earliest estimated finish among unmasked options; ties by the 12.4 energy estimate, then by option
 order (here first: an engineering choice). Random: uniform among unmasked options, from its own sequential

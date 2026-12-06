@@ -1,4 +1,4 @@
-"""FedAvg + local fine-tuning and the model version of every decision (PLAN M8; final-design 13.7, 5.5)."""
+"""FedAvg + local fine-tuning and the model version of every decision (PLAN M8; system-design 13.7, 5.5)."""
 
 from __future__ import annotations
 

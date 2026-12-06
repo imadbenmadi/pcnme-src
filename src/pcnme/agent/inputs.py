@@ -1,4 +1,4 @@
-"""The agent's 48 inputs (final-design 11.1; PLAN M4.1). THIS TOUCHES THE AGENT.
+"""The agent's 48 inputs (system-design 11.1; PLAN M4.1). THIS TOUCHES THE AGENT.
 
 All built from the anchor's own memory (the DecisionContext: its exact state, its state store, its own pending
 sends, its car registry and predictor), with no network call. Times are divided by the task's D and capped at

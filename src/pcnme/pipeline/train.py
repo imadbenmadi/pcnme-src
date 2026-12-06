@@ -1,4 +1,4 @@
-"""train.py: everything that is trained, per map, in order (final-design 13, 16.1):
+"""train.py: everything that is trained, per map, in order (system-design 13, 16.1):
 
 1. traces (trace maps only): the SUMO traces per time of day if missing, then the map's coverage measured on
    them (data/<map>/calibrated.yaml, merged into that map's config).

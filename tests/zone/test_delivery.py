@@ -1,4 +1,4 @@
-"""Budgets, execution, delivery, ack and close in one zone (PLAN M2.6; final-design 6A-6E, 10.3, 8.6, 9.5;
+"""Budgets, execution, delivery, ack and close in one zone (PLAN M2.6; system-design 6A-6E, 10.3, 8.6, 9.5;
 QUESTIONS Q15, Q16). Delays fixed at their means and run times at theirs, so every number is by hand."""
 
 from __future__ import annotations

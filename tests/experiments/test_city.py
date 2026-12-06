@@ -1,4 +1,4 @@
-"""The city with moving cars (PLAN M3.8; final-design 9.6, 9.7, 10, 18; QUESTIONS Q24-Q26). Scripted cars
+"""The city with moving cars (PLAN M3.8; system-design 9.6, 9.7, 10, 18; QUESTIONS Q24-Q26). Scripted cars
 move on known paths, so attach, cut and delivery times are by hand."""
 
 from __future__ import annotations

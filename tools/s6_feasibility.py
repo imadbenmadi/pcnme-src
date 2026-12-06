@@ -5,7 +5,7 @@ method) and the config's time table and delays. Nothing is changed.
 For each task and each option (here, every active neighbour within ℓ_nb, the cloud), the queue-free latency is
     logged upload + forward + run + result back
 with the run time from the time table (the faster slot type of the executor's class) and the network as in
-final-design 4: backhaul delay + 76 KB at 1 Gbit/s, WAN delay + 76 KB at B_WAN, radio downlink delay. Two
+system-design 4: backhaul delay + 76 KB at 1 Gbit/s, WAN delay + 76 KB at B_WAN, radio downlink delay. Two
 bounds: "typical" (mean delays, mean run times) and "best case" (smallest delays, p5 run times). Then the
 capacity: the GPU work the hard tasks ask for, and an ideal shared queue's estimate (QUESTIONS Q60).
 

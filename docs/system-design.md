@@ -1,10 +1,10 @@
-<!-- PCNME — Final Design, version 3 (17 Nov 2026): revision 128 (28 Oct 2026), the later changes in Appendix D, the notation of 15 Nov 2026 (docs/NOTATION.md, Appendix A) and the reorganisation of 17 Nov (overview, a purpose box per section, worked examples, appendices). Section numbers 1–19 are unchanged: the code cites them. This file is the master copy: the claude.ai copy and the printed copy follow it. Do not edit it by hand except through the design-change skill. -->
+<!-- PCNME — System Design, version 3 (17 Nov 2026): revision 128 (28 Oct 2026), the later changes in Appendix D, the notation of 15 Nov 2026 (docs/NOTATION.md, Appendix A) and the reorganisation of 17 Nov (overview, a purpose box per section, worked examples, appendices). Section numbers 1–19 are unchanged: the code cites them. This file is the master copy: the claude.ai copy and the printed copy follow it. Do not edit it by hand except through the design-change skill. -->
 
-# PCNME — Final Design
+# PCNME — System Design
 
 ## How to read this document
 
-This is the complete design of PCNME: the system, its mathematical models, its decision maker, its learning pipeline and its evaluation. It is the specification the code implements, and the code cites its section numbers (for example `# final-design 8.4 step 2`), so the numbers of sections 1 to 19 never change.
+This is the complete design of PCNME: the system, its mathematical models, its decision maker, its learning pipeline and its evaluation. It is the specification the code implements, and the code cites its section numbers (for example `# system-design 8.4 step 2`), so the numbers of sections 1 to 19 never change.
 
 - **Start with "PCNME on one page"** below. It gives the whole path from the inputs to the outputs.
 - **Part I (sections 3–14)** describes PCNME as it would run in a real city. **Part II (15–16)** describes how it is evaluated. **Part III (17–19)** gives the limits, every number and the origin of each decision.
@@ -1336,7 +1336,7 @@ rules), F-GPU and F-CPU (hardware classes) never appear inside an equation and k
 
 ### Old → new
 
-"Sections" are the sections of `docs/final-design.md` where the symbol appears.
+"Sections" are the sections of `docs/system-design.md` where the symbol appears.
 
 #### Run times, budgets and timers
 

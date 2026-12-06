@@ -1,12 +1,12 @@
 """Live metrics from the testbed to InfluxDB, for Grafana and the viewer's live mode (PLAN R2b, V3;
-final-design 15.4: metrics are test equipment, never on the decision path; reported numbers still come from
+system-design 15.4: metrics are test equipment, never on the decision path; reported numbers still come from
 the Parquet files).
 
 Off unless PCNME_LIVE=1 (the measured batches run without it). A zone keeps the points in memory and a
 background thread posts them every `period` seconds to InfluxDB's write API (line protocol). A failed post is
 counted and dropped: the zone never waits for its metrics.
 
-Times are the containers' shared wall clock (final-design 5.4: allowed for analysis and display, never for a
+Times are the containers' shared wall clock (system-design 5.4: allowed for analysis and display, never for a
 decision): a zone converts its own clock's times with `wall = clock time + offset`.
 
 Measurements (tags: run, scenario, method, seed, zone):

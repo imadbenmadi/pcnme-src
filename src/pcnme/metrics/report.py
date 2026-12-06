@@ -1,4 +1,4 @@
-"""`pcnme report`: the results tables and plots from run directories (final-design 16.3; PLAN M7).
+"""`pcnme report`: the results tables and plots from run directories (system-design 16.3; PLAN M7).
 
 Reads only the Parquet logs and run.json of each run (metrics/stats.py) and writes to the output directory:
 
@@ -89,7 +89,7 @@ def write_csv(path: Path, summary: dict[tuple[str, str], dict[str, Interval]], r
 def write_markdown(
     path: Path, summary: dict[tuple[str, str], dict[str, Interval]], windows: Sequence[WindowPoint]
 ) -> None:
-    lines = ["# Results", "", "Mean ± 95 % Student t interval over the seeds (final-design 16.3).", ""]
+    lines = ["# Results", "", "Mean ± 95 % Student t interval over the seeds (system-design 16.3).", ""]
     for sc in sorted({s for s, _ in summary}):
         lines += [f"## {sc}", "", "| method | n | " + " | ".join(h for _, h, _, _ in TABLE) + " |"]
         lines.append("| --- " * (len(TABLE) + 2) + "|")

@@ -1,9 +1,9 @@
-# PCNME Docker testbed (final-design 15.4). One machine, Docker Compose.
+# PCNME Docker testbed (system-design 15.4). One machine, Docker Compose.
 #
 #   docker compose -f docker/compose.yaml --profile monitoring up -d     # InfluxDB + Grafana
 #   docker compose -f docker/compose.yaml --profile testbed up -d        # the testbed itself (milestone M9)
 #
-# Networks (final-design 15.4): radio_net cars <-> zones; backhaul_net zones <-> zones <-> broker <-> wan-gw;
+# Networks (system-design 15.4): radio_net cars <-> zones; backhaul_net zones <-> zones <-> broker <-> wan-gw;
 # wan_net wan-gw <-> cloud (the one shared WAN pipe); mgmt_net everything <-> metrics, never shaped. Results: the bind-mounted data/ folder (Q55).
 # Shaping: docker/net-setup.sh (tc netem), parameters from the environment; the runner sets them per scenario.
 # Image versions are pinned. No MinIO: its public images are gone; results go to the bind-mounted data/ (Q55).
@@ -17,7 +17,7 @@ x-pcnme: &pcnme
   image: pcnme:dev
   cap_add: [NET_ADMIN]            # tc netem and routes
   sysctls:
-    net.ipv4.tcp_slow_start_after_idle: 0   # warm connections (final-design 15.4)
+    net.ipv4.tcp_slow_start_after_idle: 0   # warm connections (system-design 15.4)
   env_file:
     - path: .env
       required: false
@@ -39,7 +39,7 @@ x-zone-env: &zone-env
   RADIO_JITTER_MS: ${RADIO_DOWN_JITTER_MS:-2}
   PCNME_RESULTS: /results
   PCNME_PROFILE: ${PCNME_PROFILE:-}
-  PCNME_TRACE: ${PCNME_TRACE:-}     # every n-th task's hop times (analysis only, final-design 5.4)
+  PCNME_TRACE: ${PCNME_TRACE:-}     # every n-th task's hop times (analysis only, system-design 5.4)
   PCNME_DRAIN: ${PCNME_DRAIN:-30}
   PCNME_SECONDS: ${PCNME_SECONDS:-3600}
   PCNME_LIVE: ${PCNME_LIVE:-}             # 1: live points to InfluxDB (testbed/live.py; off in measured runs)
@@ -71,7 +71,7 @@ x-zone: &zone
     - ${PCNME_MODELS_HOST:-../data/vfc/train}:/models:ro   # the trained methods (M9.1 step 7, Q54)
   deploy:
     resources:
-      limits: {cpus: "${ZONE_CPUS:-1.0}"}   # --cpus limits only the zone's own work (final-design 15.5)
+      limits: {cpus: "${ZONE_CPUS:-1.0}"}   # --cpus limits only the zone's own work (system-design 15.5)
   healthcheck:   # up = its HTTP server answers, i.e. its method (a trained model too) is loaded (PLAN Q1)
     test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/status', timeout=2)"]
     interval: 2s
@@ -195,7 +195,7 @@ services:
   zone-5:
     <<: *zone
     hostname: zone-5
-    profiles: ["zone5"]           # joins mid-run (final-design 15.7); the runner starts it
+    profiles: ["zone5"]           # joins mid-run (system-design 15.7); the runner starts it
     environment:
       <<: *zone-env
       PCNME_ZONE_ID: z5

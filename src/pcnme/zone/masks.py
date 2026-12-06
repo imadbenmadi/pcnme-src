@@ -1,4 +1,4 @@
-"""The masks and q* (final-design 7.2; PLAN M2.8, extended by M3.3 and M3.4).
+"""The masks and q* (system-design 7.2; PLAN M2.8, extended by M3.3 and M3.4).
 
 For each of the 6 options (here, the 4 neighbour positions, the cloud) the anchor finds the usable slot
 types 𝒬_k (c_q > 0, a time-table row, a place for the task's class as it knows it, pending sends included)

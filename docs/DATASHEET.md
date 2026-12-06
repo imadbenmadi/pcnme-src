@@ -9,7 +9,7 @@ every zone places the rest, pretrained (DQfD) on NSGA-II knee-point plans and th
   regenerated from the code, the config (`config/default.yaml`) and the seeds below.
 - **Data licence:** CC BY 4.0 (LICENSE-DATA.txt). Cite the dataset as doi:10.5281/zenodo.24500522 (https://doi.org/10.5281/zenodo.24500522).
 - **Mirror:** https://www.kaggle.com/datasets/imedbenmadi/pcnme-dataset (Kaggle). The Zenodo record is the reference copy.
-- **Design:** `docs/final-design.md` in the repository (the specification); symbols in `docs/NOTATION.md`.
+- **Design:** `docs/system-design.md` in the repository (the specification); symbols in `docs/NOTATION.md`.
 - **Log schema:** METRICS.md (copied here): every Parquet table and column, with units.
 
 ## What was run

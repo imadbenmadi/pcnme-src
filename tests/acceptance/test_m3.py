@@ -1,4 +1,4 @@
-"""M3 acceptance tests (PLAN M3; final-design 7.4, 9.1, 10.2, 16.2).
+"""M3 acceptance tests (PLAN M3; system-design 7.4, 9.1, 10.2, 16.2).
 
 - One scenario test per row of the failure table (9.1) and per case C1-C14 (7.4): the tests below, listed in
   FAILURE_ROWS and CASES and checked to exist (each is a scripted scenario with numbers by hand).

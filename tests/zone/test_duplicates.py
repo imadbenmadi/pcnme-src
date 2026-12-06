@@ -1,4 +1,4 @@
-"""Duplicates, subscriptions and cleanup (PLAN M3.7; final-design 6D.14, 9.5, 9.6)."""
+"""Duplicates, subscriptions and cleanup (PLAN M3.7; system-design 6D.14, 9.5, 9.6)."""
 
 from __future__ import annotations
 

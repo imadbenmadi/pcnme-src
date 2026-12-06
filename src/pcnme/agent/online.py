@@ -1,4 +1,4 @@
-"""Online learning in every zone (final-design 13.5, 13.6, 11.2-11.3, 18 RL row; PLAN M6.5). THIS TOUCHES THE
+"""Online learning in every zone (system-design 13.5, 13.6, 11.2-11.3, 18 RL row; PLAN M6.5). THIS TOUCHES THE
 AGENT.
 
 Every zone keeps its own copy of the network and keeps learning from its own closed attempts; the expert

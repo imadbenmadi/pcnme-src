@@ -1,4 +1,4 @@
-"""Map calibration runs (final-design 16.2, 18; QUESTIONS Q29, Q30; tag C).
+"""Map calibration runs (system-design 16.2, 18; QUESTIONS Q29, Q30; tag C).
 
 A short positions-only run of the fleet on the map (no tasks): every GPS period each car's position is
 sampled; a sample is covered when the car is in some active zone's circle, and attached to the zone the

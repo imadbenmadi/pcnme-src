@@ -1,5 +1,5 @@
-"""The learning baselines' training (PLAN M7; final-design 16.1, 18): the budget in decisions, the ε schedule,
-the D3QN family."""
+"""The learning baselines' training (PLAN M7; system-design 16.1, 18): the budget in decisions, the ε
+schedule, the D3QN family."""
 
 from __future__ import annotations
 

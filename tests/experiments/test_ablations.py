@@ -1,4 +1,4 @@
-"""Ablations and sweeps as runner options (PLAN M7; final-design 16.4; QUESTIONS Q47, Q48), each on a tiny
+"""Ablations and sweeps as runner options (PLAN M7; system-design 16.4; QUESTIONS Q47, Q48), each on a tiny
 run. The switches themselves are tested in tests/zone/test_ablation.py and tests/test_sweep.py."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""The prioritized replay buffer (PLAN M6.3; final-design 13.5, 18): α_PER 0.4, β_PER 0.6 -> 1, ε_d 1, ε_a
+"""The prioritized replay buffer (PLAN M6.3; system-design 13.5, 18): α_PER 0.4, β_PER 0.6 -> 1, ε_d 1, ε_a
 0.001."""
 
 from __future__ import annotations

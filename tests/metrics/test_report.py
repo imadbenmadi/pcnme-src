@@ -1,4 +1,4 @@
-"""`pcnme report` (PLAN M7 acceptance: a hand-checked interval from synthetic data; final-design 16.3)."""
+"""`pcnme report` (PLAN M7 acceptance: a hand-checked interval from synthetic data; system-design 16.3)."""
 
 from __future__ import annotations
 

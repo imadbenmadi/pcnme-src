@@ -1,4 +1,4 @@
-"""The radio on the testbed (PLAN M9.1 step 5; final-design 15.3).
+"""The radio on the testbed (PLAN M9.1 step 5; system-design 15.3).
 
 tc cannot give every virtual car its own rate on one interface, so the uplink pipe runs in software at the
 zone's intake with the fast-mode code (Zone.upload with the car's R_car and T^bud_car, net/radio.py), and

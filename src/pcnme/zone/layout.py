@@ -1,4 +1,4 @@
-"""Who is a neighbour (final-design 7.5, 18 Layout; PLAN M3.2).
+"""Who is a neighbour (system-design 7.5, 18 Layout; PLAN M3.2).
 
 1. Candidates: every zone whose coverage circle overlaps this one (centre distance < 2 ℓ_z) or whose centre
    is within ℓ_nb; the cloud is never a neighbour position.

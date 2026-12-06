@@ -1,4 +1,4 @@
-"""The run's logs (final-design 16.3; docs/METRICS.md; PLAN M3.10; QUESTIONS Q28).
+"""The run's logs (system-design 16.3; docs/METRICS.md; PLAN M3.10; QUESTIONS Q28).
 
 Rows are collected during a run and written once at the end: Parquet files under results/<run_id>/ (the
 source of every reported number) and the same rows as InfluxDB line protocol (points.lp, for Grafana only).

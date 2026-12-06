@@ -1,4 +1,4 @@
-"""The zone container (PLAN M9.1 step 6; final-design 15.4): the fast-mode Zone on RealClock, MQTT (EMQX) for
+"""The zone container (PLAN M9.1 step 6; system-design 15.4): the fast-mode Zone on RealClock, MQTT (EMQX) for
 the bus, HTTP for the calls (QUESTIONS Q53: netem gives the delays), the radio pipe in software at the intake
 (15.3), and the car endpoints: POST /tasks (uploads, testbed/http.py), DELETE /uploads, POST /cars (attach),
 POST /gps; GET /closed lists the closed tasks for the runner.
@@ -239,7 +239,7 @@ def main() -> None:  # pragma: no cover - runs in the container (the compose tes
     from pcnme.zone import zone as zone_module
 
     tracer = Tracer.from_env(os.environ.get("PCNME_ZONE_ID", "zone"), lambda: clock.now)
-    if tracer is not None:  # analysis only (final-design 5.4)
+    if tracer is not None:  # analysis only (system-design 5.4)
         zone_module.HOP = tracer.mark
     bus = MqttBus(clock, os.environ.get("MQTT_HOST", "broker"))
     from pcnme.testbed.live import LivePusher, LiveZone

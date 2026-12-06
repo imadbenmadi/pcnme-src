@@ -1,4 +1,4 @@
-"""The cloud container (PLAN M9.1 step 6; final-design 15.4): the fast-mode Cloud (its executor with many
+"""The cloud container (PLAN M9.1 step 6; system-design 15.4): the fast-mode Cloud (its executor with many
 slots) on RealClock, MQTT for its reports and state, and POST/GET/DELETE /tasks over HTTP (testbed/http.py).
 
 python -m pcnme.testbed.cloud, with PCNME_CONFIG, PCNME_SEED, MQTT_HOST, PCNME_SECONDS.

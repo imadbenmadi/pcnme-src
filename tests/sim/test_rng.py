@@ -1,4 +1,4 @@
-"""Seeded random streams (PLAN M0.3; final-design 15.2, 13.2; QUESTIONS Q4-Q6)."""
+"""Seeded random streams (PLAN M0.3; system-design 15.2, 13.2; QUESTIONS Q4-Q6)."""
 
 from __future__ import annotations
 
@@ -185,7 +185,7 @@ def test_keyed_uniforms_are_uniform_in_the_open_interval() -> None:
     assert stats.kstest(u, "uniform").pvalue > 1e-3  # fixed seed: deterministic, not flaky
 
 
-# --- R7: seed ranges (fast_mode.seed_split; final-design 16.3) ----------------------------------------------
+# --- R7: seed ranges (fast_mode.seed_split; system-design 16.3) ---------------------------------------------
 
 
 @pytest.mark.parametrize(

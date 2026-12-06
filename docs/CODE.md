@@ -6,8 +6,8 @@ each step. Read it with the code open beside it.
 
 Two habits make the code easier to read:
 
-- **Comments cite the design.** `# final-design 8.4 step 2` or `(6A.3)` points to a section of
-  [`final-design.md`](final-design.md), the specification. If the code and a comment seem to disagree, the
+- **Comments cite the design.** `# system-design 8.4 step 2` or `(6A.3)` points to a section of
+  [`system-design.md`](system-design.md), the specification. If the code and a comment seem to disagree, the
   design section says which one is right.
 - **Every number is in the config.** [`config/default.yaml`](../config/default.yaml) holds every constant
   with its source (a paper, a measurement or a reason). Internally, everything is in seconds, bits, watts,

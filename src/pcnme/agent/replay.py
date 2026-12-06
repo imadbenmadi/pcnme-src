@@ -1,4 +1,4 @@
-"""The replay buffer (final-design 13.5, 18 RL and Pretraining rows; PLAN M6.3). THIS TOUCHES THE AGENT.
+"""The replay buffer (system-design 13.5, 18 RL and Pretraining rows; PLAN M6.3). THIS TOUCHES THE AGENT.
 
 Two parts: the agent's own transitions (a ring of rl.replay_agent = 100 000, the oldest overwritten) and the
 expert transitions, kept for good in a part that is never overwritten. Prioritized replay over both (Schaul

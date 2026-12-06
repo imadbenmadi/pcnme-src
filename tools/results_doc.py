@@ -468,7 +468,7 @@ def main() -> int:
         "from "
         "the files cited under each table; nothing here is typed by hand. Regenerate after any new run.",
         "",
-        "Methods (final-design 16.1): PCNME, Greedy, D3QN + greedy demos, D3QN (scratch), VFC PPO, Tang & "
+        "Methods (system-design 16.1): PCNME, Greedy, D3QN + greedy demos, D3QN (scratch), VFC PPO, Tang & "
         "Wong, "
         "QECO, Random. Scenarios (16.2): S1 light, S2 medium, S3 overload (rho 1.5), S4 tight deadlines, S5 "
         "tight "
@@ -482,7 +482,7 @@ def main() -> int:
     out += [
         "## Testbed vs fast mode (VFC grid)",
         "",
-        "The Docker testbed (final-design 15.4): 40 cars, 4 zones, real MQTT and HTTP over shaped networks, "
+        "The Docker testbed (system-design 15.4): 40 cars, 4 zones, real MQTT and HTTP over shaped networks, "
         "60 s "
         "runs, 5 evaluation seeds; each next to its fast-mode twin (same scenario, method, seed and fleet). "
         "Mean ± 95 % Student t interval (4 degrees of freedom). Every learning method learns online in its "

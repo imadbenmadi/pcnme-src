@@ -1,4 +1,4 @@
-"""The methods in the agent's seat and how the learning ones are trained (final-design 16.1, 13.5, 18; PLAN
+"""The methods in the agent's seat and how the learning ones are trained (system-design 16.1, 13.5, 18; PLAN
 M7). THIS TOUCHES THE AGENT: the baselines use its 48 inputs, 6 actions, masks, reward and time-based
 discount.
 

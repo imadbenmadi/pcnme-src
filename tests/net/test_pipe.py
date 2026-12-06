@@ -1,4 +1,4 @@
-"""FIFO pipe (PLAN M1.2; final-design 4.1, 4.3)."""
+"""FIFO pipe (PLAN M1.2; system-design 4.1, 4.3)."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def test_three_transfers_by_hand() -> None:
 
 
 def test_transfer_time_is_wait_plus_push_plus_delay() -> None:
-    # final-design 4.1: T = W_pipe + S / B + d
+    # system-design 4.1: T = W_pipe + S / B + d
     pipe = FifoPipe(B)
     pipe.send(now=0.0, size_bits=3 * S, delay=0.0)  # busy until 3 ms
     t = pipe.send(now=0.001, size_bits=2 * S, delay=0.004)
@@ -71,7 +71,7 @@ def test_back_to_back_transfers_queue_their_pushes() -> None:
     assert pipe.t_free == pytest.approx(0.005)
 
 
-# --- R5: the current wait is known exactly (final-design 4.3) -----------------------------------------------
+# --- R5: the current wait is known exactly (system-design 4.3) ----------------------------------------------
 
 
 def test_wait_at_reads_the_wait_without_sending() -> None:
@@ -86,7 +86,7 @@ def test_a_fresh_pipe_has_no_wait() -> None:
     assert FifoPipe(B).wait_at(0.0) == 0.0
 
 
-# --- Traffic intensity (final-design 2: TI below 1 keeps up, above 1 grows without limit) -------------------
+# --- Traffic intensity (system-design 2: TI below 1 keeps up, above 1 grows without limit) ------------------
 
 
 def poisson_run(ti: float, n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:

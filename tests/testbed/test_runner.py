@@ -1,4 +1,4 @@
-"""The testbed runner (PLAN M9.3; final-design 15.4, 15.7, 16.3): shaping from the config, the run's
+"""The testbed runner (PLAN M9.3; system-design 15.4, 15.7, 16.3): shaping from the config, the run's
 environment, scheduled events, and the zones' rows merged into one run's Parquet tables."""
 
 from __future__ import annotations

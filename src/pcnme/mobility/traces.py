@@ -1,4 +1,4 @@
-"""Replayed SUMO traces with the grid's interface (final-design 10, 16.2, 18; PLAN LuST): a trace map's cars
+"""Replayed SUMO traces with the grid's interface (system-design 10, 16.2, 18; PLAN LuST): a trace map's cars
 move as recorded vehicles did, instead of walking the VFC grid.
 
 A trace is one time of day: every vehicle's positions inside the crop, every fcd_period_s, in the crop's own

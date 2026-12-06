@@ -1,4 +1,4 @@
-"""The VFC grid and the walker (PLAN M3.8; final-design 10, 16.2, 18; QUESTIONS Q24-Q26)."""
+"""The VFC grid and the walker (PLAN M3.8; system-design 10, 16.2, 18; QUESTIONS Q24-Q26)."""
 
 from __future__ import annotations
 

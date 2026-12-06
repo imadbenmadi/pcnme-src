@@ -4,27 +4,27 @@ PCNME places the computing tasks of moving cars across fog zones and the cloud. 
 
 ## Sources of truth (read in this order, nothing else)
 
-1. `docs/final-design.md` — the complete design. It is the specification. Every behaviour, formula, message and rule in the code must come from it, and the code cites the section it implements (for example `# final-design 8.4 step 2`).
+1. `docs/system-design.md` — the complete design. It is the specification. Every behaviour, formula, message and rule in the code must come from it, and the code cites the section it implements (for example `# system-design 8.4 step 2`).
 2. `docs/PLAN.md` — the build order. Work on exactly one milestone item at a time.
 3. `config/default.yaml` — every number. Never hard-code a number that is in the config.
 4. `docs/CHANGES.md` and `docs/QUESTIONS.md` — open design issues found while coding.
 
-Not specifications: `visual/`, `excalidraw/` (old illustrations with example numbers), `reference/vfc/` (the VFC paper's code, read-only reference). If any of these disagree with `docs/final-design.md`, the final design wins.
+Not specifications: `visual/`, `excalidraw/` (old illustrations with example numbers), `reference/vfc/` (the VFC paper's code, read-only reference). If any of these disagree with `docs/system-design.md`, the system design wins.
 
 ## Hard rules
 
 - **Never change the design in code.** If the spec is unclear, contradictory, or impossible to implement as written: stop, write the issue to `docs/QUESTIONS.md` (or use the design-change skill), and ask Imed. Never invent behaviour to fill a gap, and never "simplify" a rule silently.
 - **Tests first.** For every rule you implement, write the test that checks it, then the code. A milestone item is done only when its acceptance tests in `docs/PLAN.md` pass.
 - **Say when something touches the agent.** Any change that alters the agent's 48 inputs, its 6 actions, the masks or the reward must be called out explicitly to Imed.
-- **Determinism.** Every random draw comes from the seeded stream for its purpose (arrivals, run times, link delays, mobility, …). The same config and seed must give a bit-identical event log. No `random` module globals, no wall-clock time in fast mode, no unseeded UUIDs (ids are built as in final-design 5.5).
-- **No clock comparisons across machines** (final-design 5.4): messages carry budgets, durations and versions, never another machine's timestamp in a decision.
-- **Do not copy code from `reference/vfc/`.** It has no license. Reimplement from the paper and the final design; reading it to check a formula or constant is fine.
+- **Determinism.** Every random draw comes from the seeded stream for its purpose (arrivals, run times, link delays, mobility, …). The same config and seed must give a bit-identical event log. No `random` module globals, no wall-clock time in fast mode, no unseeded UUIDs (ids are built as in system-design 5.5).
+- **No clock comparisons across machines** (system-design 5.4): messages carry budgets, durations and versions, never another machine's timestamp in a decision.
+- **Do not copy code from `reference/vfc/`.** It has no license. Reimplement from the paper and the system design; reading it to check a formula or constant is fine.
 - **Small steps.** One milestone item per branch / PR. Keep functions small and typed. No new dependencies without saying why.
 - **Units.** Internally: seconds, bits, bits per second, watts, joules, metres. Convert at the edges (config loader, logs).
 
 ## Workflow for each item
 
-Use the `implement-step` skill. In short: read the PLAN item → read every final-design section it cites, in full → list the rules you will implement → write the tests → implement → run `check` → report what was done, what was not, and any question.
+Use the `implement-step` skill. In short: read the PLAN item → read every system-design section it cites, in full → list the rules you will implement → write the tests → implement → run `check` → report what was done, what was not, and any question.
 
 ## Environment
 
@@ -36,14 +36,14 @@ Use the `implement-step` skill. In short: read the PLAN item → read every fina
 - Config arithmetic: `python tools/calc_defaults.py`.
 - Data and results: everything under `data/` (`$PCNME_DATA_DIR`), one folder per map, `data/<map>/` (layout in `data/DATA.md`, code in `src/pcnme/paths.py`). Big files are git-ignored, the small important ones (CSV summaries, w*, manifests, calibration) are committed. Run schema in `docs/METRICS.md`. Grafana is only for viewing; reported numbers always come from Parquet / `summary.csv`.
 - Training and evaluation: `train.py`, `evaluate.py`, `run_testbed.py` at the root (`RUN_TRAINING.md`); each has `--smoke` (2–3 min, writes to `data/smoke/`). Never start a full run unasked: the user starts those.
-- Docker (M9 only, home desktop): `docker/compose.yaml`, profiles `monitoring` (InfluxDB, Grafana) and `testbed`. No Docker load while training runs. Do not change networks, addresses or shaping without checking final-design 15.4.
+- Docker (M9 only, home desktop): `docker/compose.yaml`, profiles `monitoring` (InfluxDB, Grafana) and `testbed`. No Docker load while training runs. Do not change networks, addresses or shaping without checking system-design 15.4.
 - Fast mode must run on Windows and Linux alike: use `pathlib`, no shell-specific code; multiprocessing must work with the `spawn` start method; set `PYTHONUTF8=1` on Windows.
 
 ## Layout
 
 ```
 src/pcnme/
-  config.py        config loader + derived values (B_WAN, λ_car, E_ref, C^en_max) final-design 18
+  config.py        config loader + derived values (B_WAN, λ_car, E_ref, C^en_max) system-design 18
   ids.py           task ids, attempt keys, snapshot versions                     5.5
   sim/             discrete-event clock, seeded random streams                   15.2
   net/             FIFO pipe, radio (Shannon), backhaul, WAN in series            4

@@ -1,4 +1,4 @@
-"""The HTTP adapter (PLAN M9.1 step 4; final-design 5.3, 15.2): the zone's calls interface over real HTTP.
+"""The HTTP adapter (PLAN M9.1 step 4; system-design 5.3, 15.2): the zone's calls interface over real HTTP.
 
 - HttpCalls (the caller): POST /tasks, GET /tasks (probe), DELETE /tasks (cancel), sent when the zone calls,
   on the process's network thread (testbed/netloop.py); the reply runs on the caller's loop thread.

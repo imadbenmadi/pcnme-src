@@ -119,7 +119,7 @@ links shaped with `tc netem`, to measure how far the simulation is from a runnin
 | --- | --- |
 | [`src/pcnme/`](src/pcnme) | the system: links, queues, zones, cars, mobility, the agent, NSGA-II, the viewer, the testbed |
 | [`config/default.yaml`](config/default.yaml) | every number, each with its source (paper, measurement or reason) |
-| [`docs/final-design.md`](docs/final-design.md) | the full design; the code cites its sections |
+| [`docs/system-design.md`](docs/system-design.md) | the full design; the code cites its sections |
 | [`data/`](data/DATA.md) | calibration, NSGA-II fronts, training logs and results per map |
 | [`paper/`](paper/README.md) | the LaTeX paper; its plots are generated from the result files |
 | [`visual/`](visual/README.md) | the animated explainers |

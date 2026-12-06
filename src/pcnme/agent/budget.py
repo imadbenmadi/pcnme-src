@@ -1,4 +1,4 @@
-"""The training budget in decisions and the baselines' ε schedule (final-design 16.1, 18 RL row; PLAN M7).
+"""The training budget in decisions and the baselines' ε schedule (system-design 16.1, 18 RL row; PLAN M7).
 
 16.1 fairness: every learning method trains on the same number of decisions. One Budget is shared by the
 agents of all zones; each decision an agent makes counts once; once it is used up the agents stop learning

@@ -1,4 +1,4 @@
-"""A learning zone's online trainer in its own process (final-design 13.5, 15.5; QUESTIONS Q62, 11 Nov).
+"""A learning zone's online trainer in its own process (system-design 13.5, 15.5; QUESTIONS Q62, 11 Nov).
 
 On the testbed a zone that learns gets two CPUs: one for the zone (decisions, queues, MQTT), one for its
 trainer. The zone keeps acting with its agent and turns its decisions and transitions into samples as in

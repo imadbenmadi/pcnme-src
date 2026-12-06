@@ -1,4 +1,4 @@
-"""Command-line entry point `pcnme` (final-design 15.6 pipeline, 16). Subcommands are filled in milestone by
+"""Command-line entry point `pcnme` (system-design 15.6 pipeline, 16). Subcommands are filled in milestone by
 milestone.
 
     pcnme run --scenario S2 --method greedy --seeds 3000-3004 [--seconds 60] [--cars 200] [--out results]

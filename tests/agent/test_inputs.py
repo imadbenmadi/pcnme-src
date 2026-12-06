@@ -1,4 +1,4 @@
-"""The agent's 48 inputs (PLAN M4.1; final-design 11.1, 12.3, 12.4, 7.2, 10.2; QUESTIONS Q32-Q34).
+"""The agent's 48 inputs (PLAN M4.1; system-design 11.1, 12.3, 12.4, 7.2, 10.2; QUESTIONS Q32-Q34).
 
 Expected values are by hand from config/default.yaml: mean delays backhaul 3 ms, broker 1 ms, radio downlink
 3 ms, WAN 62.5 ms; T1 150 KB in, 3 KB out; T2 9 000 KB; the largest deadline is T2's loose 3 s.

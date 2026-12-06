@@ -1,4 +1,4 @@
-"""LuST traces (PLAN LuST; final-design 16.2, 18; Codeca et al. 2015): SUMO runs of the whole LuST scenario,
+"""LuST traces (PLAN LuST; system-design 16.2, 18; Codeca et al. 2015): SUMO runs of the whole LuST scenario,
 recorded only inside a square crop around central Luxembourg, one run per time of day (maps.lust in the
 config), written as the replayer's trace files (mobility/traces.py).
 

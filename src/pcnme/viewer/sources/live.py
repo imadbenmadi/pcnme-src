@@ -3,7 +3,7 @@ the zones push to (testbed/live.py, started by run_live.py).
 
 The page polls `delta(run, since)` about once a second and appends what is new: the tasks closed (each with
 its attempts, the same columns as a replay), the zones' slots and the agents' learning, and the cars'
-positions. Times are seconds since the run's first point, on the containers' shared wall clock (final-design
+positions. Times are seconds since the run's first point, on the containers' shared wall clock (system-design
 5.4: display only). A poll reads back a few seconds before its cursor, because each zone posts its points once
 a second and a later post can carry earlier times; the page keeps tasks by id and samples by time, so overlaps
 are harmless.
@@ -130,7 +130,7 @@ def task_object(row: Mapping[str, Any], t0: float, offsets: dict[str, float] | N
 
     The creation time is the car's clock, the attempts the anchor's (replay.anchor_offsets): it is moved onto
     the anchor's clock by its first send - upload, or by the anchor's last such offset (`offsets`, kept per
-    anchor) for a task dropped before any attempt. Display only (final-design 5.4)."""
+    anchor) for a task dropped before any attempt. Display only (system-design 5.4)."""
     t = row["task"]
     sends = [a["t_send_s"] for a in row.get("attempts", []) if isinstance(a.get("t_send_s"), int | float)]
     raw = t.get("time_s")

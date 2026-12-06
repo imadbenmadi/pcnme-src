@@ -1,6 +1,6 @@
-"""The testbed's emulated network (PLAN M9.2; final-design 15.4 "to verify", 4.2, 18): routing through wan-gw,
-netem's delays against the config's intervals, transfers not distorted by jitter reordering, warm TCP, and one
-shaped crossing per hop. Runs on the compose stack of conftest.py: pytest -m testbed."""
+"""The testbed's emulated network (PLAN M9.2; system-design 15.4 "to verify", 4.2, 18): routing through
+wan-gw, netem's delays against the config's intervals, transfers not distorted by jitter reordering, warm TCP,
+and one shaped crossing per hop. Runs on the compose stack of conftest.py: pytest -m testbed."""
 
 from __future__ import annotations
 

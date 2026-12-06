@@ -1,4 +1,4 @@
-"""Online learning in every zone (PLAN M6.5, M6 acceptance; final-design 13.5, 13.6, 11.2)."""
+"""Online learning in every zone (PLAN M6.5, M6 acceptance; system-design 13.5, 13.6, 11.2)."""
 
 from __future__ import annotations
 

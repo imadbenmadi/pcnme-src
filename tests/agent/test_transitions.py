@@ -1,4 +1,4 @@
-"""Transitions (PLAN M4.3; final-design 11.3, 7.1.3, 7.3, 9.1; QUESTIONS Q36).
+"""Transitions (PLAN M4.3; system-design 11.3, 7.1.3, 7.3, 9.1; QUESTIONS Q36).
 
 The scripted runs use two zones with every delay and run at its mean (tests/zone/harness.py), so every time is
 by hand: a T1 made at t is in at t + 3 ms (radio delay) + 2.226 ms (150 KB at 539.1 Mbps from 300 m); run here

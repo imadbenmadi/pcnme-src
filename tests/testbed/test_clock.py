@@ -1,4 +1,4 @@
-"""The testbed's real clock (final-design 15.2; PLAN M9.1 step 1): EventClock's interface on real time, one
+"""The testbed's real clock (system-design 15.2; PLAN M9.1 step 1): EventClock's interface on real time, one
 loop thread running every callback, work handed in from other threads."""
 
 from __future__ import annotations

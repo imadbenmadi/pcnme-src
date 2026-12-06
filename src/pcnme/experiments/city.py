@@ -1,4 +1,4 @@
-"""The city in fast mode: zones, the cloud, the bus, the WAN and cars that move (final-design 3, 9.7, 10,
+"""The city in fast mode: zones, the cloud, the bus, the WAN and cars that move (system-design 3, 9.7, 10,
 16.2; PLAN M3.8).
 
 Every GPS period (100 ms) each car, in a fixed order: moves on the grid, chooses its access point (in range,

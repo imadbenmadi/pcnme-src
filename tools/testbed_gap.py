@@ -1,4 +1,4 @@
-"""PLAN M9.4 (final-design 16.3): the same scenario, method and seed in fast mode and on the testbed; the gap.
+"""PLAN M9.4 (system-design 16.3): one scenario, method and seed in fast mode and on the testbed; the gap.
 
 Run the testbed first (python -m pcnme.testbed.runner ...), then:
     python tools/testbed_gap.py --scenario S2 --method greedy --seed 3000 --seconds 60

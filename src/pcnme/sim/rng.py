@@ -1,4 +1,4 @@
-"""Seeded random streams, one per purpose (final-design 15.2; PLAN M0.3; QUESTIONS Q4-Q6).
+"""Seeded random streams, one per purpose (system-design 15.2; PLAN M0.3; QUESTIONS Q4-Q6).
 
 Every random draw of a run comes from one run seed. Purposes are told apart by name, never by position, so
 adding a purpose later never changes the draws of the others.
@@ -95,7 +95,7 @@ def _purpose(name: str, kind: Kind) -> str:
 
 
 class RandomStreams:
-    """All random streams of one run, derived from its seed (final-design 15.2)."""
+    """All random streams of one run, derived from its seed (system-design 15.2)."""
 
     def __init__(self, seed: int, usage: str, seed_split: Mapping[str, range]) -> None:
         if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:

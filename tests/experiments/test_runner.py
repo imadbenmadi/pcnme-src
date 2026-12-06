@@ -1,4 +1,4 @@
-"""The scenario runner and `pcnme run` (PLAN M7; final-design 16.1, 16.3; QUESTIONS Q41-Q43, Q45).
+"""The scenario runner and `pcnme run` (PLAN M7; system-design 16.1, 16.3; QUESTIONS Q41-Q43, Q45).
 
 Evaluation runs on seeds 3000-3999 only (16.3), so these tests use them: the runner refuses any other.
 """

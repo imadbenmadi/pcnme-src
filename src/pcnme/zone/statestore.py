@@ -1,5 +1,5 @@
 """A zone's state store: its neighbours' and the cloud's newest snapshots, its own pending sends, and the WAN-
-wait estimate (final-design 3, 4.3, 5.2, 5.4, 9.2; PLAN M3.3).
+wait estimate (system-design 3, 4.3, 5.2, 5.4, 9.2; PLAN M3.3).
 
 - Snapshots come by two paths: zone/{id}/state every state period, and every POST /tasks reply (R1). The
   store keeps, per zone, the one with the highest version (epoch first, 5.5) and its local receive time.

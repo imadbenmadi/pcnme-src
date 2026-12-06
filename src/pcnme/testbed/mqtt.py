@@ -1,4 +1,4 @@
-"""The MQTT adapter (PLAN M9.1 step 3; final-design 5.1, 5.2, 9.6, 15.2): the fast-mode bus's interface
+"""The MQTT adapter (PLAN M9.1 step 3; system-design 5.1, 5.2, 9.6, 15.2): the fast-mode bus's interface
 (connect -> a client with subscribe, unsubscribe, count, publish, alive) on a real broker (EMQX) via paho.
 
 - Subscription counts per topic as in fast mode: only 0 -> 1 and 1 -> 0 reach the broker (9.6).

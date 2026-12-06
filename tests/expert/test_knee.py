@@ -1,5 +1,5 @@
 """The knee point and the weight w on synthetic fronts with known answers (PLAN M5.3, M5 acceptance;
-final-design 13.3)."""
+system-design 13.3)."""
 
 from __future__ import annotations
 

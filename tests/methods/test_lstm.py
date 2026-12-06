@@ -1,4 +1,4 @@
-"""Tang & Wong and QECO (PLAN M7; final-design 16.1, 18: H = 10; QUESTIONS Q44)."""
+"""Tang & Wong and QECO (PLAN M7; system-design 16.1, 18: H = 10; QUESTIONS Q44)."""
 
 from __future__ import annotations
 

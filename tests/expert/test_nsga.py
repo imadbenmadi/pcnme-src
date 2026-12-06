@@ -1,4 +1,4 @@
-"""NSGA-II over one window (PLAN M5.2; final-design 13.2.5-13.2.6, 18).
+"""NSGA-II over one window (PLAN M5.2; system-design 13.2.5-13.2.6, 18).
 
 The run tests use the short window of test_window.py and a tiny budget (population 4, 2 generations).
 """

@@ -1,4 +1,4 @@
-"""Masks, q*, Greedy and Random in one zone (PLAN M2.8; final-design 7.2, 7.3, 16.1, 12.4)."""
+"""Masks, q*, Greedy and Random in one zone (PLAN M2.8; system-design 7.2, 7.3, 16.1, 12.4)."""
 
 from __future__ import annotations
 

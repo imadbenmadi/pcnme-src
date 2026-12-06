@@ -1,4 +1,4 @@
-"""Loss detection, retry and cancel (PLAN M3.6; final-design 9.1, 9.3, 9.4, 9.5.5; QUESTIONS Q23). Two zones,
+"""Loss detection, retry and cancel (PLAN M3.6; system-design 9.1, 9.3, 9.4, 9.5.5; QUESTIONS Q23). Two zones,
 every delay at its mean and every run at its mean (deterministic), so the times are by hand. The task is
 created at 0.1 s; the T1 / T4 upload ends at t_rx = 0.1 + 5.226 ms."""
 

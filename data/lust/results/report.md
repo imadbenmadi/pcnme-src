@@ -1,6 +1,6 @@
 # Results
 
-Mean ± 95 % Student t interval over the seeds (final-design 16.3).
+Mean ± 95 % Student t interval over the seeds (system-design 16.3).
 
 ## S1
 

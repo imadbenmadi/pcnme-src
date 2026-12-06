@@ -1,5 +1,5 @@
 """One fog zone end to end in fast mode: upload, intake, TOF, placement, execution, delivery, ack, close
-(final-design 6A-6E, 7.1, 8, 10.3; PLAN M2.6).
+(system-design 6A-6E, 7.1, 8, 10.3; PLAN M2.6).
 
 Reuses the M1 pieces: the backhaul is a FIFO pipe, a cloud transfer is a CloudPath over the shared WAN pipe,
 the zone's node and the cloud run the same Executor. The radio uplink shares its airtime among the uploads in
@@ -196,7 +196,7 @@ class AckMessage:
     zone_id: str
 
 
-# Testbed analysis only (testbed/trace.py, final-design 5.4): HOP(task_id, attempt, event, own-clock time or
+# Testbed analysis only (testbed/trace.py, system-design 5.4): HOP(task_id, attempt, event, own-clock time or
 # None); unset in fast mode.
 HOP: Callable[[Any, int, str, float | None], None] | None = None
 

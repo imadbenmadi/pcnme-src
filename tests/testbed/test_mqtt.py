@@ -1,4 +1,4 @@
-"""The MQTT adapter behind the bus's client interface (PLAN M9.1 step 3; final-design 5.1, 5.2, 9.6), with a
+"""The MQTT adapter behind the bus's client interface (PLAN M9.1 step 3; system-design 5.1, 5.2, 9.6), with a
 fake paho client: subscription counts (0 -> 1 and 1 -> 0 reach the broker), QoS, retained, expiry, the last
 will, and deliveries handed to the loop thread."""
 

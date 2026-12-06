@@ -1,4 +1,4 @@
-"""Where a task's time goes on the testbed, hop by hop (PLAN Q1; final-design 5.4: the shared host clock,
+"""Where a task's time goes on the testbed, hop by hop (PLAN Q1; system-design 5.4: the shared host clock,
 for analysis only). Needs a run made with PCNME_TRACE=<n> (every n-th task traced).
 
     set PCNME_TRACE=5 && uv run --extra testbed python -m pcnme.testbed.runner --scenario S4 ...

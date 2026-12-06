@@ -1,4 +1,4 @@
-"""Per-hop timestamps of sampled tasks on the testbed, for analysis only (final-design 5.4: the containers
+"""Per-hop timestamps of sampled tasks on the testbed, for analysis only (system-design 5.4: the containers
 share the host's clock, which analysis may use and decisions never do; PLAN Q1).
 
 Switched on with PCNME_TRACE=<n> (every n-th task of each car, by sequence number). Each process records

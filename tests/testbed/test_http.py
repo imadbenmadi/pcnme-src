@@ -1,4 +1,4 @@
-"""The HTTP adapter (PLAN M9.1 step 4; final-design 5.3): POST, GET and DELETE /tasks between a caller's
+"""The HTTP adapter (PLAN M9.1 step 4; system-design 5.3): POST, GET and DELETE /tasks between a caller's
 RealClock loop and a target served by FastAPI on its own loop; replies come back on the caller's loop."""
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""M5 acceptance tests (PLAN M5; final-design 13.2-13.4, 16.5; QUESTIONS Q38).
+"""M5 acceptance tests (PLAN M5; system-design 13.2-13.4, 16.5; QUESTIONS Q38).
 
 - Knee and w on synthetic fronts with known answers: tests/expert/test_knee.py.
 - Front check (16.5): S2 fronts hold at least 5 distinct points. With the small budget of the cloud session

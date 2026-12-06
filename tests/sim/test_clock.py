@@ -1,4 +1,4 @@
-"""Discrete-event clock (PLAN M1.1; final-design 15.2)."""
+"""Discrete-event clock (PLAN M1.1; system-design 15.2)."""
 
 from __future__ import annotations
 

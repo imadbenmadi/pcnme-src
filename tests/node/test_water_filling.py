@@ -1,4 +1,4 @@
-"""The water-filling wait estimate (CHANGES C4; final-design 8.5).
+"""The water-filling wait estimate (CHANGES C4; system-design 8.5).
 
 Ŵ^queue_q is the level with sum_j max(0, Ŵ^queue_q - T^rem_q,j) = Ω: the backlog Ω, poured onto the c_q slots
 in the order they free up, fills them all to that level. T^rem_q,j = each slot's remaining time (0 when free);

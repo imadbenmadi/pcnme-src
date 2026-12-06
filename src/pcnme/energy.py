@@ -1,4 +1,4 @@
-"""Energy accounting (final-design 12).
+"""Energy accounting (system-design 12).
 
 Decisions use the dynamic energy one attempt causes: the network that carries its data plus the node that runs
 it (12.1). For one attempt (12.2):

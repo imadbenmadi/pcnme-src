@@ -1,4 +1,4 @@
-"""M4 acceptance tests (PLAN M4; final-design 11.1, 11.3, 11.4; N18).
+"""M4 acceptance tests (PLAN M4; system-design 11.1, 11.3, 11.4; N18).
 
 - The input vector: 48 long, in the order of 11.1, every value in its range: on hand-built contexts (a
   Hypothesis test) and on every decision of real Greedy runs.

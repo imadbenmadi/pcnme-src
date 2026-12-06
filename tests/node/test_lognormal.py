@@ -1,4 +1,4 @@
-"""Lognormal run times fitted to each row's mean and p95 (CHANGES C5; QUESTIONS Q7; final-design 14.4, 18)."""
+"""Lognormal run times fit to each row's mean and p95 (CHANGES C5; QUESTIONS Q7; system-design 14.4, 18)."""
 
 from __future__ import annotations
 

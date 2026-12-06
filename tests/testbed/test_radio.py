@@ -1,6 +1,6 @@
-"""The radio uplink on the testbed (PLAN M9.1 step 5; final-design 15.3, 5.3 POST /tasks): the car sends R_car
-and T^bud_car with its upload, the zone's software pipe (the fast-mode code) shares the airtime, and a remote
-car confirms later through its HTTP reply."""
+"""The radio uplink on the testbed (PLAN M9.1 step 5; system-design 15.3, 5.3 POST /tasks): the car sends
+R_car and T^bud_car with its upload, the zone's software pipe (the fast-mode code) shares the airtime, and a
+remote car confirms later through its HTTP reply."""
 
 from __future__ import annotations
 

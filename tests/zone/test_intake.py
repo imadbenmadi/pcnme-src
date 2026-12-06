@@ -1,4 +1,4 @@
-"""Intake and the anchor deadline (PLAN M2.4; final-design 6A)."""
+"""Intake and the anchor deadline (PLAN M2.4; system-design 6A)."""
 
 from __future__ import annotations
 

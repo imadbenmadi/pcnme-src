@@ -227,7 +227,7 @@ sweep:                           # 16.4 sensitivity sweeps: one factor at a time
   fog_capacity: 1.0              # c_gpu and c_cpu of every fog class (rounded, at least 1)
   wan_bandwidth: 1.0             # B_WAN
 
-ablation:                        # final-design 16.4 switches; every default is the design itself
+ablation:                        # system-design 16.4 switches; every default is the design itself
   neighbours: true               # false: here + cloud only (the 4 neighbour positions empty)
   predictor: true                # false: no predictor (exit = inf, next zone = stays)
   result_forwarding: true        # false: the result reaches the car only through its anchor (9.6)
@@ -239,7 +239,7 @@ ablation:                        # final-design 16.4 switches; every default is 
   federated: none                # 13.7 variants: none (no federated learning) | fedavg | finetune (FedAvg +
                                  # local fine-tuning); phase 2, so phase-1 runs default to none
 
-testbed:                         # the M9.3 runner (final-design 15.4, 15.7)
+testbed:                         # the M9.3 runner (system-design 15.4, 15.7)
   drain_s: 30.0                  # R: after the last arrival, as the fast-mode city (experiments/city.py DRAIN)
   zone_cpus: 1.0                 # final doc 15.5: --cpus of a zone (its own work: agent, queues, MQTT)
   zone_cpus_learning: 2.0        # final doc 15.5 (Q62, 11 Nov): a learning zone, + one CPU for its trainer process
@@ -249,7 +249,7 @@ testbed:                         # the M9.3 runner (final-design 15.4, 15.7)
   preflight_max_no_ack: 0.02     # E: refuse a long run when more of a check run's tasks end without an ack
   events: []                     # STAND-IN (QUESTIONS Q57): [{at_s, action: start | kill | restart, service}]
 
-maps:                            # the city maps (final-design 16.2, 18); train.py / evaluate.py --maps <name>
+maps:                            # the city maps (system-design 16.2, 18); train.py / evaluate.py --maps <name>
   vfc: {kind: grid}              # P: the VFC grid (cars.grid), extended with lights and stops; built in code
   lust:                          # P: LuST (Codeca et al. 2015), SUMO traces replayed (mobility/traces.py)
     kind: trace

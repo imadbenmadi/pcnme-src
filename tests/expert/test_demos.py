@@ -1,4 +1,4 @@
-"""Demonstrations (PLAN M5.4, M5 acceptance; final-design 13.4, 11.3, 11.4; QUESTIONS Q39, Q40).
+"""Demonstrations (PLAN M5.4, M5 acceptance; system-design 13.4, 11.3, 11.4; QUESTIONS Q39, Q40).
 
 The short window of test_window.py (T_warmup 1 s, T_win 0.3 s, S2, 40 cars).
 """

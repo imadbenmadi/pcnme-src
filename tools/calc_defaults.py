@@ -1,4 +1,4 @@
-"""Check that the PCNME default numbers fit together (final-design 18).
+"""Check that the PCNME default numbers fit together (system-design 18).
 
 Reads config/default.yaml, so it can never drift from the config. Placeholders (tag M) must be replaced by
 measured values in the calibration run; then rerun this script. Kept independent of the pcnme package on
@@ -17,7 +17,7 @@ import yaml
 
 KB_TO_BITS = 1e3 * 8
 NJ = 1e-9
-TYPICAL_RADIO_BPS = 600e6  # Friis + Shannon at about 150-200 m (final-design 18)
+TYPICAL_RADIO_BPS = 600e6  # Friis + Shannon at about 150-200 m (system-design 18)
 
 # YAML 1.2 floats: PyYAML follows YAML 1.1, which reads 40.0e6 or 1e9 (no exponent sign) as strings.
 # Needs a dot or an exponent, so integers stay integers.
@@ -70,13 +70,13 @@ def main(path: Path) -> None:
     shares = sum(t["share"] for t in active.values())
     assert abs(shares - 1.0) < 1e-9, f"task shares sum to {shares}, not 1"
 
-    # rho_fog uses the reference class's GPU slot over the whole mix, boulders included (final-design 16.2).
+    # rho_fog uses the reference class's GPU slot over the whole mix, boulders included (system-design 16.2).
     gpu_run = {name: mean_of(tt[name][ref]["gpu"]) for name in active}
     mean_gpu = sum(t["share"] * gpu_run[n] for n, t in active.items())
     capacity = c_gpu / mean_gpu
     print(f"mean GPU run of the mix {mean_gpu * 1e3:.1f} ms; zone GPU capacity {capacity:.1f} tasks/s")
 
-    # Deadlines and the TOF-Broker (final-design 7.1): T_run_strong = mean run on the strongest class,
+    # Deadlines and the TOF-Broker (system-design 7.1): T_run_strong = mean run on the strongest class,
     # fastest slot type.
     t_run_strong = {name: min(mean_of(r) for r in tt[name][strong].values()) for name in active}
     for name, t in active.items():
@@ -87,7 +87,7 @@ def main(path: Path) -> None:
             boulder = t_run_strong[name] >= alpha * d
             print(f"  {name} {kind} D = {d:.3f} s -> {'boulder' if boulder else 'pebble'}")
 
-    # Scenario loads and the one WAN bandwidth (final-design 16.2).
+    # Scenario loads and the one WAN bandwidth (system-design 16.2).
     bits = {n: t["input_kb"] * KB_TO_BITS for n, t in active.items()}
     mean_bits = sum(t["share"] * bits[n] for n, t in active.items())
     soft_bits = sum(t["share"] * bits[n] for n, t in active.items() if t["cls"] == "soft")
@@ -105,7 +105,7 @@ def main(path: Path) -> None:
         )
     print(f"radio TI per zone at S2: {s2_rho * capacity * mean_bits / TYPICAL_RADIO_BPS:.2f}")
 
-    # Energy ratios (final-design 12). Network energy per bit x network PUE.
+    # Energy ratios (system-design 12). Network energy per bit x network PUE.
     pue_net = energy["pue_network"]
     e_bh = energy["e_bh_nj_per_bit"] * NJ * pue_net
     e_wan = energy["e_wan_nj_per_bit"] * NJ * pue_net
@@ -142,7 +142,7 @@ def main(path: Path) -> None:
         )
     print(f"c_en_max (placeholder) = {c_en_max:.2f}")
 
-    # Discount horizon at S2 (final-design 11.3).
+    # Discount horizon at S2 (system-design 11.3).
     gamma, tau = cfg["rl"]["gamma_per_tau"], cfg["rl"]["tau"]
     dt = 1 / (s2_rho * capacity)
     step = gamma ** (dt / tau)

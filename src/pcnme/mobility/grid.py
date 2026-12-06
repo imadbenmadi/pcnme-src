@@ -1,4 +1,4 @@
-"""The VFC grid and a car walking on it (final-design 10, 16.2, 18; PLAN M3.8; QUESTIONS Q24-Q26).
+"""The VFC grid and a car walking on it (system-design 10, 16.2, 18; PLAN M3.8; QUESTIONS Q24-Q26).
 
 Roads run every block_m (200 m, VFC) in x and y over the area; a car moves along a road at its speed and, at
 each intersection, turns at random among the roads that stay on the map, as VFC does (a U-turn included).

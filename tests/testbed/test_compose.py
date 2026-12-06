@@ -1,4 +1,4 @@
-"""The testbed end to end (PLAN M9.1 step 6; final-design 15.4): broker, wan-gw, cloud, 4 zones and one car
+"""The testbed end to end (PLAN M9.1 step 6; system-design 15.4): broker, wan-gw, cloud, 4 zones and one car
 container on the shaped networks; tasks go car -> zone -> executor -> car and close on time.
 
 Needs Docker (Docker Desktop on the home desktop): pytest -m testbed tests/testbed/test_compose.py. Runs in

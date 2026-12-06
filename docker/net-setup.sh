@@ -1,7 +1,7 @@
 #!/bin/sh
-# Applies the emulated network for this container, then runs its command (final-design 15.4).
+# Applies the emulated network for this container, then runs its command (system-design 15.4).
 # Shaping parameters come from environment variables set by compose (and later by the runner, per scenario).
-# To verify in M9 (final-design 15.4): routing through wan-gw, netem jitter distribution, and that jitter
+# To verify in M9 (system-design 15.4): routing through wan-gw, netem jitter distribution, and that jitter
 # does not reorder packets in a way that distorts transfer times.
 set -eu
 
@@ -31,11 +31,11 @@ case "$ROLE" in
   wan-gw)
     # The metro-edge router: the one shared WAN pipe, shaped on its cloud side. U(25, 100) ms one way.
     shape "$(iface_for 10.30.0.)" "${WAN_DELAY_MS:-62.5}" "${WAN_JITTER_MS:-37.5}" "${WAN_RATE:-36mbit}"
-    # Return direction (cloud -> broker / zones): one backhaul crossing (final-design 12.2: 1 WAN + 1 backhaul).
+    # Return direction (cloud -> broker / zones): one backhaul crossing (system-design 12.2: 1 WAN + 1 backhaul).
     shape "$(iface_for 10.20.0.)" "${BACKHAUL_DELAY_MS:-3}" "${BACKHAUL_JITTER_MS:-2}" "10gbit"
     ;;
   cloud)
-    # Return WAN crossing: delay only (results are small, no bandwidth term, final-design 4.2).
+    # Return WAN crossing: delay only (results are small, no bandwidth term, system-design 4.2).
     shape "$(iface_for 10.30.0.)" "${WAN_DELAY_MS:-62.5}" "${WAN_JITTER_MS:-37.5}" "10gbit"
     ip route replace 10.20.0.0/24 via 10.30.0.3
     ;;

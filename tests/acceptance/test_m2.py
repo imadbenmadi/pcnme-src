@@ -1,4 +1,4 @@
-"""M2 acceptance tests (PLAN M2; final-design 16.5, 7.1, 12.2-12.5, 16.2).
+"""M2 acceptance tests (PLAN M2; system-design 16.5, 7.1, 12.2-12.5, 16.2).
 
 - The hand calculations of 16.5 for "here" and "cloud", within 1 %: tests/zone/test_delivery.py (a T1 here,
   L = 23.226 ms; a T4 in the cloud, L = 154.557 ms; a hard T1 to the cloud refused late), listed in

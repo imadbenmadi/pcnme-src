@@ -1,6 +1,6 @@
 # Metrics and log schema
 
-Built in M3.10 (QUESTIONS Q28); the tables are `src/pcnme/metrics/runlog.py` (MEASUREMENT, TAGS). The metrics are those of final-design 16.3. Every run writes the same data in both modes:
+Built in M3.10 (QUESTIONS Q28); the tables are `src/pcnme/metrics/runlog.py` (MEASUREMENT, TAGS). The metrics are those of system-design 16.3. Every run writes the same data in both modes:
 
 - **Parquet files** (the source for the paper's numbers, tables and statistics): `data/<map>/results/runs/<run_id>/tasks.parquet` (evaluate.py; `pcnme run` writes `data/vfc/results/runs/` by default), `attempts.parquet`, `zones.parquet`, `pipes.parquet`, `positions.parquet`, `events.parquet`, `decisions.parquet`, `transitions.parquet`, `learning.parquet`, `episodes.parquet` (each only when the run has rows for it), plus `run.json` with the seed and what the report needs: `method`, `usage` (evaluation), `seconds`, `reward_w`, `training` (the learner's budget total and used, its episodes), `idle_w` (Q46), `objective` (the 13.2.4 constants), `broker_messages` (messages that reached the broker: 9.2's broker load), and for a 16.4 ablation or sweep point its `variant` and `overrides` (its runs go to `results/<variant>/<run_id>/`). A knee-reference run also writes `window.json` (its window tasks, front, knee and genome; QUESTIONS Q45), and a learning method `<scenario>-<method>-train/` (training.json, model.pt).
 - **InfluxDB** (live and replayed views in Grafana only; never the source of a reported number): the same rows as points.
@@ -28,7 +28,7 @@ Built in M3.10 (QUESTIONS Q28); the tables are `src/pcnme/metrics/runlog.py` (ME
 | `episode` | online training episode (PLAN M6.6) | — | `episode`, `seed`, `on_time` (share, 16.3), `mean_c_en`, `tasks`, `updates`, `mean_loss` |
 | `nsga` (not written yet: the fronts are in `data/<map>/nsga/*.json`, one row per window in `fronts.csv`) | window | `window` | `hv`, `front_size`, `knee_f1`, `knee_f2`, `w_knee` |
 
-## Computed after the run (from Parquet, final-design 16.3)
+## Computed after the run (from Parquet, system-design 16.3)
 
 Shares on time / late / dropped / failed; mean, p99 and worst-1 % latency; dynamic and total energy; refusal rate; wasted-attempt energy share; delivery success after a zone change; Jain's index over zone loads; next-zone acc@1 and T_exit error; decisions until the on-time rate reaches 95 %; early-stage performance (first N decisions); hypervolume and distance of the agent's (latency, energy) point to the front. Mean ± 95 % CI over seeds (Student t, n − 1 degrees of freedom). Built so far (`pcnme report`, metrics/stats.py): the four shares and uncovered, the latencies, dynamic and total energy, refusal rate, wasted share, Jain's index and the per-zone load chart, early-stage performance, and every method's (f1, f2) on the knee-reference windows with its distance to the front. Added 15 Nov from the existing runs (`tools/extra_metrics.py`, metrics/extra.py; definitions QUESTIONS Q63; data/<map>/results/extra.md): delivery success after a zone change, next-zone acc@1 and T_exit error (the predictor replayed on the logged positions), decisions until the on-time rate is stable, the hypervolume of the NSGA-II fronts. Not yet: the up-sample ratio (in the learning logs, not in an evaluation run).
 

@@ -1,4 +1,4 @@
-"""Published node state and the anchor's wait estimate (PLAN M1.8; final-design 8.5; QUESTIONS Q8, Q9)."""
+"""Published node state and the anchor's wait estimate (PLAN M1.8; system-design 8.5; QUESTIONS Q8, Q9)."""
 
 from __future__ import annotations
 

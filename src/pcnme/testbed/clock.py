@@ -1,4 +1,4 @@
-"""The testbed's real clock (final-design 15.2; PLAN M9.1 step 1).
+"""The testbed's real clock (system-design 15.2; PLAN M9.1 step 1).
 
 EventClock's interface (now, pending, schedule, schedule_in, cancel) on real time, so the zone, car and cloud
 code runs unchanged in a container. `now` is seconds since the clock started (time.monotonic), never another

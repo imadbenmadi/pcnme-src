@@ -1,4 +1,4 @@
-"""NSGA-II over one window, in pymoo (final-design 13.2.5-13.2.6, 18; PLAN M5.2). THIS TOUCHES THE AGENT: its
+"""NSGA-II over one window, in pymoo (system-design 13.2.5-13.2.6, 18; PLAN M5.2). THIS TOUCHES THE AGENT: its
 fronts become the expert's demonstrations (13.4).
 
 Plain NSGA-II (pymoo's NSGA2): binary tournament selection on rank and crowding, uniform crossover on the

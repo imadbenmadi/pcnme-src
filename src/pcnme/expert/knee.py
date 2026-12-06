@@ -1,4 +1,4 @@
-"""The knee point and the weight w (final-design 13.3; PLAN M5.3). THIS TOUCHES THE AGENT: w is input 48 and
+"""The knee point and the weight w (system-design 13.3; PLAN M5.3). THIS TOUCHES THE AGENT: w is input 48 and
 the time weight of every reward (11.4).
 
 Normalise the final front: f̃_i = (f_i - f_i^min) / Δf_i with Δf_i = f_i^max - f_i^min. The knee is the point

@@ -1,4 +1,4 @@
-"""Trace maps (PLAN LuST; final-design 10, 16.2): recorded vehicles replayed with the grid's interface."""
+"""Trace maps (PLAN LuST; system-design 10, 16.2): recorded vehicles replayed with the grid's interface."""
 
 from __future__ import annotations
 

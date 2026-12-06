@@ -1,4 +1,4 @@
-"""M6 acceptance tests (PLAN M6; final-design 11.2, 11.3, 13.5, 13.6).
+"""M6 acceptance tests (PLAN M6; system-design 11.2, 11.3, 13.5, 13.6).
 
 - Hand-computed n-step target; margin loss zero on non-expert transitions; masked actions never chosen: the
   tests listed in TESTS (checked to exist).

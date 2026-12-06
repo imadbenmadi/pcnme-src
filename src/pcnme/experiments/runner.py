@@ -1,4 +1,4 @@
-"""The scenario runner: train a method, then evaluate it on evaluation seeds (final-design 16.1, 16.3; PLAN
+"""The scenario runner: train a method, then evaluate it on evaluation seeds (system-design 16.1, 16.3; PLAN
 M7). THIS TOUCHES THE AGENT: every learning method runs in the agent's seat (methods/learners.py).
 
 One run = one scenario and one method over a list of evaluation seeds:

@@ -1,4 +1,4 @@
-"""The 48 inputs at a zone's decisions (PLAN M4.1; final-design 11.1, 11.3.1, 6B.6-8, 10.1, 16.3).
+"""The 48 inputs at a zone's decisions (PLAN M4.1; system-design 11.1, 11.3.1, 6B.6-8, 10.1, 16.3).
 
 Two zones with every delay and run at its mean (tests/zone/harness.py), so the numbers are by hand; the city
 with scripted cars for the GPS. The inputs come only from the anchor's own memory.

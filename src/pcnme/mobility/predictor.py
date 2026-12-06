@@ -1,4 +1,4 @@
-"""The mobility predictor (final-design 10.2, 7.4 C3 and C8; PLAN M3.9; QUESTIONS Q27).
+"""The mobility predictor (system-design 10.2, 7.4 C3 and C8; PLAN M3.9; QUESTIONS Q27).
 
 Level 2 (motion math + road grid), where PCNME starts:
 1. Exit time: when the car, going straight on from p with velocity v, crosses its zone's coverage circle

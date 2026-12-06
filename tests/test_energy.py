@@ -1,4 +1,4 @@
-"""Energy accounting (PLAN M2.7; final-design 12.1-12.5)."""
+"""Energy accounting (PLAN M2.7; system-design 12.1-12.5)."""
 
 from __future__ import annotations
 

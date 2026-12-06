@@ -1,4 +1,4 @@
-"""Transitions (final-design 11.3; PLAN M4.3). THIS TOUCHES THE AGENT.
+"""Transitions (system-design 11.3; PLAN M4.3). THIS TOUCHES THE AGENT.
 
 One step = one placement decision at an anchor (11.3.1). s = the 48 inputs at the decision, a = the option
 taken, s' = the same anchor's inputs at its next decision, whichever task that is for (QUESTIONS Q36), Δt =
