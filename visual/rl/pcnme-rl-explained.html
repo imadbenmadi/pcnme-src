@@ -519,7 +519,10 @@ const fmt = (x, d = 3) => (Math.abs(x) < 5e-4 && d >= 3 ? 0 : x).toFixed(d).repl
 
 function prep(cv) {
   const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-  const h = +cv.getAttribute("height");
+  // The CSS height is read once from the markup: writing cv.height below rescales the attribute by dpr,
+  // so reading it again on the next draw would grow the canvas on every frame.
+  if (!cv.dataset.h) cv.dataset.h = cv.getAttribute("height");
+  const h = +cv.dataset.h;
   cv.style.height = h + "px";
   cv.width = Math.max(1, r.width * dpr); cv.height = h * dpr;
   const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -789,7 +792,11 @@ function prep(cv) {
       filled[head] = 1; head = (head + 1) % N;
       if (t % 4 === 0) {
         batch = [];
-        for (let k = 0; k < 8; k++) batch.push(rnd() < 0.35 ? "d" + Math.floor(rnd() * D) : "a" + Math.floor(rnd() * N));
+        const stored = filled.flatMap((f, i) => (f ? [i] : []));  // only slots that already hold transitions
+        for (let k = 0; k < 8; k++) {
+          const demo = rnd() < 0.35 || stored.length === 0;
+          batch.push(demo ? "d" + Math.floor(rnd() * D) : "a" + stored[Math.floor(rnd() * stored.length)]);
+        }
       }
       draw();
     }
