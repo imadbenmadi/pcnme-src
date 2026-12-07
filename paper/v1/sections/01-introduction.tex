@@ -11,7 +11,7 @@ This paper combines the two. NSGA-II plans offline, where computing time is avai
 \begin{figure*}[t]
 \centering
 \input{figures/fig-overview.tex}
-\caption{Overview of PCNME. Offline (left), NSGA-II plans windows of city traffic; every plan of each Pareto front becomes a demonstration, and the knee of each front gives a weight $w$ whose median $w^*$ enters the reward. A D3QN is pretrained on the demonstrations. Online (right), every fog zone runs the same decision chain for each task (a fixed rule, masks, then the agent) and keeps learning from the tasks it closes.}
+\caption{Overview of PCNME. Offline (top), NSGA-II plans windows of city traffic; every plan of each Pareto front becomes a demonstration, and the knee of each front gives a weight $w$ whose median $w^*$ enters the reward. A D3QN is pretrained on the demonstrations, and every zone's agent starts from it. Online (bottom), every fog zone runs the same decision chain for each task (a fixed rule, masks, then the agent) and keeps learning from the tasks it closes.}
 \label{fig:overview}
 \end{figure*}
 

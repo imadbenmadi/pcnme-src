@@ -1,57 +1,60 @@
-% Fig. 1: PCNME in one picture. Offline, NSGA-II turns windows of traffic into a teacher (demonstrations and the
-% weight w*); online, the agent of every zone starts from the pretrained network and keeps learning.
+% Fig. 1: PCNME in one picture. Offline (top), NSGA-II turns windows of traffic into a teacher (demonstrations and
+% the weight w*) and one D3QN is pretrained on it; online (bottom), the agent of every zone starts from that network
+% and keeps learning. One accent colour marks the network (pretrained and deciding); everything else is neutral.
 \begin{tikzpicture}[x=1cm,y=1cm]
-% ---------------- offline band
+% ---------------- panels
 \begin{scope}[on background layer]
-  \fill[fOff, rounded corners=3pt] (-0.2,-2.75) rectangle (8.55,1.15);
-  \fill[fZone, rounded corners=3pt] (8.8,-2.75) rectangle (17.8,1.15);
+  \fill[paper, rounded corners=3pt] (0,-1.75) rectangle (17.6,1.55);
+  \fill[paper, rounded corners=3pt] (0,-6.0) rectangle (17.6,-2.45);
 \end{scope}
-\node[ptitle, anchor=north west] at (-0.1,1.1) {Offline, once per map (simulator)};
-\node[ptitle, anchor=north west] at (8.9,1.1) {Online, in every fog zone};
+\node[ptitle, anchor=north west] at (0.1,1.5) {Offline, once per map (simulator)};
+\node[ptitle, anchor=north west] at (0.1,-2.5) {Online, in every fog zone};
 
-\node[pbox, text width=1.55cm] (win) at (0.75,-0.2) {\textbf{Windows}\\2\,s of city traffic,\\one seed each};
-\node[pbox, text width=1.75cm] (nsga) at (2.85,-0.2) {\textbf{NSGA-II}\\40 plans $\times$\\20 generations};
-% mini Pareto front
-\begin{scope}[shift={(4.25,-0.95)}, x=1.45cm, y=1.35cm]
+% ---------------- offline: windows -> NSGA-II -> front -> demonstrations and w* -> pretraining
+\node[pbox, fill=white, text width=2.0cm] (win) at (1.5,-0.15) {\textbf{Windows}\\2\,s of city traffic,\\one seed each};
+\node[pbox, fill=white, text width=2.0cm] (nsga) at (4.4,-0.15) {\textbf{NSGA-II}\\40 plans $\times$\\20 generations};
+% mini Pareto front of one window
+\begin{scope}[shift={(6.05,-0.85)}, x=1.55cm, y=1.3cm]
   \draw[->, ink, line width=0.4pt] (0,0) -- (1.05,0) node[plab, right] {$f_1$};
   \draw[->, ink, line width=0.4pt] (0,0) -- (0,1.08) node[plab, above] {$f_2$};
   \foreach \x/\y in {0.35/0.80,0.52/0.62,0.70/0.55,0.47/0.92,0.82/0.40,0.62/0.83,0.90/0.66,0.30/0.55}
     \fill[rule] (\x,\y) circle (0.9pt);
-  \draw[front, line width=0.7pt] (0.08,0.95) -- (0.12,0.52) -- (0.22,0.28) -- (0.45,0.17) -- (0.95,0.09);
-  \foreach \x/\y in {0.08/0.95,0.12/0.52,0.45/0.17,0.95/0.09} \fill[front] (\x,\y) circle (1.1pt);
-  \draw[densely dashed, mute, line width=0.35pt] (0.08,0.95) -- (0.95,0.09);
-  \fill[knee] (0.22,0.28) circle (1.6pt);
-  \node[plab, text=knee, anchor=west] at (0.26,0.36) {knee};
-  \node[pnote] at (0.5,-0.22) {front of one window};
+  \draw[ink, line width=0.6pt] (0.08,0.95) -- (0.12,0.52) -- (0.22,0.28) -- (0.45,0.17) -- (0.95,0.09);
+  \foreach \x/\y in {0.08/0.95,0.12/0.52,0.45/0.17,0.95/0.09} \fill[ink] (\x,\y) circle (1.1pt);
+  \fill[cGreedyDemo] (0.22,0.28) circle (1.7pt);
+  \node[plab, text=cGreedyDemo, anchor=west] at (0.26,0.36) {knee};
+  \node[pnote] at (0.5,-0.2) {front of one window};
 \end{scope}
-\node[pbox, text width=1.85cm, fill=fRule] (demo) at (7.3,0.35) {\textbf{Demonstrations}\\every front plan,\\replayed};
-\node[pbox, text width=1.85cm, fill=fRule] (wstar) at (7.3,-0.85) {\textbf{Weight} $w^*$\\median of the\\knee weights};
-\node[pbox, text width=7.6cm, fill=fAgent] (pre) at (4.0,-2.2) {\textbf{DQfD pretraining} of one D3QN on the demonstrations,\\with the reward weight $w^*$};
+\node[pbox, fill=white, text width=2.4cm] (demo) at (10.3,0.55) {\textbf{Demonstrations}\\every front plan,\\replayed};
+\node[pbox, fill=white, text width=2.4cm] (wstar) at (10.3,-0.85) {\textbf{Weight} $w^*$\\median of the\\knee weights};
+\node[pbox, fill=fZone, text width=4.0cm] (pre) at (14.8,-0.15) {\textbf{DQfD pretraining}\\of one D3QN on the demonstrations,\\with the reward weight $w^*$};
 
 \draw[flow] (win) -- (nsga);
-\draw[flow] (nsga) -- (4.15,-0.2);
-\draw[flow] (5.85,-0.25) -- (6.1,-0.25) |- (demo.west);
-\draw[flow] (6.1,-0.25) |- (wstar.west);
-% demonstrations and w* join into one arrow to the pretraining
-\draw[line width=0.6pt, ink] (demo.east) -- (8.32,0.35 |- demo.east) -- (8.32,-2.05);
-\draw[line width=0.6pt, ink] (wstar.east) -- (8.32,-0.85 |- wstar.east);
-\draw[flow] (8.32,-2.05) -- ($(pre.east)+(0,0.15)$);
+\draw[flow] (nsga) -- (5.95,-0.15);
+\draw[line width=0.55pt, ink] (7.75,-0.15) -- (8.45,-0.15);
+\draw[flow] (8.45,-0.15) |- (demo.west);
+\draw[flow] (8.45,-0.15) |- (wstar.west);
+\draw[line width=0.55pt, ink] (demo.east) -- (12.15,0.55) -- (12.15,-0.85) -- (wstar.east);
+\draw[flow] (12.15,-0.15) -- (pre.west);
 
-% ---------------- online band
-\node[pbox, text width=1.2cm, fill=fCar] (car) at (9.7,-0.2) {\textbf{Vehicle}\\uploads\\a task};
-\node[pbox, text width=1.4cm, fill=fRule] (tof) at (11.4,-0.2) {\textbf{TOF-Broker}\\too heavy for\\fog: to cloud};
-\node[pbox, text width=1.4cm, fill=fRule] (mask) at (13.15,-0.2) {\textbf{Masks}\\drop options\\that cannot work};
-\node[pbox, text width=1.5cm, fill=fAgent, line width=0.9pt] (agent) at (14.85,-0.2) {\textbf{D3QN agent}\\48 inputs,\\6 actions};
-\node[pbox, text width=1.2cm, fill=fExec] (exec) at (16.85,-0.2) {\textbf{Run}\\here, Nb1--4\\or cloud};
-\node[pbox, text width=1.6cm, fill=white] (rew) at (16.85,-2.2) {\textbf{Reward} when\\the task closes\\(weight $w^*$)};
-\node[pbox, text width=2.1cm, fill=white] (rep) at (14.4,-2.2) {\textbf{Replay + trainer}\\own transitions and\\the demonstrations};
+% ---------------- online: the decision chain of one task, and learning from it
+\node[pbox, fill=white, text width=1.8cm] (car) at (1.5,-3.45) {\textbf{Vehicle}\\uploads a task};
+\node[pbox, fill=white, text width=2.2cm] (tof) at (4.6,-3.45) {\textbf{TOF-Broker}\\too heavy for fog:\\to the cloud};
+\node[pbox, fill=white, text width=2.2cm] (mask) at (7.9,-3.45) {\textbf{Masks}\\drop options\\that cannot work};
+\node[pbox, fill=fZone, text width=2.0cm, line width=0.9pt] (agent) at (11.3,-3.45) {\textbf{D3QN agent}\\48 inputs,\\6 actions};
+\node[pbox, fill=white, text width=2.0cm] (exec) at (14.8,-3.45) {\textbf{Run}\\here, Nb1--4\\or cloud};
+\node[pbox, fill=white, text width=2.4cm] (rew) at (14.8,-5.2) {\textbf{Reward}\\when the task closes\\(weight $w^*$)};
+\node[pbox, fill=white, text width=2.8cm] (rep) at (11.3,-5.2) {\textbf{Replay + trainer}\\own transitions and\\the demonstrations};
 
 \draw[flow] (car) -- (tof);
 \draw[flow] (tof) -- (mask);
 \draw[flow] (mask) -- (agent);
 \draw[flow] (agent) -- (exec);
-\draw[flow] (exec.south) -- (exec.south |- rew.north);
+\draw[flow] (exec) -- (rew);
 \draw[flow] (rew) -- (rep);
-\draw[flow] (rep.north) -- node[plab, right] {updates} (rep.north |- agent.south);
-\draw[ctlflow, line width=0.8pt] ($(pre.east)+(0,-0.15)$) -- node[plab, above, pos=0.5] {pretrained network and demonstrations} ($(rep.west |- pre.east)+(0,-0.15)$);
+\draw[flow] (rep) -- node[plab, right] {updates} (agent);
+
+% ---------------- offline -> online: the pretrained network starts every zone's agent
+\draw[ctlflow, line width=0.8pt] (pre.south) -- (14.8,-2.1) -| (agent.north);
+\node[plab, anchor=south] at (13.05,-2.1) {pretrained network, copied to every zone};
 \end{tikzpicture}
