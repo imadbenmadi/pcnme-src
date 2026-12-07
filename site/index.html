@@ -151,6 +151,26 @@
     .ex .go { display: none; }
     .ex .i { width: 44px; height: 44px; }
   }
+  /* Image viewer: an Enlarge button on every picture, a popup with the full image */
+  figure.frame, .card .shot { position: relative; }
+  figure.frame > img { cursor: zoom-in; }
+  .zoom { position: absolute; top: 10px; right: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .94);
+    color: var(--ink); font: 500 13px/1 var(--f-text); cursor: pointer; box-shadow: 0 2px 8px rgba(15, 23, 42, .08);
+    opacity: .9; transition: opacity .15s, border-color .15s; }
+  .zoom:hover, .zoom:focus-visible { opacity: 1; border-color: var(--blue); color: var(--blue); outline: none; }
+  .zoom svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  dialog.lightbox { width: min(96vw, 1600px); max-width: none; max-height: 94vh; padding: 0; border: 0; border-radius: 12px;
+    background: #fff; color: var(--ink); box-shadow: 0 24px 64px rgba(0, 0, 0, .35); }
+  dialog.lightbox::backdrop { background: rgba(11, 13, 16, .78); }
+  .lightbox .lb-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .lightbox .lb-cap { flex: 1; min-width: 0; margin: 0; color: var(--muted); font-size: 14px; }
+  .lightbox .lb-bar a, .lightbox .lb-bar button { flex: none; font: 500 14px/1 var(--f-text); padding: 7px 12px;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; }
+  .lightbox .lb-bar a:hover, .lightbox .lb-bar button:hover { border-color: var(--blue); color: var(--blue); text-decoration: none; }
+  .lightbox .lb-img { overflow: auto; max-height: calc(94vh - 56px); background: var(--soft); }
+  .lightbox .lb-img img { margin: 0 auto; max-width: 100%; height: auto; }
+  @media (max-width: 600px) { .lightbox .lb-bar { flex-wrap: wrap; } .lightbox .lb-cap { flex-basis: 100%; } }
 </style>
 </head>
 <body>
@@ -219,7 +239,8 @@
     <ul class="facts">
       <li><span class="num">76 kB</span><span>a compressed 720p camera frame</span></li>
       <li><span class="num">100 ms</span><span>how long a detection of that frame stays useful</span></li>
-      <li><span class="num">22.6 ms</span><span>one run of YOLOv8 on a roadside GPU, measured on a GTX 1070</span></li>
+      <li><span class="num">22.6 ms</span><span>one run of YOLOv8 on a fog node's GPU, measured on a GTX 1070</span></li>
+      <li><span class="num">9.1 ms</span><span>the same run in the cloud, on an A100-class GPU (published A100 inference time plus the measured pre- and post-processing); 32 GPU slots that never fill</span></li>
       <li><span class="num">50–200 ms</span><span>one round trip to the cloud</span></li>
       <li><span class="num">2 slots</span><span>per processor on a fog node: when many cars send at once, the queue grows</span></li>
     </ul>
@@ -515,6 +536,49 @@ document.getElementById("copy").addEventListener("click", async (e) => {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+})();
+</script>
+<dialog class="lightbox" id="lightbox" aria-label="Image">
+  <div class="lb-bar">
+    <p class="lb-cap" id="lb-cap"></p>
+    <a id="lb-open" href="#" target="_blank" rel="noopener">Open in a new tab</a>
+    <button type="button" id="lb-close">Close</button>
+  </div>
+  <div class="lb-img"><img id="lb-img" alt=""></div>
+</dialog>
+<script>
+// Image viewer: every picture on the page gets an Enlarge button; figures also open on a click on the image.
+(() => {
+  const box = document.getElementById("lightbox");
+  const big = document.getElementById("lb-img");
+  const cap = document.getElementById("lb-cap");
+  const open = document.getElementById("lb-open");
+  const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+
+  function show(img) {
+    const caption = img.closest("figure")?.querySelector("figcaption")?.textContent.trim();
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    cap.textContent = caption || img.alt;
+    open.href = img.currentSrc || img.src;
+    if (typeof box.showModal === "function") box.showModal();
+    else window.open(open.href, "_blank", "noopener");
+  }
+
+  document.querySelectorAll("figure.frame > img, .card .shot img").forEach((img) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "zoom";
+    btn.innerHTML = icon + "<span>Enlarge</span>";
+    btn.setAttribute("aria-label", "Enlarge: " + img.alt);
+    btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); show(img); });
+    img.parentElement.append(btn);
+    if (img.parentElement.matches("figure.frame")) img.addEventListener("click", () => show(img));
+  });
+
+  document.getElementById("lb-close").addEventListener("click", () => box.close());
+  box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+  box.addEventListener("close", () => { big.removeAttribute("src"); });
 })();
 </script>
 </body>
