@@ -6,6 +6,7 @@ import gzip
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -101,7 +102,9 @@ def test_an_export_is_also_the_website_for_github_pages(tmp_path: Path) -> None:
     assert not any("city v0" in str(f) for f in (out / "explain").rglob("*"))
     for ref in ("img/overview.png", "img/viewer-grid-s3.png"):
         assert ref in home and (out / ref).exists()
-    assert "pcnme-src/blob/main/paper/v1/main.pdf" in home  # one copy of the paper, in pcnme-src
+    shown = re.sub(r"<!--.*?-->", "", home, flags=re.S)
+    assert "pcnme-src" not in shown  # the private repo is never linked; TODO(public-repo) marks where it goes
+    assert "TODO(public-repo)" in home
     assert (out / ".nojekyll").exists()
     for name in ("runs/demo.json", "status/demo.json", "sources.json"):  # every file the static mode reads
         json.loads((out / "data" / name).read_text(encoding="utf-8"))

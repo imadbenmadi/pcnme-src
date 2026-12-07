@@ -69,9 +69,11 @@ It opens at http://127.0.0.1:8765.
 
 ## Source
 
-PCNME is the MSc thesis of Imed-eddin Benmadi (ELTE, supervised by Ali Abosinnee). The code, the paper and how
-it all works: [pcnme-src](https://github.com/imadbenmadi/pcnme-src). This folder was generated from it with
-`uv run python -m pcnme.viewer.export`. Code: MIT. Data: CC BY 4.0.
+PCNME is the MSc thesis of Imed-eddin Benmadi (ELTE, supervised by Ali Abosinnee). The code and the paper are
+released with the publication.
+<!-- TODO(public-repo): link the public PCNME repo here (the code, the paper and how it all works). -->
+This folder was generated from the code with `uv run python -m pcnme.viewer.export`.
+Code: MIT. Data: CC BY 4.0.
 """
 
 

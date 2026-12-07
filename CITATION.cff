@@ -6,7 +6,8 @@ authors:
     given-names: Imed-eddin
     affiliation: "Eötvös Loránd University (ELTE)"
 license: MIT
-repository-code: "https://github.com/imadbenmadi/pcnme-src"
+# TODO(public-repo): set repository-code to the public PCNME repo when it is published
+# repository-code: "https://github.com/imadbenmadi/pcnme-src"
 version: results-v1
 date-released: 2026-11-24
 identifiers:
