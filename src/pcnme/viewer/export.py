@@ -33,9 +33,7 @@ ONLINE = "https://imadbenmadi.github.io/pcnme-history-viewer/"
 IMAGE = "img/viewer-compare-s3.png"  # copied into the export by write_site
 
 ZENODO = "https://zenodo.org/badge/DOI/10.5281/zenodo"
-BADGES = (
-    f"[![Dataset DOI]({ZENODO}.24500522.svg)](https://doi.org/10.5281/zenodo.24500522)"
-)
+BADGES = f"[![Dataset DOI]({ZENODO}.24500522.svg)](https://doi.org/10.5281/zenodo.24500522)"
 README = """# PCNME results viewer
 
 Replays of the PCNME experiments, as they happened: cars moving through the fog zones, every task
