@@ -1,0 +1,81 @@
+// The engine's entry point. render.py opens engine/index.html, calls PCNME.load(config) once, then asks
+// for frames with PCNME.frames(sceneId, times). The page can also be opened by hand for a quick look:
+// index.html?scene=where&t=8 draws one frame (it fetches ../out/config.json, written by render.py).
+
+import * as D from "./draw.js";
+import { SCENES } from "./scenes.js";
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const state = { cfg: null, photo: null, data: {}, footage: new Map(), offsets: {} };
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`cannot load ${src}`));
+    img.src = src;
+  });
+}
+
+async function load(cfg) {
+  state.cfg = cfg;
+  canvas.width = cfg.video.width;
+  canvas.height = cfg.video.height;
+  const faces = ["400 20px Inter", "500 20px Inter", "600 20px Inter", "700 20px Inter",
+    '700 20px "Inter Display"', '800 20px "Inter Display"'];
+  await Promise.all(faces.map((f) => document.fonts.load(f)));
+  state.photo = cfg.author.photo ? await loadImage(`../${cfg.author.photo}`) : null;
+  let acc = 0;
+  for (const s of cfg.scenes) {
+    state.offsets[s.id] = acc; // start of each scene in the whole video, for the continuous background
+    acc += s.duration;
+    if (s.data) state.data[s.id] = await (await fetch(`../${s.data}`)).json();
+  }
+  return true;
+}
+
+async function footageFrame(scene, t) {
+  const f = scene.footage_frames;
+  if (!f) return null;
+  const i = Math.min(f.count, Math.max(1, Math.floor(t * f.fps) + 1));
+  if (!state.footage.has(i)) {
+    state.footage.set(i, await loadImage(`../${f.dir}/f${String(i).padStart(5, "0")}.jpg`));
+    for (const k of state.footage.keys()) if (k < i - 2) state.footage.delete(k);
+  }
+  return state.footage.get(i);
+}
+
+async function draw(id, t) {
+  const cfg = state.cfg;
+  const scene = cfg.scenes.find((s) => s.id === id);
+  const impl = SCENES[id];
+  if (!scene || !impl) throw new Error(`unknown scene ${id}`);
+  const env = {
+    th: cfg.theme, cfg, scene, txt: scene.text || {}, dur: scene.duration, photo: state.photo,
+    data: state.data[id], gt: (state.offsets[id] || 0) + t, footage: await footageFrame(scene, t),
+  };
+  ctx.save();
+  D.background(ctx, env.th, env.gt);
+  ctx.globalAlpha = D.window_(t, 0, scene.duration, 0.45); // every scene fades in and out of the background
+  impl(ctx, t, env);
+  ctx.restore();
+}
+
+/** Render several frames; returns JPEG data as base64 strings (no data: prefix). */
+async function frames(id, times, quality = 0.92) {
+  const out = [];
+  for (const t of times) {
+    await draw(id, t);
+    out.push(canvas.toDataURL("image/jpeg", quality).split(",")[1]);
+  }
+  return out;
+}
+
+window.PCNME = { load, draw, frames, scenes: Object.keys(SCENES) };
+
+// Manual preview: index.html?scene=<id>&t=<seconds>
+const q = new URLSearchParams(location.search);
+if (q.get("scene")) {
+  fetch("../out/config.json").then((r) => r.json()).then(load).then(() => draw(q.get("scene"), +q.get("t") || 0));
+}

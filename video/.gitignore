@@ -1,0 +1,8 @@
+# Rebuilt by render.py on every run
+out/tmp/
+out/stills/
+out/config.json
+out/PCNME-silent.mp4
+out/*.wav
+out/clips/*.part.mp4
+assets/*.part.mp4
