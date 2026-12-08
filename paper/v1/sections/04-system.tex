@@ -2,26 +2,28 @@
 \section{System Model}\label{sec:model}
 % =====================================================================
 
-This section defines the decisions PCNME makes and how each one is scored: the zones and links, the tasks, the latency and the energy of a task, and the two unit-free costs minimised by both the offline expert and the online agent. Every symbol follows one rule: one base letter is one kind of quantity with one unit ($T$ a duration, $W$ a wait, $\delta$ a link delay, $L$ a latency, $S$ a size, $B$ a bandwidth, $E$ an energy, $P$ a power, $C$ a cost). A hat marks an estimate made before the fact, a bar a mean.
+Before an agent can learn where a task should run, every option needs a price. This section builds that price. It describes the city's zones and links and the tasks they carry, models how long a task takes and how much energy it uses on each option, and combines the two into one cost that the offline expert and the online agent both minimise. Every symbol follows one rule: one base letter is one kind of quantity with one unit ($T$ a duration, $W$ a wait, $\delta$ a link delay, $L$ a latency, $S$ a size, $B$ a bandwidth, $E$ an energy, $P$ a power, $C$ a cost). A hat marks an estimate made before the fact, a bar a mean.
 
 \begin{figure*}[t]
 \centering
 \input{figures/fig-architecture.tex}
-\caption{Architecture of PCNME. The zone that receives a task is its \emph{anchor}: it decides once where the task runs (its own node, a neighbour zone, or the cloud), keeps a copy of the input for retries, and computes the reward when the task closes. Task inputs travel over HTTP; control messages and results go through an MQTT broker at the metro edge, so a result reaches the vehicle in whichever zone it is when the task finishes. All traffic to the cloud shares one WAN uplink.}
+\caption{Architecture of PCNME: one fog zone in detail, its neighbours, the metro edge and the cloud.}
 \label{fig:arch}
 \end{figure*}
 
 \subsection{Zones, nodes and links}\label{sec:model-zones}
-The city is covered by fog zones. A zone is an access point (a roadside unit or a 5G base station) with a fog node beside it, so deciding at the zone costs no extra network hop (\cref{fig:arch}). A fog node has $c_{\mathrm{GPU}}$ GPU slots and $c_{\mathrm{CPU}}$ CPU slots. A task holds one slot for its whole run, and each slot type has its own queue. Queues serve hard tasks before soft ones and, inside each class, the earliest deadline first~\cite{liu1973}. The cloud runs the same executor with enough slots never to fill; its disadvantage is the network distance. Every zone reaches its neighbours over its own backhaul pipe, and all zones reach the cloud through one shared wide-area network (WAN) uplink at the metro edge.
+The city is covered by fog zones (\cref{fig:arch}). A zone is an access point (a roadside unit or a 5G base station) with a fog node beside it, so the decision is made where the task arrives and costs no extra network hop. A fog node has $c_{\mathrm{GPU}}$ GPU slots and $c_{\mathrm{CPU}}$ CPU slots. A task holds one slot for its whole run, and each slot type has its own queue. Queues serve hard tasks before soft ones and, inside each class, the earliest deadline first~\cite{liu1973}. The cloud runs the same executor with enough slots never to fill; its disadvantage is the network distance. Every zone reaches its neighbours over its own backhaul pipe, and all zones reach the cloud through one shared wide-area network (WAN) uplink at the metro edge.
 
-The zone that receives the whole upload of a task is its \emph{anchor}. It chooses one of six placement options $k$: its own node, one of up to four neighbour zones (indexed by fixed positions, nearest first), or the cloud. The whole task runs on the chosen node, and the executor publishes the result once. The zone that serves the vehicle at that moment delivers it, so a vehicle that has changed zones still receives its result.
+The zone that receives the whole upload of a task is its \emph{anchor}. It chooses one of six placement options $k$: its own node, one of up to four neighbour zones (indexed by fixed positions, nearest first), or the cloud. The whole task runs on the chosen node. The anchor keeps a copy of the input, so it can retry the task if the attempt is refused or lost, and it computes the reward when the task closes. To decide, the anchor reads only its own memory: the state of its own queues, and snapshots that every zone publishes about its queues every \SI{100}{\milli\second}.
+
+Task inputs travel over HTTP, through the anchor's backhaul uplink to a neighbour or onwards through the WAN gateway to the cloud. Results and zone state travel as MQTT messages through a broker at the metro edge. The node that ran the task publishes the result once, and the access point that serves the vehicle at that moment delivers it, so a vehicle that has moved to another zone still receives its result.
 
 \subsection{Tasks}\label{sec:model-tasks}
-A task has a type, a class (hard or soft), an input size $S$ and a deadline $D$ counted from its creation on the vehicle. A hard task is useless after its deadline. A soft task may still be delivered late, up to $L_{\max}=D$ after its deadline, at a cost. \Cref{tab:tasks} lists the four task types. Their run times and energies were measured with real models on real frames (\cref{sec:setup-cal}).
+A task has a type, a class (hard or soft), an input size $S$ and a deadline $D$ counted from its creation on the vehicle. A hard task is useless after its deadline. A soft task may still be delivered late, up to $L_{\max}=D$ after its deadline, at a cost. \Cref{tab:tasks} lists the four task types. Their fog run times and energies were measured with real models on real frames on a GTX~1070, and the cloud run times are derived from published A100 inference times (\cref{sec:setup-cal}). The loose deadlines apply in scenarios S1--S3 and S6, the tight ones in S4 and S5.
 
 \begin{table*}[t]
 \centering
-\caption{Task types. Run times are means on one slot of the calibrated fog node (GTX~1070) and in the cloud (published A100 inference times plus the measured pre- and post-processing); energy is the measured dynamic energy of one run on a fog GPU slot. The loose deadlines are used in S1--S3 and S6, the tight ones in S4 and S5.}
+\caption{The four task types: deadlines, mean run times on one slot, and the dynamic energy of one run on a fog GPU slot.}
 \label{tab:tasks}
 \footnotesize
 \setlength{\tabcolsep}{5pt}
@@ -65,19 +67,19 @@ After the transfer starts, the instant $t_{\mathrm{free}}$ at which the pipe is 
 T_{\mathrm{in,nb}} &= W_{\mathrm{bh}} + \frac{S}{B_{\mathrm{bh}}} + \delta_{\mathrm{bh}}, \label{eq:tin-nb}\\
 T_{\mathrm{in,cloud}} &= W_{\mathrm{bh}} + \delta_{\mathrm{bh}} + W_{\mathrm{WAN}} + \frac{S}{B_{\mathrm{WAN}}} + \delta_{\mathrm{WAN}}. \label{eq:tin-cloud}
 \end{align}
-For a \SI{76}{\kilo\byte} frame (\SI{608}{\kilo\bit}), the push takes \SI{0.6}{\milli\second} on the \SI{1}{\giga\bit\per\second} backhaul and \SI{16.9}{\milli\second} on the \SI{36}{\mega\bit\per\second} WAN, whose delay is 25 to \SI{100}{\milli\second} each way. A frame therefore reaches a neighbour in about \SI{4}{\milli\second} and the cloud in about \SI{82}{\milli\second} before any queue. The base paper~\cite{jafari2023} models delay as size times a per-byte transmission delay plus a processing time (its Eq.~10--16). \Cref{eq:link} keeps that structure and adds the propagation delay and the wait of a shared pipe. Without the wait term, a shared pipe would delay a transfer by the same amount however many tasks were already using it.
+For a \SI{76}{\kilo\byte} frame (\SI{608}{\kilo\bit}), the push takes \SI{0.6}{\milli\second} on the \SI{1}{\giga\bit\per\second} backhaul and \SI{16.9}{\milli\second} on the \SI{36}{\mega\bit\per\second} WAN, whose delay is 25 to \SI{100}{\milli\second} each way. In total, a frame reaches a neighbour in about \SI{4}{\milli\second} and the cloud in about \SI{82}{\milli\second} before any queue. The base paper~\cite{jafari2023} models delay as size times a per-byte transmission delay plus a processing time (its Eq.~10--16). \Cref{eq:link} keeps that structure and adds the propagation delay and the wait of a shared pipe. Without the wait term, a shared pipe would delay a transfer by the same amount however many tasks were already using it.
 
 \subsection{Queue wait and run time}\label{sec:model-queue}
 Every \SI{100}{\milli\second} each node publishes, per slot type $q$, its slot count $c_q$, the remaining mean run time $T^{\mathrm{rem}}_{q,j}$ of the task on each slot $j$ (zero for a free slot), and its backlog $\Omega_q$, the sum of the mean run times of the queued tasks. A new task does not wait while a slot is free. Otherwise the anchor estimates the wait as the level $\Wq_q$ at which the backlog, poured onto the slots in the order they free up, fills them all:
 \begin{equation}\label{eq:queue}
 \sum_{j=1}^{c_q} \max\bigl(0,\; \Wq_q - T^{\mathrm{rem}}_{q,j}\bigr) = \Omega_q .
 \end{equation}
-A hard task counts only the hard backlog, because hard tasks are served first; a soft task counts both classes. \Cref{fig:queue} shows an example. For a single slot the estimate is the remaining run plus the backlog, the exact mean wait of a single server. Pooling all slots into one would overestimate the wait when one long task occupies one slot.
+A hard task counts only the hard backlog, because hard tasks are served first; a soft task counts both classes. In the example of \cref{fig:queue}, two GPU slots are busy for another 10 and \SI{30}{\milli\second}, and \SI{40}{\milli\second} of work waits in the queue. Poured onto the slots in the order they free up, this work fills both slots up to \SI{40}{\milli\second}, so a new task would expect to wait \SI{40}{\milli\second}. For a single slot the estimate is the remaining run plus the backlog, the exact mean wait of a single server. Pooling all slots into one would overestimate the wait when one long task occupies one slot.
 
 \begin{figure}[t]
 \centering
 \input{figures/fig-queue.tex}
-\caption{The queue-wait estimate of \cref{eq:queue}. Two GPU slots are busy for another \SI{10}{\milli\second} and \SI{30}{\milli\second}, and \SI{40}{\milli\second} of mean work waits in the queue. Poured onto the slots in the order they free up, the backlog fills both up to \SI{40}{\milli\second}, which is the estimated wait of a new task.}
+\caption{The queue-wait estimate of \cref{eq:queue} for two busy GPU slots and \SI{40}{\milli\second} of queued work.}
 \label{fig:queue}
 \end{figure}
 
@@ -102,11 +104,11 @@ E^{\mathrm{exec}}_{k,q} = \mathrm{PUE}_k \, \bar{P}_{k,q}\, T^{\mathrm{run}}_{k,
 \end{equation}
 The return term charges the per-bit energies of the links that carry the result, including the radio downlink ($e_{\mathrm{down}}=\SI{4.2}{\nano\joule\per\bit}$). The per-bit energies and the cloud PUE of 1.1 follow Behbehani et al.~\cite{behbehani2021}; the fog PUE of 1.5 lies near the 2023 industry average~\cite{uptime2023}. The fog slot power is measured (\SIrange{31}{58}{\watt} by task type on a GPU slot, \SI{41.7}{\watt} on a CPU slot), and the cloud slot power is an assumed \SI{150}{\watt} per GPU slot and \SI{30}{\watt} per CPU slot. The structure follows~\cite{jafari2023} (Eq.~1--9 there): transmission of the request, processing, forwarding to the cloud and the response. We replace the per-byte processing energy of~\cite{jafari2023}, a mix of idle and busy power, by the measured dynamic power times the run time. A task's energy is the sum over all its attempts, so a retry is never free.
 
-\Cref{tab:energy} gives the energy of one T1 frame on each kind of option. Execution dominates, and the network terms are about $10^{-4}$ of the total. The trade-off between time and energy therefore arises from the slot type, because a free CPU slot can finish sooner than a busy GPU queue but uses three times the energy, and from the cloud, whose faster GPUs use about 10\,\% more energy per frame than a fog GPU slot.
+\Cref{tab:energy} gives the energy of one T1 frame (\SI{608}{\kilo\bit} in, \SI{24}{\kilo\bit} back) on each kind of option. On the anchor's own GPU slot the execution term is $1.5 \times \SI{0.914}{\joule}$, on a CPU slot $1.5 \times \SI{41.7}{\watt} \times \SI{69.5}{\milli\second}$, and in the cloud $1.1 \times \SI{150}{\watt} \times \SI{9.1}{\milli\second}$. Execution dominates, and the network terms are about $10^{-4}$ of the total. The trade-off between time and energy does not come from the network. It comes from the slot type, because a free CPU slot can finish sooner than a busy GPU queue but uses three times the energy, and from the cloud, whose faster GPUs use about 10\,\% more energy per frame than a fog GPU slot.
 
 \begin{table}[t]
 \centering
-\caption{Energy of one T1 frame ($S=\SI{608}{\kilo\bit}$, result \SI{24}{\kilo\bit}) on each kind of option, in joules, and relative to the reference $\Eref$ of \cref{eq:eref}. Execution on the own GPU slot is $1.5 \times \SI{0.914}{\joule}$; on a CPU slot $1.5 \times \SI{41.7}{\watt} \times \SI{69.5}{\milli\second}$; in the cloud $1.1 \times \SI{150}{\watt} \times \SI{9.1}{\milli\second}$.}
+\caption{Energy of one T1 frame on each kind of option, in joules and relative to $\Eref$ (\cref{eq:eref}).}
 \label{tab:energy}
 \footnotesize
 \setlength{\tabcolsep}{4pt}

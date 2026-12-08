@@ -2,22 +2,22 @@
 \section{The Offline Expert: NSGA-II Knee Plans}\label{sec:expert}
 % =====================================================================
 
-The costs of \cref{sec:model-costs} measure the quality of a placement. They are used here to construct the expert from which the agent learns: the traffic windows planned by NSGA-II, the plans and their two objectives, the search, the knee point and the reward weight, and the demonstrations. All of these steps run once per map, in the simulator, before the agent is deployed.
+With a price on every option, an optimiser can look for good placements. This section describes how NSGA-II becomes the teacher of the online agent: what it plans, how a plan is scored, how the front of good plans yields the weight between time and energy, and how the plans are turned into training data. All of it runs once per map, in the simulator, before the agent is deployed.
 
 \subsection{Windows of traffic}\label{sec:expert-window}
-NSGA-II cannot plan a whole city run: one run of 60 seconds holds thousands of tasks, and each plan must be simulated. It plans \emph{windows} instead (\cref{fig:window}). A window is a short run of its own, with its own seed from the range reserved for planning (1000 to 1999). The simulator first runs \SI{5}{\second} of warm-up in which the greedy rule of \cref{sec:setup-methods} places every task, so that queues and pipes are loaded as in a normal run. The tasks that arrive anywhere in the city during the next \SI{2}{\second} are the window. After the window, greedy places new tasks again, so that the last window tasks still see a realistic load, and the run stops once every window task has been delivered or dropped. On the grid under critical load, a window holds 294 to 341 tasks.
+NSGA-II cannot plan a whole city run: one run of 60 seconds holds thousands of tasks, and each plan must be simulated. It plans \emph{windows} instead (\cref{fig:window}). A window is a short run of its own, with its own seed from the range reserved for planning (1000 to 1999). The simulator first runs \SI{5}{\second} of warm-up in which the greedy rule of \cref{sec:setup-methods} places every task, so that queues and pipes are loaded as in a normal run. The tasks that arrive anywhere in the city during the next \SI{2}{\second} are the window. After the window, greedy places new tasks again, so that the last window tasks still see a realistic load, and the run stops once every window task has been delivered or dropped. On the grid under critical load, a window holds 294 to 341 tasks. The top of \cref{fig:window} shows this timeline; the bottom shows how a plan for the window is written down, which the next subsection explains.
 
 \begin{figure}[t]
 \centering
 \input{figures/fig-window.tex}
-\caption{From a window of traffic to a plan. Top: a window is a short run with its own seed; only the tasks that arrive between \SI{5}{\second} and \SI{7}{\second} are planned. Bottom: a plan holds one gene per window task, the index of its placement option; simulating the window with the plan gives one point $(f_1, f_2)$. Counts are those of the grid, scenario S2, window 0.}
+\caption{From a window of traffic to a plan, for grid scenario S2, window 0.}
 \label{fig:window}
 \end{figure}
 
 \subsection{Genes, plans and objectives}\label{sec:expert-plan}
 A gene is the placement of one window task: the index of its option relative to the task's anchor, from 0 (here) through 1--4 (neighbour positions) to 5 (cloud). Options that do not exist for that anchor, such as an empty neighbour position, are left out, so every gene points at a real option. Tasks that the TOF-Broker of \cref{sec:agent-order} sends to the cloud are not genes. A plan $\mathbf a$ holds one gene for each of the $\Ntask$ window tasks. With six options, up to $6^{294} \approx 10^{229}$ plans exist for a window of 294 tasks, too many to enumerate, so the plans must be searched.
 
-A plan is scored by one simulation of the window in which the genes are the tasks' first decisions. Queues, refusals, retries and drops happen as they would online, so a plan that sends many tasks to one node makes them wait there. All plans of a window see the same random draws, keyed by task and attempt rather than by the order of events: a task keeps the same run-time draw wherever a plan sends it. Two plans therefore differ in score only because they place tasks differently. The two objectives are the mean costs of the window tasks:
+A plan is scored by one simulation of the window in which the genes are the tasks' first decisions. Queues, refusals, retries and drops happen as they would online, so a plan that sends many tasks to one node makes them wait there. All plans of a window see the same random draws, keyed by task and attempt rather than by the order of events: a task keeps the same run-time draw wherever a plan sends it, so two plans differ in score only because they place tasks differently. The two objectives are the mean costs of the window tasks:
 \begin{align}
 f_1(\mathbf a) &= \frac{1}{\Ntask}\sum_{i=1}^{\Ntask} \Ctime_i , \label{eq:f1}\\
 f_2(\mathbf a) &= \frac{1}{\Ntask}\sum_{i=1}^{\Ntask} \Cen_i . \label{eq:f2}
@@ -59,7 +59,7 @@ Along the front, $g$ is smallest where the slope of the front equals the ratio o
 \begin{equation}\label{eq:wtilde}
 \tilde w = \frac{\sigma}{1+\sigma}.
 \end{equation}
-The reward uses the raw costs, not the normalised ones, so the weight is mapped back through the two ranges:
+The reward uses the raw costs, not the normalised ones, so the weight is mapped back through the two ranges. When the time costs of a front span a narrower range than its energy costs, as they usually do, one unit of raw time cost covers more of the front, and the mapping raises the weight on time:
 \begin{equation}\label{eq:wraw}
 w = \frac{\tilde w/\Delta f_1}{\tilde w/\Delta f_1 + (1-\tilde w)/\Delta f_2} .
 \end{equation}
@@ -67,13 +67,12 @@ Every window with at least two distinct front plans gives one weight. The deploy
 \begin{equation}\label{eq:wstar}
 w^* = \operatorname{median}_{\text{windows}}\; w ,
 \end{equation}
-which is 0.414 on the grid (27 windows)\footnote{The grid's $w^*$ was computed from the windows of S1--S5 and of the first run of S6, which used tight deadlines; S6 was later re-run with loose deadlines (\cref{sec:setup-scen}) and $w^*$ was kept, so that every grid agent uses the same weight.} and 0.344 on LuST (22 windows). Using the slope at the knee to set the reward weight is, to our knowledge, new.
-
-\paragraph*{Worked example}
-\Cref{fig:knee} shows a front of six points in the range of grid window S2-0, with $f_1$ from 0.3981 to 0.4110 and $f_2$ from 0.9905 to 1.0401, so $\Delta f_1 = 0.0129$ and $\Delta f_2 = 0.0496$. The knee is $p_3$ at $(0.163, 0.173)$ on normalised axes, the smallest sum of the six (0.336). Its neighbours are $p_2 = (0.070, 0.433)$ and $p_4 = (0.380, 0.091)$, so \cref{eq:sigma} gives $\sigma = 1.105$ and \cref{eq:wtilde} gives $\tilde w = 0.525$. Because the time range is about four times narrower than the energy range, one unit of raw time cost is worth more, and \cref{eq:wraw} raises the weight to $w = 0.810$. The real front of that window has 25 distinct plans and gives $w = 0.414$, which happens to be the grid's median.
+which is 0.414 on the grid (27 windows) and 0.344 on LuST (22 windows). The grid's value comes from the windows of S1--S5 and of a first run of S6 with tight deadlines. S6 was later re-run with loose deadlines (\cref{sec:setup-scen}), and $w^*$ was kept so that every grid agent uses the same weight. Using the slope at the knee to set the reward weight is, to our knowledge, new.
 
 \subsection{Demonstrations}\label{sec:expert-demo}
-Every distinct plan on every front is replayed in the simulator with the agent's input builder switched on. At each decision of a window task the replay records one transition $(s, a, r, s', \Delta t)$: the 48 inputs of \cref{sec:agent-state} with the plan's own weight $w_p$ (\cref{eq:wraw} applied at point $p$), the plan's gene, the online reward, the next state of the same anchor and the time until it. The replay is the real simulator, so $s$ is exactly what the agent would see, including stale state and masks. If a planned action is masked or refused at replay time, the greedy choice replaces it and the transition is stored without the expert flag, so the margin loss of \cref{eq:je} ignores it. On the grid the 340 front plans give \num{100372} transitions, of which \num{94687} carry the expert flag; on LuST 254 plans give \num{61666}. A window whose front has a single distinct plan has no knee and gives no front demonstrations. \Cref{alg:offline} summarises the offline stage.
+A plan is a list of placements, not yet something a neural network can learn from. To turn it into training data, every distinct plan on every front is replayed in the simulator, this time with the agent's input builder running alongside. Whenever a window task reaches its anchor, the replay records one transition $(s, a, r, s', \Delta t)$: what the agent would have seen at that moment (the 48 inputs of \cref{sec:agent-state}), the placement the plan chose, the reward that choice earned, and the next state of the same anchor with the time until it. Because the replay runs the real simulator, these states contain what the agent meets online, including stale neighbour state, masked options and full queues. The weight input is set to the plan's own weight $w_p$, \cref{eq:wraw} applied at that plan's point of the front, so each plan is shown to the network as the trade-off it represents.
+
+A plan's choice cannot always be carried out in the replay, because the option is masked at that moment or the node refuses the task. The greedy choice is then used instead, and the transition is stored without the expert flag, so the margin loss of \cref{eq:je} does not treat it as the expert's decision. On the grid, the 340 front plans give \num{100372} transitions, \num{94687} of them flagged as the expert's; on LuST, 254 plans give \num{61666}. A window whose front holds a single plan has no knee and yields no demonstrations. \Cref{alg:offline} summarises the offline stage.
 
 \begin{algorithm}[t]
 \caption{Offline stage of PCNME, once per map}\label{alg:offline}

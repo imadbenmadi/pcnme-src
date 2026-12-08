@@ -2,7 +2,7 @@
 \section{The Online Agent}\label{sec:agent}
 % =====================================================================
 
-The expert of \cref{sec:expert} needs the future of a window and minutes of computing; a zone must decide in a fraction of a millisecond. Each zone therefore decides with a learned agent. This section describes the fixed decision order in which the agent operates, its inputs and network, its reward and learning target, and its pretraining on the demonstrations followed by online learning.
+The expert of \cref{sec:expert} needs the future of a window and minutes of computing, while a zone must decide in a fraction of a millisecond. Each zone therefore decides with a learned agent, which first learns from the expert and then from its own decisions.
 
 \subsection{Decision order}\label{sec:agent-order}
 The anchor decides in three steps, of which only the last is learned.
@@ -71,7 +71,7 @@ The learning target is a double-DQN target~\cite{vanhasselt2016} restricted to t
 \begin{equation}\label{eq:target}
 y = r + \gamma^{\Delta t/\tau}\; Q_{\mathrm{target}}\Bigl(s',\, \arg\max_{a' \in \mathcal{A}(s')} Q(s',a')\Bigr),
 \end{equation}
-with $\gamma=0.9$ per $\tau=\SI{100}{\milli\second}$, as in~\cite{tang2022,rahmaty2025}. The effective horizon is therefore about ten periods of $\tau$, or one second. A fixed discount per decision would look less far ahead exactly when the load is high and decisions come fast; under critical load an anchor decides every \SI{13.5}{\milli\second}, which gives a factor of 0.986 per step.
+with $\gamma=0.9$ per $\tau=\SI{100}{\milli\second}$, as in~\cite{tang2022,rahmaty2025}. The effective horizon is about ten periods of $\tau$, or one second. A fixed discount per decision would look less far ahead exactly when the load is high and decisions come fast; under critical load an anchor decides every \SI{13.5}{\milli\second}, which gives a factor of 0.986 per step.
 
 \subsection{Pretraining and online learning}\label{sec:agent-pretrain}
 Before deployment the network is pretrained on the demonstrations of \cref{sec:expert-demo} with the DQfD loss~\cite{hester2018}:

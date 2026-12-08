@@ -145,9 +145,7 @@ def tab_ontime(S: dict, P: dict) -> None:
     body = "\n".join(lines)
     (OUT_TAB / "tab-ontime.tex").write_text(
         "\\begin{table*}[t]\n\\centering\n"
-        "\\caption{Tasks delivered on time (\\%), mean of 20 evaluation seeds per cell. Bold: best in the column. "
-        "$^{\\ast}$: PCNME is better than this method in a paired $t$ test over the same seeds ($p<0.05$); "
-        "$^{\\dagger}$: this method is better than PCNME; no mark: no significant difference.}\n"
+        "\\caption{Tasks delivered on time (\\%), mean of 20 evaluation seeds. Bold: best in the column; $^{\\ast}$: PCNME is significantly better, $^{\\dagger}$: significantly worse (paired $t$ test, $p<0.05$).}\n"
         "\\label{tab:ontime}\n\\footnotesize\n\\setlength{\\tabcolsep}{3.4pt}\n"
         "\\begin{tabular}{l" + "r" * 6 + "@{\\hspace{12pt}}" + "r" * 6 + "}\n\\toprule\n"
         "& \\multicolumn{6}{c}{VFC grid} & \\multicolumn{6}{c}{LuST (Luxembourg)} \\\\\n"
@@ -172,9 +170,8 @@ def tab_s3(S: dict) -> None:
         lines.append(short.get(key, name) + " & " + " & ".join(cells) + " \\\\")
     (OUT_TAB / "tab-s3.tex").write_text(
         "\\begin{table}[t]\n\\centering\n"
-        "\\caption{Overload on the VFC grid (S3, $\\rho_{\\mathrm{fog}}=1.5$), mean of 20 seeds. On time, dropped and "
-        "refused in \\% (refused: share of placements a full node turned away), latency $L$ in ms, dynamic energy per "
-        "task in J. Bold: best in the column.}\n\\label{tab:s3}\n\\footnotesize\n\\setlength{\\tabcolsep}{2.4pt}\n"
+        "\\caption{Overload on the grid (S3), mean of 20 seeds. Refused: placements that a full node turned away. Bold: best in the column.}\n"
+        "\\label{tab:s3}\n\\footnotesize\n\\setlength{\\tabcolsep}{2.4pt}\n"
         "\\begin{tabular}{l" + "r" * len(cols) + "}\n\\toprule\nMethod & " + " & ".join(c[4] for c in cols)
         + " \\\\\n\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n\\end{table}\n",
         encoding="utf-8",
@@ -212,12 +209,8 @@ def tab_ablation(S: dict, T: dict, P: dict) -> None:
     rows = rows[:-1]
     (OUT_TAB / "tab-ablation.tex").write_text(
         "\\begin{table*}[t]\n\\centering\n"
-        "\\caption{Ablation study. A1 removes pretraining (the same D3QN trained from scratch); A2 keeps pretraining but "
-        "replaces the NSGA-II knee expert by the greedy rule. ``First'': on-time share (\\%) in the first training "
-        "episode, about 15\\,000 decisions after deployment. ``Eval'': on-time share (\\%) after one million decisions, "
-        "mean of 20 evaluation seeds. $\\Delta$: PCNME minus the ablation in the evaluation, in percentage points; "
-        "$^{\\circ}$: not significant in a paired $t$ test ($p \\ge 0.05$). S1 is omitted: every method is at its "
-        "ceiling.}\n\\label{tab:ablation}\n\\footnotesize\n\\setlength{\\tabcolsep}{4pt}\n"
+        "\\caption{Ablation study: on-time share (\\%) in the first training episode and after training, and the gap $\\Delta$ from PCNME in points ($^{\\circ}$: not significant).}\n"
+        "\\label{tab:ablation}\n\\footnotesize\n\\setlength{\\tabcolsep}{4pt}\n"
         "\\begin{tabular}{ll rr rr rr rr}\n\\toprule\n"
         "& & \\multicolumn{2}{c}{PCNME (full)} & \\multicolumn{2}{c}{A2: greedy expert} & "
         "\\multicolumn{2}{c}{A1: no pretraining} & \\multicolumn{2}{c}{$\\Delta$ PCNME $-$} \\\\\n"
@@ -243,9 +236,7 @@ def tab_cold(S: dict, T: dict) -> None:
         lines.append(name.replace(" + greedy demos", " + greedy").replace(" (scratch)", " scratch") + " & " + " & ".join(cells) + " \\\\")
     (OUT_TAB / "tab-cold.tex").write_text(
         "\\begin{table}[t]\n\\centering\n"
-        "\\caption{Cold start under overload (S3). On-time share (\\%) in the first training episode and over the last "
-        "10 episodes of one million decisions. Right: evaluation runs on the grid in which the on-time share of the last "
-        "1\\,000 tasks stays at or above 95\\,\\% until the end, and the median number of decisions until it does.}\n"
+        "\\caption{Cold start under overload (S3): on-time share (\\%) at the start and end of training, and evaluation runs on the grid that settle at 95\\,\\% or more.}\n"
         "\\label{tab:cold}\n\\footnotesize\n\\setlength{\\tabcolsep}{2.6pt}\n"
         "\\begin{tabular}{l rr rr rr}\n\\toprule\n"
         "& \\multicolumn{2}{c}{Grid} & \\multicolumn{2}{c}{LuST} & \\multicolumn{2}{c}{Grid, stable}\\\\\n"
@@ -287,11 +278,8 @@ def expert_vs_greedy(F: dict) -> None:
         lines.append("\\midrule")
     (OUT_TAB / "tab-expert.tex").write_text(
         "\\begin{table}[t]\n\\centering\n"
-        "\\caption{The NSGA-II expert, 6 windows per scenario. Genes: tasks per window. Knees: windows whose front has "
-        "at least two distinct plans. $\\Delta f_1$, $\\Delta f_2$: median change of the knee plan's mean time and "
-        "energy cost against the greedy plan of the same window (\\%; negative is better). Drops: mean number of tasks "
-        "the greedy plan drops per window. HV: hypervolume of the front divided by that of the greedy plan alone. "
-        "Hours: computing time of the 6 windows.}\n\\label{tab:expert}\n\\footnotesize\n\\setlength{\\tabcolsep}{2.4pt}\n"
+        "\\caption{The NSGA-II expert against the greedy plan, 6 windows per scenario. $\\Delta f$: median change of the knee plan's cost (\\%; negative is better); HV: front hypervolume relative to the greedy plan.}\n"
+        "\\label{tab:expert}\n\\footnotesize\n\\setlength{\\tabcolsep}{2.4pt}\n"
         "\\begin{tabular}{llcc rr rrr}\n\\toprule\n"
         "Map & Sc. & Genes & Knees & $\\Delta f_1$ & $\\Delta f_2$ & Drops & HV & Hours \\\\\n\\midrule\n"
         + "\n".join(lines[:-1]) + "\n\\bottomrule\n\\end{tabular}\n\\end{table}\n",
