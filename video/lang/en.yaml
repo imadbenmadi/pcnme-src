@@ -1,0 +1,282 @@
+# English text of the PCNME videos: narration (what the voice says) and every word on screen.
+#
+# narration         the YouTube cut (spoken over the scene; ≈ 2.6 words per second)
+# narration_mobile  the shorter phone cut (only scenes used in that format need it)
+# text              the words drawn on screen; keep them short
+#
+# render.py warns when a narration needs more time than its scene has.
+
+dir: ltr
+words_per_second: 2.6
+
+author:
+  name: "Imed-eddin Benmadi"
+  role: "MSc thesis research"
+  affiliation: ""            # e.g. "Eötvös Loránd University (ELTE), Budapest" — shown under the role when set
+  supervisor: ""             # e.g. "Supervised by Dr. Ali Abosinnee" — shown on the end card when set
+
+project:
+  name: "PCNME"
+  full_name: "Predictive Cloud-Native Mobile Edge"
+  tagline: "Where should a moving car's computing task run?"
+
+links:
+  website: "Website & live viewer"
+  paper: "Paper"
+  code: "Code"
+  dataset: "Dataset"
+  paper_pending: "link in the description"
+
+results:
+  methods: { pcnme: "PCNME", greedy: "Greedy", drl: "Best published DRL" }
+
+# The YouTube / social media description written next to each video (out/<video>/description.md)
+description:
+  title: "PCNME: teaching an AI where a moving car's computing tasks should run"
+  body: >-
+    Connected cars must understand every camera frame within about a tenth of a second, and they send that work to
+    fog servers by the road or to the cloud. PCNME decides where each task runs: an optimiser (NSGA-II) plans
+    offline and teaches a deep reinforcement-learning agent (D3QN), which then decides live in every fog zone and
+    keeps learning. Under overload it delivered 98.4 % of tasks on time, against 92.3 % for a greedy method and
+    86.3 % for the best published learning agent, with the least energy per task.
+  chapters: "Chapters"
+  links: "Links"
+  chapter_titles:            # YouTube chapters (scenes closer than 10 s to the previous chapter are skipped)
+    hook: "The problem"
+    where: "Fog or cloud?"
+    twoways: "Two kinds of answers"
+    idea: "The idea and the system"
+    overview: "The system"
+    offline: "Step 1: plan offline"
+    learn: "Step 2: learn from the plans"
+    sort: "Step 3: live"
+    decide: "Inside the agent"
+    follow: "Following the car"
+    footage: "A real run"
+    results: "Results"
+    scope: "How it was tested"
+    end: "Links"
+
+scenes:
+  title:
+    narration: ""
+    narration_mobile: ""
+    text: {}
+
+  hook:
+    narration: >-
+      A connected car sees the road through its cameras. Frame after frame, every one has to be understood, right now.
+    narration_mobile: >-
+      Connected cars see the road through cameras, and every frame must be understood now.
+    text:
+      caption: "Every frame must be understood"
+
+  deadline:
+    narration: >-
+      A detection result is useful for only about a tenth of a second. And the car cannot do all this work itself,
+      so it sends the tasks away.
+    narration_mobile: >-
+      A result is useful for only a tenth of a second, and the car can't do it all itself.
+    text:
+      budget: "≈ 100 ms"
+      budget_sub: "to be useful"
+      labels: ["car", "person", "sign"]
+      overload: "Too much work for the car"
+      send: "Send it away"
+
+  where:
+    narration: >-
+      But where to? A fog node beside the road is close, but has only a few slots. The cloud is powerful,
+      but far away: the trip alone can take longer than the deadline.
+    narration_mobile: >-
+      A fog node by the road is close, but small. The cloud is powerful, but often too far to answer in time.
+    text:
+      fog: "Fog node"
+      fog_sub: "close · few slots"
+      full: "full"
+      cloud: "Cloud"
+      cloud_sub: "powerful · far away"
+      late: "Too late"
+
+  harder:
+    narration: >-
+      And it gets harder. When many cars send work at once, queues fill up. And the car keeps driving:
+      the answer must find it, even in the next zone.
+    text:
+      queue: "Queues fill up"
+      moving: "The car keeps moving"
+      zone_a: "Zone A"
+      zone_b: "Zone B"
+
+  twoways:
+    narration: >-
+      Today there are two kinds of answers. Optimisers find excellent plans, but they are slow and need to know
+      the future. Learning agents decide in microseconds, but start knowing nothing, and miss thousands of
+      deadlines while they learn.
+    narration_mobile: >-
+      Optimisers plan well, but slowly. Learning agents are fast, but start knowing nothing.
+    text:
+      left_title: "Optimiser"
+      left_sub: "NSGA-II"
+      left_good: "Excellent plans"
+      left_bad: "Slow · needs the future"
+      right_title: "Learning agent"
+      right_sub: "Deep RL"
+      right_good: "Decides in microseconds"
+      right_bad: "Starts knowing nothing"
+
+  idea:
+    narration: >-
+      PCNME joins the two. The optimiser teaches the agent, before it ever goes live.
+    narration_mobile: >-
+      PCNME joins them: the optimiser teaches the agent first.
+    text:
+      teacher: "Optimiser"
+      student: "Agent"
+      line: "The optimiser teaches the agent"
+
+  overview:
+    narration: >-
+      Here is the system. The city is split into fog zones, each with a radio, a fog server and its own decision
+      maker. They share one message broker and one link to the cloud. PCNME works in three steps.
+    text:
+      zone: "Fog zone"
+      parts: ["Radio", "Fog server", "Decision maker"]
+      broker: "Message broker"
+      broker_sub: "MQTT"
+      cloud: "Cloud"
+      wan: "one shared link"
+      steps: ["Plan offline", "Learn from the plans", "Decide live, in every zone"]
+
+  offline:
+    narration: >-
+      Step one, offline. NSGA-II plans short windows of city traffic, trading time against energy. From all its
+      good plans, PCNME keeps the best-balanced one: the knee.
+    text:
+      step: "1 · Plan offline"
+      window: "a few seconds of city traffic"
+      x_axis: "time"
+      y_axis: "energy"
+      better: "lower is better"
+      generation: "generation"
+      knee: "Knee · best balance"
+
+  learn:
+    narration: >-
+      Step two. The knee plan is replayed in the simulator, and every decision is recorded as a lesson.
+      The agent learns from these lessons first, so it starts out skilled.
+    text:
+      step: "2 · Learn from the plans"
+      demos: "Lessons from the knee plan"
+      situation: "situation"
+      decision: "decision"
+      skill: "skill"
+      ready: "Ready before going live"
+
+  sort:
+    narration: >-
+      Step three, live. A fixed rule checks every task first. A boulder, too heavy for any fog node to finish
+      in time, goes to the cloud. Pebbles go to the agent.
+    text:
+      step: "3 · Live"
+      rule: "Too heavy for any fog node in time?"
+      boulder: "Boulder → cloud"
+      pebble: "Pebble → agent"
+      agent: "agent"
+      ex_pebble: "Camera frame: 23 ms of work"
+      ex_boulder: "60-frame clip: 3.9 s of work, tight deadline"
+
+  decide:
+    narration: >-
+      The agent sees forty-eight numbers: the task, the queues and links of every option, and where the car is
+      heading. Options that cannot work are ruled out. Of the six choices, here, four neighbour zones or the
+      cloud, it picks the best, and learns from every result.
+    narration_mobile: >-
+      Then in every zone, the agent rules out what can't work and picks the best place: here, a neighbour zone,
+      or the cloud.
+    text:
+      title: "Inside the agent"
+      inputs: "48 numbers"
+      groups: ["The task", "Every option: wait, run, network, energy", "Where the car is heading", "Time vs energy"]
+      counts: ["5", "36", "6", "1"]
+      options: ["Here", "Zone 1", "Zone 2", "Zone 3", "Zone 4", "Cloud"]
+      masked: [1, 4]             # option indexes shown as ruled out
+      reasons: ["full", "too slow"]
+      pick: 2                    # the option the agent picks
+      best: "best"
+      learning: "Every result is a new lesson"
+      agent: "agent"
+
+  follow:
+    narration: >-
+      Because the car is moving, the agent can place a task in the zone the car is driving into. When the result
+      is ready, it is published once, and the broker delivers it to the car, wherever it is.
+    text:
+      zone_a: "Zone A"
+      zone_b: "Zone B"
+      gps: "GPS every 100 ms"
+      predict: "Leaves zone A in 1.8 s · next: zone B"
+      placed: "Run in zone B, ahead of the car"
+      broker: "Broker"
+      result: "Published once · finds the car wherever it is"
+
+  footage:
+    narration: >-
+      Here is a real run, replayed from its logs: PCNME on the left, a strong greedy method on the right.
+      Same city, same cars, same tasks, under heavy overload.
+    narration_mobile: >-
+      A real run: PCNME on top, a strong greedy method below, under heavy overload.
+    text:
+      caption: "A real run, replayed from the logs"
+      greedy_drops: "Greedy starts dropping tasks"
+      pcnme_steady: "PCNME stays steady"
+
+  results:
+    narration: >-
+      Over twenty overload runs, PCNME delivered 98.4 percent of tasks on time. The greedy method reached 92.3,
+      and the best published learning agent 86.3. PCNME dropped nearly six times fewer tasks than greedy,
+      and used the least energy.
+    narration_mobile: >-
+      PCNME delivered 98.4 percent of tasks on time, against 92.3 for greedy, with the least energy.
+    text:
+      title: "Tasks on time"
+      subtitle: "Overload · city grid · 20 seeds"
+      axis_note: "axis starts at 80 %"
+      dropped: "Dropped"
+      energy: "Energy per task"
+
+  coldstart:
+    narration: >-
+      The cold start almost disappears. In its very first training episode, PCNME was already on time for
+      89.8 percent of tasks. The same network trained from scratch started at 79.3.
+    narration_mobile: >-
+      And from its very first training episode, it is on time for almost 90 percent.
+    text:
+      title: "Training, episode by episode"
+      pcnme: "PCNME"
+      scratch: "Same network, from scratch"
+      y_axis: "on time"
+      x_axis: "training episodes →"
+      first: "episode 1"
+      note: "lines: average of the last 8 episodes"
+
+  scope:
+    narration: >-
+      Tested on two maps, a city grid and real Luxembourg traffic, against eight methods, in six scenarios with
+      twenty seeds each, and on a Docker testbed.
+    text:
+      tiles:
+        - { value: "2",  label: "maps" }
+        - { value: "8",  label: "methods" }
+        - { value: "6",  label: "scenarios" }
+        - { value: "20", label: "seeds each" }
+        - { value: "1",  label: "Docker testbed" }
+
+  end:
+    narration: >-
+      PCNME is my master's thesis research. The paper, the code, the dataset and the interactive viewer are all
+      linked below. Thanks for watching.
+    narration_mobile: >-
+      PCNME, my master's thesis research. Links in the description.
+    text:
+      thanks: "Thanks for watching"

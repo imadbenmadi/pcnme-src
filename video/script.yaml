@@ -1,0 +1,147 @@
+# PCNME explainer videos: settings shared by every version.
+#
+#   script.yaml    this file: which videos to make, their scenes and lengths, photo, links, colours, numbers, music
+#   lang/en.yaml   every English word: narration, on-screen text, names
+#   lang/ar.yaml   the same in Arabic
+#
+# After an edit, render (README.md section 3):
+#   uv run --with playwright --with pyyaml --with numpy --with scipy --with imageio-ffmpeg python video/render.py
+
+# ---- the videos to make ------------------------------------------------------------------------------
+# render.py makes every video in this list (or only those named with --only youtube-ar, ...).
+videos:
+  - { format: youtube, lang: en }
+  - { format: youtube, lang: ar }
+  - { format: mobile,  lang: en }
+  - { format: mobile,  lang: ar }
+
+# A format is a frame size and a list of scenes with their lengths in seconds. Every scene works in every
+# format: remove a line to drop a scene, add one (any id from the youtube list) to add it, change the number
+# to make it longer or shorter (its animation stretches with it). The order here is the order on screen.
+formats:
+  youtube:                     # 16:9 for YouTube, LinkedIn, the website
+    width: 1920
+    height: 1080
+    narration: narration       # which narration text of each scene to use (lang/*.yaml)
+    scenes:
+      title: 5.5
+      hook: 9
+      deadline: 12
+      where: 14
+      harder: 12.5
+      twoways: 16
+      idea: 8
+      overview: 16.5
+      offline: 13
+      learn: 12.5
+      sort: 13
+      decide: 20
+      follow: 16
+      footage: 13
+      results: 16
+      coldstart: 12.5
+      scope: 11
+      end: 11
+  mobile:                      # 9:16 for Reels, Shorts, TikTok, LinkedIn on a phone
+    width: 1080
+    height: 1920
+    narration: narration_mobile   # the shorter text written for this cut
+    scenes:
+      title: 3.5
+      hook: 6.5
+      deadline: 8.5
+      where: 10
+      twoways: 10
+      idea: 6
+      decide: 12
+      footage: 9
+      results: 10
+      coldstart: 8
+      end: 8
+
+video:
+  fps: 30
+  crf: 20                      # quality: lower = better and bigger (16–23 is sensible)
+
+# ---- you -------------------------------------------------------------------------------------------
+# The name, role, affiliation and supervisor lines are in lang/*.yaml (they can differ per language).
+photo:
+  file: "assets/photo.jpg"     # any JPG or PNG; a PNG with a transparent background works too
+  focus: { x: 0.5, y: 0.42 }   # the point of the picture to put in the centre of the circle (0–1 from left / top)
+  zoom: 1.0                    # more than 1 zooms in on that point
+
+# ---- links on the end card (their labels are in lang/*.yaml) ------------------------------------------
+# The paper and the public code exist only after publication: check both before posting.
+links:
+  website: "imadbenmadi.github.io/pcnme-history-viewer"
+  paper:   ""                  # empty: the card says "link in the description" (lang: links.paper_pending)
+  code:    "github.com/imadbenmadi/PCNME"
+  dataset: "doi.org/10.5281/zenodo.24500522"
+
+# ---- colours -------------------------------------------------------------------------------------------
+theme: light                   # light or dark (both palettes below)
+themes:
+  light:
+    bg:     "#ffffff"          # background
+    bg2:    "#f4f7fb"          # panels and cards
+    grid:   "#eef2f7"          # faint background grid
+    line:   "#d5dde8"          # outlines
+    track:  "#e6ebf2"          # empty bars, empty slots, roads
+    ink:    "#0f172a"          # main text
+    ink2:   "#334155"          # secondary strong text
+    muted:  "#64748b"          # small labels
+    shadow: "rgba(15,23,42,0.10)"
+    blue:   "#2563eb"          # tasks, PCNME
+    green:  "#16a34a"          # on time, results
+    amber:  "#d97706"          # the optimiser
+    red:    "#dc2626"          # late, dropped
+    violet: "#7c3aed"          # the cloud
+    cyan:   "#0891b2"          # the learning agent
+    grey:   "#94a3b8"          # other methods
+  dark:
+    bg:     "#0a0f1a"
+    bg2:    "#111a2b"
+    grid:   "#16213a"
+    line:   "#2a3a57"
+    track:  "#1b2639"
+    ink:    "#f1f5fb"
+    ink2:   "#cbd5e1"
+    muted:  "#8b97ab"
+    shadow: "rgba(0,0,0,0.45)"
+    blue:   "#3b82f6"
+    green:  "#22c55e"
+    amber:  "#f59e0b"
+    red:    "#ef4444"
+    violet: "#a78bfa"
+    cyan:   "#22d3ee"
+    grey:   "#64748b"
+
+# ---- music -------------------------------------------------------------------------------------------
+music:
+  enabled: true                # false: silent video (add your own music in CapCut)
+  volume_db: -3
+  whooshes: true               # soft sweep at every scene change
+  moods:                       # the soundtrack's mood in each scene
+    calm:  [title, hook, deadline, where, harder, twoways]
+    lift:  [idea, overview]
+    build: [offline, learn, sort, decide, follow]
+    full:  [footage, results, coldstart]
+    outro: [scope, end]
+
+# ---- numbers on screen ---------------------------------------------------------------------------------
+# From docs/RESULTS.md (VFC grid, scenario S3 = overload, 20 evaluation seeds) and data/vfc/train.
+# The method names are in lang/*.yaml (results.methods), with the same keys.
+results:
+  rows:
+    - { key: pcnme,  on_time: 98.4, dropped: 1.2,  energy: 2.36, highlight: true }
+    - { key: greedy, on_time: 92.3, dropped: 6.9,  energy: 2.81 }
+    - { key: drl,    on_time: 86.3, dropped: 12.2, energy: 3.92 }   # VFC PPO, the best published DRL baseline
+  first_episode: { pcnme: 89.8, scratch: 79.3 }
+
+# ---- files used by single scenes -----------------------------------------------------------------------
+assets:
+  footage: "assets/viewer.mp4"         # made by capture_viewer.py, with assets/viewer.json next to it
+  training: "data/training-S3.json"    # made by render.py from data/vfc/train/S3-*/episodes.csv
+  # when the footage highlights appear and go, as a share of the footage scene's length
+  greedy_drops: [0.57, 0.97]
+  pcnme_steady: [0.65, 0.97]

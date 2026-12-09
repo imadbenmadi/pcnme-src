@@ -1,0 +1,25 @@
+# mobile-ar
+
+## Title
+
+PCNME: تعليم الذكاء الاصطناعي أين تُنفَّذ مهام الحوسبة لسيارة متحركة
+
+## Description
+
+يجب على السيارات المتصلة أن تفهم كل إطار من كاميراتها خلال نحو عُشر ثانية، فترسل هذا العمل إلى خوادم ضبابية بجانب الطريق أو إلى السحابة. يقرر PCNME أين تُنفَّذ كل مهمة: خوارزمية تحسين (NSGA-II) تخطط مسبقًا وتعلّم وكيل تعلّم معزز عميق (D3QN)، ثم يقرر الوكيل مباشرة في كل منطقة ويواصل التعلّم. تحت الحمل الزائد أنجز 98.4% من المهام في وقتها، مقابل 92.3% للطريقة الجشعة و86.3% لأفضل وكيل تعلّم منشور، وبأقل طاقة لكل مهمة.
+
+Imed-eddin Benmadi · بحث رسالة ماجستير
+
+الروابط:
+الموقع والعارض التفاعلي: imadbenmadi.github.io/pcnme-history-viewer
+الورقة البحثية: (add the link here)
+الكود: github.com/imadbenmadi/PCNME
+مجموعة البيانات: doi.org/10.5281/zenodo.24500522
+
+## Upload checklist
+
+- Video: PCNME-mobile-ar.mp4, or your CapCut export with the voice
+- Thumbnail: thumbnail.jpg
+- Subtitles: captions.srt (YouTube → Subtitles → Upload file → With timing; if your voice runs at another
+  pace, choose Without timing and let YouTube align the text)
+- Check every link above before posting: the paper and the public code exist only after publication.
