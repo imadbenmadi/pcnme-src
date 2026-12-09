@@ -1,0 +1,51 @@
+1
+00:00:03,900 --> 00:00:09,235
+Connected cars see the road through cameras, and every frame must be understood now.
+
+2
+00:00:10,400 --> 00:00:17,658
+A result is useful for only a tenth of a second, and the car can't do it all itself.
+
+3
+00:00:18,900 --> 00:00:22,696
+A fog node by the road is close, but small.
+
+4
+00:00:22,746 --> 00:00:27,312
+The cloud is powerful, but often too far to answer in time.
+
+5
+00:00:28,900 --> 00:00:30,773
+Optimisers plan well, but slowly.
+
+6
+00:00:30,823 --> 00:00:33,850
+Learning agents are fast, but start knowing nothing.
+
+7
+00:00:38,900 --> 00:00:42,312
+PCNME joins them: the optimiser teaches the agent first.
+
+8
+00:00:44,900 --> 00:00:53,696
+Then in every zone, the agent rules out what can't work and picks the best place: here, a neighbour zone, or the cloud.
+
+9
+00:00:56,900 --> 00:01:02,235
+A real run: PCNME on top, a strong greedy method below, under heavy overload.
+
+10
+00:01:05,900 --> 00:01:12,004
+PCNME delivered 98.4 percent of tasks on time, against 92.3 for greedy, with the least energy.
+
+11
+00:01:15,900 --> 00:01:21,619
+And from its very first training episode, it is on time for almost 90 percent.
+
+12
+00:01:23,900 --> 00:01:25,773
+PCNME, my master's thesis research.
+
+13
+00:01:25,823 --> 00:01:27,312
+Links in the description.

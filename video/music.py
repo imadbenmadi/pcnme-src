@@ -3,14 +3,16 @@ scene changes. Pure synthesis (numpy + scipy), no samples, so the music is origi
 
 render.py calls build() with the scene timings. On its own:
 
-    uv run --with numpy --with scipy --with pyyaml python video/music.py   # writes video/out/music.wav
+    uv run --with numpy --with scipy --with pyyaml python video/music.py youtube   # writes video/out/music-youtube.wav
 
-The story has five moods, chosen by scene id (MOODS below): calm while the problem is explained, a lift
-at the idea, a steady build through "how it works", the fullest part on the results, and a resolving outro.
+The story has five moods, chosen per scene in script.yaml → music.moods (MOODS below is the fallback): calm
+while the problem is explained, a lift at the idea, a steady build through "how it works", the fullest part on
+the results, and a resolving outro.
 """
 
 from __future__ import annotations
 
+import sys
 import wave
 from pathlib import Path
 
@@ -51,14 +53,14 @@ def hz(m: float) -> float:
     return 440.0 * 2 ** ((m - 69) / 12)
 
 
-def mood_of(scene_id: str) -> str:
-    for mood, ids in MOODS.items():
-        if scene_id in ids:
+def mood_of(scene_id: str, moods: dict[str, list[str]] | None = None) -> str:
+    for mood, ids in (moods or MOODS).items():
+        if scene_id in ids and mood in LEVELS:
             return mood
     return "build"
 
 
-def level_curves(scenes: list[tuple[str, float]], n: int) -> dict[str, np.ndarray]:
+def level_curves(scenes: list[tuple[str, float]], n: int, moods: dict[str, list[str]] | None = None) -> dict[str, np.ndarray]:
     """Per-instrument gain over time, smoothed so moods blend over about a second."""
     keys = ["pad", "arp", "bass", "kick", "hat", "oct"]
     curves = {k: np.zeros(n) for k in keys}
@@ -66,7 +68,7 @@ def level_curves(scenes: list[tuple[str, float]], n: int) -> dict[str, np.ndarra
     for sid, dur in scenes:
         a, b = int(t0 * SR), min(n, int((t0 + dur) * SR))
         for k in keys:
-            curves[k][a:b] = LEVELS[mood_of(sid)][k]
+            curves[k][a:b] = LEVELS[mood_of(sid, moods)][k]
         t0 += dur
     win = int(1.2 * SR)
     for k in keys:
@@ -235,12 +237,16 @@ def reverb(x: np.ndarray, rng: np.random.Generator, seconds: float = 2.4, wet: f
     return x * (1 - wet) + y * wet * 1.6
 
 
-def build(path: Path, scenes: list[tuple[str, float]], whooshes_on: bool = True) -> Path:
-    """Render the soundtrack for these (scene id, seconds) and write a 16-bit stereo WAV."""
+def build(path: Path, scenes: list[tuple[str, float]], whooshes_on: bool = True,
+          moods: dict[str, list[str]] | None = None) -> Path:
+    """Render the soundtrack for these (scene id, seconds) and write a 16-bit stereo WAV.
+
+    moods maps a mood (calm, lift, build, full, outro) to scene ids, as in script.yaml → music.moods.
+    """
     total = sum(d for _, d in scenes)
     n = int(total * SR)
     rng = np.random.default_rng(2026)
-    lv = level_curves(scenes, n)
+    lv = level_curves(scenes, n, moods)
     tonal = pad(total) * lv["pad"][:, None] + arp(total, lv["oct"]) * lv["arp"][:, None]
     tonal = reverb(tonal, rng)
     mix = tonal + bass(total) * lv["bass"][:, None] + kick(total) * lv["kick"][:, None] + hats(total, rng) * lv["hat"][:, None]
@@ -267,6 +273,7 @@ if __name__ == "__main__":
 
     here = Path(__file__).resolve().parent
     cfg = yaml.safe_load((here / "script.yaml").read_text(encoding="utf-8"))
-    out = build(here / "out" / "music.wav", [(s["id"], float(s["duration"])) for s in cfg["scenes"]],
-                whooshes_on=cfg.get("music", {}).get("whooshes", True))
+    fmt = sys.argv[1] if len(sys.argv) > 1 else "youtube"
+    out = build(here / "out" / f"music-{fmt}.wav", [(k, float(v)) for k, v in cfg["formats"][fmt]["scenes"].items()],
+                whooshes_on=cfg.get("music", {}).get("whooshes", True), moods=cfg.get("music", {}).get("moods"))
     print(f"  {out}")

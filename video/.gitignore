@@ -1,8 +1,6 @@
-# Rebuilt by render.py on every run
+# Rebuilt by render.py on every run (out/<video>/clips/ in about 15 minutes; README section 3)
 out/tmp/
 out/stills/
-out/config.json
-out/PCNME-silent.mp4
-out/*.wav
-out/clips/*.part.mp4
+out/*/config.json
+out/*/clips/
 assets/*.part.mp4

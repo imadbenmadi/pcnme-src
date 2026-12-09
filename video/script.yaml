@@ -1,231 +1,147 @@
-# PCNME explainer video: every word, timing, colour and link lives here.
-# Edit this file, then run:  uv run --with playwright --with pyyaml python video/render.py
-# (README.md in this folder explains the setup and every option.)
+# PCNME explainer videos: settings shared by every version.
 #
-# Rules that keep the animation intact:
-# - Change any text freely. Keep it short: the voice tells the story, the screen shows keywords.
-# - Changing a scene's `duration` stretches or squeezes its animation; render.py warns when the
-#   narration needs more time than the scene has (about 2.6 spoken words per second).
-# - Scene `id`s are fixed: each one has its own drawing code in engine/scenes.js. Removing a scene
-#   from the list removes it from the video; reordering works too.
+#   script.yaml    this file: which videos to make, their scenes and lengths, photo, links, colours, numbers, music
+#   lang/en.yaml   every English word: narration, on-screen text, names
+#   lang/ar.yaml   the same in Arabic
+#
+# After an edit, render (README.md section 3):
+#   uv run --with playwright --with pyyaml --with numpy --with scipy --with imageio-ffmpeg python video/render.py
+
+# ---- the videos to make ------------------------------------------------------------------------------
+# render.py makes every video in this list (or only those named with --only youtube-ar, ...).
+videos:
+  - { format: youtube, lang: en }
+  - { format: youtube, lang: ar }
+  - { format: mobile,  lang: en }
+  - { format: mobile,  lang: ar }
+
+# A format is a frame size and a list of scenes with their lengths in seconds. Every scene works in every
+# format: remove a line to drop a scene, add one (any id from the youtube list) to add it, change the number
+# to make it longer or shorter (its animation stretches with it). The order here is the order on screen.
+formats:
+  youtube:                     # 16:9 for YouTube, LinkedIn, the website
+    width: 1920
+    height: 1080
+    narration: narration       # which narration text of each scene to use (lang/*.yaml)
+    scenes:
+      title: 5.5
+      hook: 9
+      deadline: 12
+      where: 14
+      harder: 12.5
+      twoways: 16
+      idea: 8
+      overview: 16.5
+      offline: 13
+      learn: 12.5
+      sort: 13
+      decide: 20
+      follow: 16
+      footage: 13
+      results: 16
+      coldstart: 12.5
+      scope: 11
+      end: 11
+  mobile:                      # 9:16 for Reels, Shorts, TikTok, LinkedIn on a phone
+    width: 1080
+    height: 1920
+    narration: narration_mobile   # the shorter text written for this cut
+    scenes:
+      title: 3.5
+      hook: 6.5
+      deadline: 8.5
+      where: 10
+      twoways: 10
+      idea: 6
+      decide: 12
+      footage: 9
+      results: 10
+      coldstart: 8
+      end: 8
 
 video:
-  width: 1920
-  height: 1080
   fps: 30
-  crf: 20                 # quality: lower = better and bigger (16–23 is sensible)
+  crf: 20                      # quality: lower = better and bigger (16–23 is sensible)
 
-author:
-  name: "Imed-eddin Benmadi"
-  role: "MSc thesis research"
-  affiliation: ""         # e.g. "Eötvös Loránd University (ELTE), Budapest" — shown under the role when set
-  supervisor: ""          # e.g. "Supervised by Ali Abosinnee" — shown on the end card when set
-  photo: "assets/photo.jpg"
+# ---- you -------------------------------------------------------------------------------------------
+# The name, role, affiliation and supervisor lines are in lang/*.yaml (they can differ per language).
+photo:
+  file: "assets/photo.jpg"     # any JPG or PNG; a PNG with a transparent background works too
+  focus: { x: 0.5, y: 0.42 }   # the point of the picture to put in the centre of the circle (0–1 from left / top)
+  zoom: 1.0                    # more than 1 zooms in on that point
 
-project:
-  name: "PCNME"
-  full_name: "Predictive Cloud-Native Mobile Edge"
-  tagline: "Where should a moving car's computing task run?"
-
-# Shown on the end card, in this order. Update before posting: the paper and the public code
-# links only exist after publication.
+# ---- links on the end card (their labels are in lang/*.yaml) ------------------------------------------
+# The paper and the public code exist only after publication: check both before posting.
 links:
-  - { label: "Website & live viewer", url: "imadbenmadi.github.io/pcnme-history-viewer" }
-  - { label: "Paper",                 url: "link in the description" }
-  - { label: "Code",                  url: "github.com/imadbenmadi/PCNME" }
-  - { label: "Dataset",               url: "doi.org/10.5281/zenodo.24500522" }
+  website: "imadbenmadi.github.io/pcnme-history-viewer"
+  paper:   ""                  # empty: the card says "link in the description" (lang: links.paper_pending)
+  code:    "github.com/imadbenmadi/PCNME"
+  dataset: "doi.org/10.5281/zenodo.24500522"
 
-theme:
-  bg:      "#0a0f1a"      # background
-  bg2:     "#111a2b"      # panels
-  grid:    "#16213a"      # faint background grid
-  ink:     "#f1f5fb"      # main text
-  muted:   "#8b97ab"      # secondary text
-  line:    "#2a3a57"      # outlines and roads
-  blue:    "#3b82f6"      # tasks, PCNME
-  green:   "#22c55e"      # results, on time
-  amber:   "#f59e0b"      # the optimiser, highlights
-  red:     "#ef4444"      # late, dropped, problems
-  violet:  "#a78bfa"      # the cloud
-  cyan:    "#22d3ee"      # the learning agent
+# ---- colours -------------------------------------------------------------------------------------------
+theme: light                   # light or dark (both palettes below)
+themes:
+  light:
+    bg:     "#ffffff"          # background
+    bg2:    "#f4f7fb"          # panels and cards
+    grid:   "#eef2f7"          # faint background grid
+    line:   "#d5dde8"          # outlines
+    track:  "#e6ebf2"          # empty bars, empty slots, roads
+    ink:    "#0f172a"          # main text
+    ink2:   "#334155"          # secondary strong text
+    muted:  "#64748b"          # small labels
+    shadow: "rgba(15,23,42,0.10)"
+    blue:   "#2563eb"          # tasks, PCNME
+    green:  "#16a34a"          # on time, results
+    amber:  "#d97706"          # the optimiser
+    red:    "#dc2626"          # late, dropped
+    violet: "#7c3aed"          # the cloud
+    cyan:   "#0891b2"          # the learning agent
+    grey:   "#94a3b8"          # other methods
+  dark:
+    bg:     "#0a0f1a"
+    bg2:    "#111a2b"
+    grid:   "#16213a"
+    line:   "#2a3a57"
+    track:  "#1b2639"
+    ink:    "#f1f5fb"
+    ink2:   "#cbd5e1"
+    muted:  "#8b97ab"
+    shadow: "rgba(0,0,0,0.45)"
+    blue:   "#3b82f6"
+    green:  "#22c55e"
+    amber:  "#f59e0b"
+    red:    "#ef4444"
+    violet: "#a78bfa"
+    cyan:   "#22d3ee"
+    grey:   "#64748b"
 
+# ---- music -------------------------------------------------------------------------------------------
 music:
-  enabled: true           # false: silent video (add your own music in CapCut)
-  volume_db: -3           # loudness of the generated soundtrack in the full video
-  whooshes: true          # soft sweep at every scene change
+  enabled: true                # false: silent video (add your own music in CapCut)
+  volume_db: -3
+  whooshes: true               # soft sweep at every scene change
+  moods:                       # the soundtrack's mood in each scene
+    calm:  [title, hook, deadline, where, harder, twoways]
+    lift:  [idea, overview]
+    build: [offline, learn, sort, decide, follow]
+    full:  [footage, results, coldstart]
+    outro: [scope, end]
 
-# The numbers on screen. They come from docs/RESULTS.md (VFC grid, scenario S3 = overload,
-# 20 evaluation seeds) and data/vfc/train/S3-*/episodes.csv. Change them only if the results change.
+# ---- numbers on screen ---------------------------------------------------------------------------------
+# From docs/RESULTS.md (VFC grid, scenario S3 = overload, 20 evaluation seeds) and data/vfc/train.
+# The method names are in lang/*.yaml (results.methods), with the same keys.
 results:
-  scenario_label: "Overload · city grid · 20 seeds"
-  on_time:
-    - { name: "PCNME",                  value: 98.4, energy: 2.36, highlight: true }
-    - { name: "Greedy",                 value: 92.3, energy: 2.81 }
-    - { name: "Best published DRL",     value: 86.3, energy: 3.92 }
-  first_episode:
-    pcnme: 89.8
-    scratch: 79.3
+  rows:
+    - { key: pcnme,  on_time: 98.4, dropped: 1.2,  energy: 2.36, highlight: true }
+    - { key: greedy, on_time: 92.3, dropped: 6.9,  energy: 2.81 }
+    - { key: drl,    on_time: 86.3, dropped: 12.2, energy: 3.92 }   # VFC PPO, the best published DRL baseline
+  first_episode: { pcnme: 89.8, scratch: 79.3 }
 
-scenes:
-  - id: title
-    duration: 5.5
-    narration: ""
-    text: {}
-
-  - id: hook
-    duration: 9
-    narration: >-
-      A connected car sees the road through its cameras.
-      Frame after frame, every one has to be understood, right now.
-    text:
-      caption: "Every frame must be understood"
-
-  - id: deadline
-    duration: 12
-    narration: >-
-      A detection result is useful for only about a tenth of a second.
-      And the car cannot do all this work itself, so it sends the tasks away.
-    text:
-      budget: "≈ 100 ms"
-      overload: "Too much work for the car"
-      send: "Send it away"
-
-  - id: where
-    duration: 14
-    narration: >-
-      But where to? A fog node beside the road is close, but has only a few slots.
-      The cloud is powerful, but far away: the trip alone can take longer than the deadline.
-    text:
-      fog: "Fog node"
-      fog_sub: "close · few slots"
-      cloud: "Cloud"
-      cloud_sub: "powerful · far away"
-      late: "Too late"
-
-  - id: harder
-    duration: 12.5
-    narration: >-
-      And it gets harder. When many cars send work at once, queues fill up.
-      And the car keeps driving: the answer must find it, even in the next zone.
-    text:
-      queue: "Queues fill up"
-      moving: "The car keeps moving"
-
-  - id: twoways
-    duration: 16
-    narration: >-
-      Today there are two kinds of answers. Optimisers find excellent plans, but they are slow
-      and need to know the future. Learning agents decide in microseconds, but start knowing nothing,
-      and miss thousands of deadlines while they learn.
-    text:
-      left_title: "Optimiser"
-      left_sub: "NSGA-II"
-      left_good: "Excellent plans"
-      left_bad: "Slow · needs the future"
-      right_title: "Learning agent"
-      right_sub: "Deep RL"
-      right_good: "Decides in microseconds"
-      right_bad: "Starts knowing nothing"
-
-  - id: idea
-    duration: 8
-    narration: >-
-      PCNME joins the two. The optimiser teaches the agent, before it ever goes live.
-    text:
-      teacher: "Optimiser"
-      student: "Agent"
-      line: "The optimiser teaches the agent"
-
-  - id: offline
-    duration: 13
-    narration: >-
-      First, offline, in a simulator: NSGA-II plans short windows of city traffic,
-      balancing time against energy. From all its plans, PCNME keeps the best-balanced one: the knee.
-    text:
-      step: "1 · Offline"
-      x_axis: "time"
-      y_axis: "energy"
-      knee: "Knee · best balance"
-
-  - id: learn
-    duration: 11
-    narration: >-
-      The good plans are replayed and recorded as demonstrations.
-      The agent learns from these examples first, so it starts out already skilled.
-    text:
-      step: "2 · Learn from examples"
-      demos: "Demonstrations"
-      ready: "Ready before going live"
-
-  - id: live
-    duration: 17.5
-    narration: >-
-      Then it goes live, in every fog zone. A simple rule sends tasks that are too heavy straight to the cloud.
-      Options that cannot work are ruled out. The agent picks the best of the rest,
-      and keeps learning from every task.
-    text:
-      step: "3 · Live, in every zone"
-      rule: "Too heavy?"
-      heavy: "Too heavy → cloud"
-      options: ["Here", "Zone 1", "Zone 2", "Zone 3", "Zone 4", "Cloud"]
-      masked: [1, 4]        # indexes of the options shown as ruled out
-      pick: 2               # index of the option the agent picks
-      learning: "Keeps learning"
-
-  - id: footage
-    duration: 13
-    narration: >-
-      Here is a real run, replayed from its logs: PCNME on the left, a strong greedy method on the right.
-      Same city, same cars, same tasks, under heavy overload.
-    text:
-      caption: "A real run, replayed from the logs"
-      left: "PCNME"
-      right: "Greedy"
-    footage: "assets/viewer-s3.mp4"   # made by capture_viewer.py: run vfc/S3/pcnme/3000 vs greedy, run time 44–57 s
-    # Highlights drawn over the recording; box = [left, top, right, bottom] in the recording's pixels (1600×900),
-    # at/until = seconds into this scene. Here: the live on-time and dropped figures of each side.
-    callouts:
-      - { at: 7.4, until: 12.6, box: [1195, 58, 1345, 106], color: red,   label: "Greedy starts dropping tasks" }
-      - { at: 8.4, until: 12.6, box: [395, 58, 545, 106],   color: green, label: "PCNME stays steady" }
-
-  - id: results
-    duration: 15
-    narration: >-
-      Under overload, PCNME delivered 98.4 percent of tasks on time.
-      The greedy method reached 92.3, and the best published learning agent 86.3.
-      And PCNME used the least energy per task.
-    text:
-      title: "Tasks on time"
-      energy_title: "Energy per task"
-
-  - id: coldstart
-    duration: 12.5
-    narration: >-
-      The cold start almost disappears. In its very first training episode, PCNME was already on time
-      for 89.8 percent of tasks. The same network trained from scratch started at 79.3.
-    text:
-      title: "Training, episode by episode"
-      pcnme: "PCNME"
-      scratch: "Same network, from scratch"
-    data: "data/training-S3.json"     # made by render.py from data/vfc/train
-
-  - id: scope
-    duration: 9.5
-    narration: >-
-      Tested on two maps, a city grid and real Luxembourg traffic: eight methods,
-      six scenarios, twenty seeds each, plus a Docker testbed.
-    text:
-      tiles:
-        - { value: "2",  label: "maps" }
-        - { value: "8",  label: "methods" }
-        - { value: "6",  label: "scenarios" }
-        - { value: "20", label: "seeds each" }
-        - { value: "1",  label: "Docker testbed" }
-
-  - id: end
-    duration: 11
-    narration: >-
-      PCNME is my master's thesis research. The paper, the code, the dataset and the interactive viewer
-      are all linked below. Thanks for watching.
-    text:
-      thanks: "Thanks for watching"
+# ---- files used by single scenes -----------------------------------------------------------------------
+assets:
+  footage: "assets/viewer.mp4"         # made by capture_viewer.py, with assets/viewer.json next to it
+  training: "data/training-S3.json"    # made by render.py from data/vfc/train/S3-*/episodes.csv
+  # when the footage highlights appear and go, as a share of the footage scene's length
+  greedy_drops: [0.57, 0.97]
+  pcnme_steady: [0.65, 0.97]
