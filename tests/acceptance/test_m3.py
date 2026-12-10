@@ -100,7 +100,9 @@ def test_the_city_keeps_its_invariants_and_z1_carries_the_hotspot(cfg: Config, s
 def test_no_upload_timeout_feeds_the_wan_after_c7(cfg: Config, scenario: str) -> None:
     # CHANGES C7: before it, timeouts re-sent uploads into a WAN that could not recall them (S2 seed 2000
     # collapsed to TI 1.10 with a 3.8 s mean wait; S3 carried 2.45 against 1.36 eligible). Now the WAN carries
-    # at most the eligible bits (Greedy keeps some at the fog) and the S2 collapse is gone.
+    # at most the eligible bits (Greedy keeps some at the fog) and the S2 collapse is gone: the mean wait stays
+    # under one T2 clip push (input_bits / B_WAN, 1.02 s at the calibrated 36 Mbps; the old 0.5 s bound dated
+    # from the placeholder B_WAN of about 515 Mbps).
     c = City(cfg, scenario, "greedy", 2000).run(60.0)
     soft = [
         r for r in c.records if r.task.cls == "soft" or cfg.is_boulder(r.task.task_type, c.scenario.deadlines)
@@ -110,7 +112,7 @@ def test_no_upload_timeout_feeds_the_wan_after_c7(cfg: Config, scenario: str) ->
     waits = [r.transfer.w_wan for r in c.records if r.transfer is not None]
     assert carried <= 1.05 * eligible
     if scenario == "S2":
-        assert sum(waits) / len(waits) < 0.5
+        assert sum(waits) / len(waits) < cfg.task_types["T2"].input_bits / cfg.derived.b_wan
 
 
 @pytest.mark.slow
