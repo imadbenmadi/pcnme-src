@@ -67,7 +67,7 @@ video:
 # The name, role, affiliation and supervisor lines are in lang/*.yaml (they can differ per language).
 photo:
   file: "assets/photo.jpg"     # any JPG or PNG; a PNG with a transparent background works too
-  focus: { x: 0.5, y: 0.42 }   # the point of the picture to put in the centre of the circle (0–1 from left / top)
+  focus: { x: 0.5, y: 0.45 }   # the point of the picture to put in the centre of the circle (0–1 from left / top)
   zoom: 1.0                    # more than 1 zooms in on that point
 
 # ---- links on the end card (their labels are in lang/*.yaml) ------------------------------------------
