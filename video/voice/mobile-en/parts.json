@@ -1,0 +1,102 @@
+{
+ "02-hook.mp3": {
+  "hash": "8ffd31feeef09d2f",
+  "scene": "hook",
+  "seconds": 8.081,
+  "speech": [
+   0.08,
+   7.65
+  ],
+  "text": "Connected cars see the road through cameras, and every frame must be understood now."
+ },
+ "03-deadline.mp3": {
+  "hash": "5c1263770af877f7",
+  "scene": "deadline",
+  "seconds": 5.991,
+  "speech": [
+   0.04,
+   5.69
+  ],
+  "text": "A result is useful for only a tenth of a second, and the car can't do it all itself."
+ },
+ "04-where.mp3": {
+  "hash": "89c8ff2fff913f1c",
+  "scene": "where",
+  "seconds": 8.591,
+  "speech": [
+   0.04,
+   8.26
+  ],
+  "text": "A fog node by the road is close, but small. The cloud is powerful, but often too far to answer in time."
+ },
+ "05-twoways.mp3": {
+  "hash": "b3a4ce6b513aef15",
+  "scene": "twoways",
+  "seconds": 7.291,
+  "speech": [
+   0.03,
+   7.0
+  ],
+  "text": "Optimisers plan well, but slowly. Learning agents are fast, but start knowing nothing."
+ },
+ "06-idea.mp3": {
+  "hash": "16a0b47ea6a78fe6",
+  "scene": "idea",
+  "seconds": 4.69,
+  "speech": [
+   0.09,
+   4.36
+  ],
+  "text": "PCNME joins them: the optimiser teaches the agent first."
+ },
+ "07-decide.mp3": {
+  "hash": "2309c43b21285afb",
+  "scene": "decide",
+  "seconds": 10.635,
+  "speech": [
+   0.03,
+   10.34
+  ],
+  "text": "Then in every zone, the agent rules out what can't work and picks the best place: here, a neighbour zone, or the cloud."
+ },
+ "08-footage.mp3": {
+  "hash": "12f49a6f20531146",
+  "scene": "footage",
+  "seconds": 7.848,
+  "speech": [
+   0.05,
+   7.5
+  ],
+  "text": "A real run: PCNME on top, a strong greedy method below, under heavy overload."
+ },
+ "09-results.mp3": {
+  "hash": "881cdbc1e495cbda",
+  "scene": "results",
+  "seconds": 10.495,
+  "speech": [
+   0.08,
+   10.03
+  ],
+  "text": "PCNME delivered 98.4 percent of tasks on time, against 92.3 for greedy, with the least energy."
+ },
+ "10-coldstart.mp3": {
+  "hash": "6081c6c8863e0fc2",
+  "scene": "coldstart",
+  "seconds": 6.177,
+  "speech": [
+   0.06,
+   5.83
+  ],
+  "text": "And from its very first training episode, it is on time for almost 90 percent."
+ },
+ "11-end.mp3": {
+  "hash": "e712c33dc1c43e21",
+  "scene": "end",
+  "seconds": 4.876,
+  "speech": [
+   0.08,
+   4.51
+  ],
+  "text": "PCNME, my master's thesis research. Links in the description."
+ }
+}

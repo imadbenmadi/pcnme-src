@@ -23,39 +23,41 @@ formats:
     width: 1920
     height: 1080
     narration: narration       # which narration text of each scene to use (lang/*.yaml)
+    captions: false            # burnt-in captions of the voice (render.py --voice); YouTube gets captions.srt
     scenes:
       title: 5.5
-      hook: 9
-      deadline: 12
-      where: 14
-      harder: 12.5
-      twoways: 16
-      idea: 8
-      overview: 16.5
-      offline: 13
-      learn: 12.5
-      sort: 13
-      decide: 20
-      follow: 16
-      footage: 13
-      results: 16
-      coldstart: 12.5
-      scope: 11
-      end: 11
+      hook: 10
+      deadline: 12.5
+      where: 14.5
+      harder: 15
+      twoways: 21
+      idea: 9.5
+      overview: 22.5
+      offline: 20.5
+      learn: 14
+      sort: 17
+      decide: 23.5
+      follow: 16.5
+      footage: 17.5
+      results: 24.5
+      coldstart: 18.5
+      scope: 14
+      end: 15.5
   mobile:                      # 9:16 for Reels, Shorts, TikTok, LinkedIn on a phone
     width: 1080
     height: 1920
     narration: narration_mobile   # the shorter text written for this cut
+    captions: true             # burnt-in captions of the voice (render.py --voice): most phones play muted
     scenes:
       title: 3.5
-      hook: 6.5
+      hook: 9
       deadline: 8.5
-      where: 10
+      where: 10.5
       twoways: 10
-      idea: 6
+      idea: 7
       decide: 12
-      footage: 9
-      results: 10
+      footage: 10
+      results: 12.5
       coldstart: 8
       end: 8
 
@@ -116,9 +118,41 @@ themes:
     cyan:   "#22d3ee"
     grey:   "#64748b"
 
+# ---- voice (render.py --voice) ---------------------------------------------------------------------------
+# ElevenLabs text to speech, one part per scene, cached in voice/<video>/ (README section 1). The API key is
+# read from the environment variable ELEVENLABS_API_KEY. Voices are ready-made ones from the Voice Library,
+# added to "My Voices" (a paid plan is needed to use library voices through the API).
+voice:
+  model_id: eleven_multilingual_v2     # ElevenLabs' multilingual text-to-speech model (29 languages, Arabic too)
+  output_format: mp3_44100_128
+  lead_in: 0.4                 # each part starts this long after its scene starts
+  tail: 0.6                    # a part longer than its scene minus this makes render.py lengthen the scene
+  languages:
+    en:
+      name: "Michael Dan - British Documentary Narrator"
+      voice_id: QngvLQR8bsLR5bzoa6Vv
+      settings: { stability: 0.5, similarity_boost: 0.75, style: 0.0, use_speaker_boost: true, speed: 1.0 }
+    ar:
+      name: "Hazem - Calm Arabic Narrator (Modern Standard Arabic)"
+      voice_id: dRiIeMFZ75ih5ms4vu3j
+      settings: { stability: 0.5, similarity_boost: 0.75, style: 0.0, use_speaker_boost: true, speed: 1.0 }
+  mix:
+    music_db: -3               # music level before ducking (the same as music.volume_db without a voice)
+    voice_db: 0                # voice level
+    loudness_lufs: -14         # the final mix (YouTube, Instagram and TikTok play at about -14 LUFS)
+    duck:                      # sidechain compressor on the music, keyed by the voice: about -14 dB under speech
+      threshold: 0.02
+      ratio: 8
+      attack_ms: 30
+      release_ms: 450
+  captions:                    # burnt-in captions (formats.<format>.captions)
+    max_chars: 70              # a caption holds at most this many characters (two lines)
+    size: 44                   # text size in pixels (1080-wide frame)
+    y: 0.79                    # centre of the caption box, as a share of the height (the lower third)
+
 # ---- music -------------------------------------------------------------------------------------------
 music:
-  enabled: true                # false: silent video (add your own music in CapCut)
+  enabled: true                # false: no soundtrack (the voice alone with --voice)
   volume_db: -3
   whooshes: true               # soft sweep at every scene change
   moods:                       # the soundtrack's mood in each scene

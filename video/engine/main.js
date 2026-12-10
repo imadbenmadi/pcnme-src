@@ -70,6 +70,7 @@ async function draw(id, t) {
   ctx.globalAlpha = D.window_(t, 0, scene.duration, 0.45); // every scene fades in and out of the background
   impl(ctx, t, env);
   ctx.restore();
+  if (scene.captions && cfg.caption_style) D.caption(ctx, scene.captions, t, W, H, cfg.caption_style);
 }
 
 /** Render several frames; returns JPEG data as base64 strings (no data: prefix). */

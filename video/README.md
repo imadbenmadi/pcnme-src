@@ -15,14 +15,15 @@ Each `out/<video>/` folder also has:
 
 | File | What it is |
 | --- | --- |
-| `narration.md` | The voiceover script for that video, scene by scene, with the start time of each part |
+| `narration.md` | The narration script for that video, scene by scene, with the start time of each part |
 | `music.m4a` | The soundtrack alone (generated, no samples, free to publish) |
-| `captions.srt` | Subtitles of the narration |
+| `captions.srt` | Subtitles of the narration, timed to the real voice |
 | `description.md` | Title, description, links (and chapters for YouTube), ready to paste |
 | `thumbnail.jpg` | The title card: 1280×720 for YouTube, 1080×1920 for phones |
-| `clips/` | One clip per scene, for reordering in CapCut. Not in git: `render.py` makes them (section 3) |
+| `clips/` | One silent clip per scene. Not in git: `render.py` makes them (section 3) |
 
-The videos carry the music but no voice: nothing here can synthesise speech. Section 1 adds the voice.
+The videos carry the spoken narration (ElevenLabs), the music ducked under it, and on the phone formats
+burnt-in captions. The voice parts are in `voice/<video>/` (section 1).
 
 **Before posting:** the end card shows the links in `script.yaml`. The paper says "link in the description",
 and the code link points to the public repository `github.com/imadbenmadi/PCNME`, which does not exist yet.
@@ -30,34 +31,42 @@ Post after publication, and check both links first.
 
 ---
 
-## 1. Add the voice (CapCut, about 30 minutes per video)
+## 1. The voice
 
-**Make the voice.** Two ways:
+`render.py --voice` speaks every scene's narration with ElevenLabs text to speech, mixes it with the music and,
+on the formats with `captions: true` in `script.yaml` (the phone formats), draws captions into the frames.
 
-- **ElevenLabs** (most natural, English and Arabic). Open *Text to Speech*, pick a calm narrator voice (for
-  Arabic, a voice that reads Modern Standard Arabic well), paste one part of `narration.md` at a time and
-  download each part. The YouTube scripts are about 2,900 characters (English) and 2,600 (Arabic), the phone scripts about 850 and 750. The free
-  plan has a monthly character quota and conditions on attribution and commercial use: read them, or pay for
-  a month.
-- **CapCut's own voice:** *Text → Add text*, paste a part, then *Text to speech*. Quicker, less natural.
+| | |
+| --- | --- |
+| Voices | Ready-made voices from the ElevenLabs Voice Library, added to *My Voices*. English: *Michael Dan - British Documentary Narrator*. Arabic: *Hazem - Calm Arabic Narrator* (Modern Standard Arabic). Their ids, the model and the voice settings are in `script.yaml` → `voice` |
+| Model | `eleven_multilingual_v2` (Arabic included) |
+| Plan | Library voices need a paid plan through the API (Starter is enough). The four scripts are about 7,000 characters |
+| Key | The environment variable `ELEVENLABS_API_KEY` only (Windows: `setx ELEVENLABS_API_KEY "..."`, then a new terminal). Never put it in a file |
 
-**Put it together in CapCut (desktop):**
+**What it does:**
 
-1. New project → Import → `PCNME-<video>.mp4` and your voice files.
-2. Drag the video onto the timeline. It already has the music.
-3. Put each voice part on an audio track at the start time written in `narration.md`, for example
-   `## 04. where: starts at 0:26.5`. Every scene is a little longer than its narration, so each part fits.
-4. Lower the video's own sound to about −12 dB so the voice stays clear (select the clip → Audio → Volume).
-   If you prefer the music alone, under the voice, import `music.m4a` and mute the video's audio.
-5. Phone videos: *Captions → Auto captions* adds burnt-in subtitles (most phone viewers watch muted). In the
-   phone videos the area below about two thirds of the height is kept clear for them.
-6. Export: 1080p, 30 fps (for phone videos CapCut keeps the 9:16 size).
+1. Each scene's narration (`narration` on YouTube, `narration_mobile` on phones) becomes one part,
+   `voice/<video>/NN-<scene>.mp3`. `voice/<video>/parts.json` keeps the hash of (text, voice, model, settings)
+   and the measured length of each part; ElevenLabs is called only for a part whose hash changed. Before
+   calling, `render.py` prints the number of characters it is about to send.
+2. Each part starts 0.4 s after its scene starts (`voice.lead_in`). If a part is longer than its scene minus
+   0.6 s (`voice.tail`), `render.py` lengthens that scene in `script.yaml` by the difference, rounded up to
+   0.5 s, prints which, and draws it again.
+3. The music is ducked under the voice by a sidechain compressor (about 14 dB under speech, full between
+   parts) and the mix is brought to −14 LUFS (`voice.mix`).
+4. `captions.srt` is timed to the measured voice: each part's speech is shared between its sentences (long
+   sentences split, at most two lines) by their length. The phone videos draw the same captions in the
+   engine: white rounded box, dark text, the video's fonts, Arabic right to left, in the lower third
+   (`voice.captions`).
 
-If a voice part runs longer than its scene, lengthen that scene in `script.yaml` and render again
-(section 3): only that scene is redrawn, and the music follows the new timing.
+Without `--voice` the videos are rendered as before: music only, no captions.
+
+To change what is said, edit the narration in `lang/*.yaml` and render again with `--voice`: only that part
+is spoken again and only that scene is redrawn. To try another voice, change its `voice_id` (from *My Voices*
+→ ⋮ → *Copy voice ID*) or settings: every part of that language is spoken again.
 
 **On YouTube:** paste `description.md`, upload `thumbnail.jpg`, and add `captions.srt` under *Subtitles →
-Upload file → With timing* (or *Without timing* to let YouTube align the text to your voice).
+Upload file → With timing*.
 
 ## 2. What the videos show
 
@@ -117,6 +126,7 @@ The `--with` packages are for this command only: `pyproject.toml` and `uv.lock` 
 | `--only mobile-ar` | Renders only that video (repeatable): `youtube-en`, `youtube-ar`, `mobile-en`, `mobile-ar` |
 | `--still youtube-ar:results:12` | Writes one frame (video, scene, seconds) to `out/stills/` in seconds: check a change before rendering. Works for any scene in any format, even one the format does not use yet |
 | `--scene live` | Redraws only that scene (repeatable) |
+| `--voice` | Adds the spoken narration and, on the phone formats, the captions (section 1) |
 | `--force` | Redraws everything |
 | `--no-music` | No soundtrack |
 | `--chrome` | Uses your installed Google Chrome instead of Playwright's Chromium |
@@ -129,7 +139,8 @@ The `--with` packages are for this command only: `pyproject.toml` and `uv.lock` 
 | Add ELTE and your supervisor | `author.affiliation` and `author.supervisor` in `lang/en.yaml` and `lang/ar.yaml` |
 | Your name in Arabic letters | `author.name` in `lang/ar.yaml` |
 | A sentence on screen | the scene's `text` in `lang/*.yaml` |
-| What the voice says | the scene's `narration` / `narration_mobile` (then use the new `narration.md`) |
+| What the voice says | the scene's `narration` / `narration_mobile`, then render with `--voice` |
+| The voice, its speed or the captions | `voice` in `script.yaml` |
 | A scene's length | its number under `formats` in `script.yaml` (the animation stretches with it) |
 | Which scenes a video has, their order | the list under `formats` (every scene works in both sizes) |
 | A new video, e.g. English phone cut with all scenes | add a format under `formats`, then a line under `videos` |
@@ -157,11 +168,12 @@ Options: `--run "vfc/S3/pcnme/3000/fast/greedy"` (the viewer address after `#`),
 
 | File | Role |
 | --- | --- |
-| `render.py` | Merges `script.yaml` with a language file for each video, opens `engine/index.html` in a headless browser, draws every frame, encodes one clip per scene with ffmpeg, joins them, adds the music, and writes the narration, captions, description and thumbnail |
+| `render.py` | Merges `script.yaml` with a language file for each video, opens `engine/index.html` in a headless browser, draws every frame, encodes one clip per scene with ffmpeg, joins them, adds the music (and with `--voice` the narration), and writes the narration, captions, description and thumbnail |
 | `engine/scenes.js` | One drawing function per scene, each laid out for 16:9 and 9:16 and for right-to-left text |
 | `engine/draw.js` | Shared drawing: timing curves, Latin and Arabic text, road, car, tower, server, cloud, packets, network, photo |
 | `engine/main.js` | Loads a video's settings and assets; draws a frame on request |
 | `engine/fonts/` | Inter and IBM Plex Sans Arabic (SIL Open Font License, see the `LICENSE-*` files) |
+| `voice.py` | The narration: ElevenLabs text to speech, the cache in `voice/`, the scene lengths, the caption timing, the ducked mix |
 | `music.py` | Synthesises the soundtrack: calm while the problem is explained, building through "how it works", fullest on the results, sweeps at scene changes |
 | `capture_viewer.py` | Records the viewer footage and its geometry |
 | `assets/` | Your photo, the viewer recording |
