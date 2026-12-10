@@ -18,22 +18,22 @@ Dataset: doi.org/10.5281/zenodo.24500522
 
 Chapters:
 0:00 The problem
-0:26 Fog or cloud?
-0:53 Two kinds of answers
-1:09 The idea and the system
-1:33 Step 1: plan offline
-1:46 Step 2: learn from the plans
-1:59 Step 3: live
-2:12 Inside the agent
-2:32 Following the car
-2:48 A real run
-3:01 Results
-3:29 How it was tested
-3:40 Links
+0:28 Fog or cloud?
+0:57 Two kinds of answers
+1:18 The idea and the system
+1:50 Step 1: plan offline
+2:11 Step 2: learn from the plans
+2:25 Step 3: live
+2:42 Inside the agent
+3:05 Following the car
+3:22 A real run
+3:39 Results
+4:22 How it was tested
+4:36 Links
 
 ## Upload checklist
 
-- Video: PCNME-youtube-en.mp4, or your CapCut export with the voice
+- Video: PCNME-youtube-en.mp4 (rendered with --voice)
 - Thumbnail: thumbnail.jpg
 - Subtitles: captions.srt (YouTube → Subtitles → Upload file → With timing; if your voice runs at another
   pace, choose Without timing and let YouTube align the text)
