@@ -279,7 +279,7 @@ testbed correct"). Claude owns these; an item is done only when its check passes
   vehicles per crop and coverage. The viewer shows them as LuST's traffic preview until LuST is trained.
 - **L6 LuST on the Docker testbed: dropped** (Imed, 10 Dec). LuST stays fast mode only, as docs/RESULTS.md
   reports; the testbed results are the VFC grid's. The Zenodo dataset (doi:10.5281/zenodo.24500522) is
-  published as it is, without a LuST testbed part.
+  published on 10 Dec as it is, without a LuST testbed part: https://zenodo.org/records/24500522.
 
 ## C — Calibration (any time after M0, on the home desktop)
 
@@ -302,3 +302,12 @@ testbed correct"). Claude owns these; an item is done only when its check passes
   compare mode stacks the two maps vertically when the window is taller than wide. A light/dark switch in the bar
   (today the page follows the OS theme only). Check at 1366x768, 1920x1080, 2560x1440 and a phone width; then
   re-export pcnme-history-viewer.
+
+## E — Explainer videos (video/, README there)
+
+- [ ] **E1 Imed's own voice (important).** Imed records 1-2 minutes of calm, clear speech with ElevenLabs'
+  Instant Voice Clone (https://elevenlabs.io/app/create-voice, then Instant Voice Clone, then Create new) and
+  sends the voice ID. Then: put it in script.yaml (voice.languages.en.voice_id), render youtube-en and mobile-en
+  with --voice (about 3,700 credits), check the levels, PR.
+- [ ] **E2 Arabic videos** (later). Render youtube-ar and mobile-ar with --voice: their voice parts are already in
+  video/voice/, so no credits are spent; the YouTube scene lengths already fit the Arabic parts.
