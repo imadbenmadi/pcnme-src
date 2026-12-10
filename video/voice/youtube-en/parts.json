@@ -1,0 +1,172 @@
+{
+ "02-hook.mp3": {
+  "hash": "cb252e2bd5fe72a2",
+  "scene": "hook",
+  "seconds": 9.102,
+  "speech": [
+   0.03,
+   8.73
+  ],
+  "text": "A connected car sees the road through its cameras. Frame after frame, every one has to be understood, right now."
+ },
+ "03-deadline.mp3": {
+  "hash": "0ba797732b292d22",
+  "scene": "deadline",
+  "seconds": 10.681,
+  "speech": [
+   0.04,
+   10.25
+  ],
+  "text": "A detection result is useful for only about a tenth of a second. And the car cannot do all this work itself, so it sends the tasks away."
+ },
+ "04-where.mp3": {
+  "hash": "7deba66a7033afd0",
+  "scene": "where",
+  "seconds": 13.886,
+  "speech": [
+   0.09,
+   13.42
+  ],
+  "text": "But where to? A fog node beside the road is close, but has only a few slots. The cloud is powerful, but far away: the trip alone can take longer than the deadline."
+ },
+ "05-harder.mp3": {
+  "hash": "d3491f9aad552fe0",
+  "scene": "harder",
+  "seconds": 12.399,
+  "speech": [
+   0.06,
+   12.08
+  ],
+  "text": "And it gets harder. When many cars send work at once, queues fill up. And the car keeps driving: the answer must find it, even in the next zone."
+ },
+ "06-twoways.mp3": {
+  "hash": "ad7eb34eae576083",
+  "scene": "twoways",
+  "seconds": 18.483,
+  "speech": [
+   0.07,
+   18.09
+  ],
+  "text": "Today there are two kinds of answers. Optimisers find excellent plans, but they are slow and need to know the future. Learning agents decide in microseconds, but start knowing nothing, and miss thousands of deadlines while they learn."
+ },
+ "07-idea.mp3": {
+  "hash": "c4209a0533895d6a",
+  "scene": "idea",
+  "seconds": 6.827,
+  "speech": [
+   0.09,
+   6.51
+  ],
+  "text": "PCNME joins the two. The optimiser teaches the agent, before it ever goes live."
+ },
+ "08-overview.mp3": {
+  "hash": "fa8b1f482dcca171",
+  "scene": "overview",
+  "seconds": 15.604,
+  "speech": [
+   0.07,
+   15.3
+  ],
+  "text": "Here is the system. The city is split into fog zones, each with a radio, a fog server and its own decision maker. They share one message broker and one link to the cloud. PCNME works in three steps."
+ },
+ "09-offline.mp3": {
+  "hash": "3e4989e87342d9f5",
+  "scene": "offline",
+  "seconds": 14.675,
+  "speech": [
+   0.03,
+   14.3
+  ],
+  "text": "Step one, offline. NSGA-II plans short windows of city traffic, trading time against energy. From all its good plans, PCNME keeps the best-balanced one: the knee."
+ },
+ "10-learn.mp3": {
+  "hash": "ec1cd912c3aba8ff",
+  "scene": "learn",
+  "seconds": 13.235,
+  "speech": [
+   0.0,
+   12.91
+  ],
+  "text": "Step two. The knee plan is replayed in the simulator, and every decision is recorded as a lesson. The agent learns from these lessons first, so it starts out skilled."
+ },
+ "11-sort.mp3": {
+  "hash": "efbab3933e0be537",
+  "scene": "sort",
+  "seconds": 14.814,
+  "speech": [
+   0.04,
+   14.48
+  ],
+  "text": "Step three, live. A fixed rule checks every task first. A boulder, too heavy for any fog node to finish in time, goes to the cloud. Pebbles go to the agent."
+ },
+ "12-decide.mp3": {
+  "hash": "6196c5f83d958e10",
+  "scene": "decide",
+  "seconds": 20.434,
+  "speech": [
+   0.09,
+   20.07
+  ],
+  "text": "The agent sees forty-eight numbers: the task, the queues and links of every option, and where the car is heading. Options that cannot work are ruled out. Of the six choices, here, four neighbour zones or the cloud, it picks the best, and learns from every result."
+ },
+ "13-follow.mp3": {
+  "hash": "72a69a87ec601775",
+  "scene": "follow",
+  "seconds": 13.746,
+  "speech": [
+   0.07,
+   13.42
+  ],
+  "text": "Because the car is moving, the agent can place a task in the zone the car is driving into. When the result is ready, it is published once, and the broker delivers it to the car, wherever it is."
+ },
+ "14-footage.mp3": {
+  "hash": "e29857ce2ccf6d37",
+  "scene": "footage",
+  "seconds": 14.071,
+  "speech": [
+   0.08,
+   13.73
+  ],
+  "text": "Here is a real run, replayed from its logs: PCNME on the left, a strong greedy method on the right. Same city, same cars, same tasks, under heavy overload."
+ },
+ "15-results.mp3": {
+  "hash": "acc05f70a92d5644",
+  "scene": "results",
+  "seconds": 21.502,
+  "speech": [
+   0.03,
+   21.06
+  ],
+  "text": "Over twenty overload runs, PCNME delivered 98.4 percent of tasks on time. The greedy method reached 92.3, and the best published learning agent 86.3. PCNME dropped nearly six times fewer tasks than greedy, and used the least energy."
+ },
+ "16-coldstart.mp3": {
+  "hash": "af1109bc3939efb5",
+  "scene": "coldstart",
+  "seconds": 16.347,
+  "speech": [
+   0.08,
+   16.0
+  ],
+  "text": "The cold start almost disappears. In its very first training episode, PCNME was already on time for 89.8 percent of tasks. The same network trained from scratch started at 79.3."
+ },
+ "17-scope.mp3": {
+  "hash": "5bbc2df147a4b809",
+  "scene": "scope",
+  "seconds": 12.725,
+  "speech": [
+   0.08,
+   12.37
+  ],
+  "text": "Tested on two maps, a city grid and real Luxembourg traffic, against eight methods, in six scenarios with twenty seeds each, and on a Docker testbed."
+ },
+ "18-end.mp3": {
+  "hash": "de3155dcb732393a",
+  "scene": "end",
+  "seconds": 11.424,
+  "speech": [
+   0.09,
+   11.08
+  ],
+  "text": "PCNME is my master's thesis research. The paper, the code, the dataset and the interactive viewer are all linked below. Thanks for watching."
+ }
+}

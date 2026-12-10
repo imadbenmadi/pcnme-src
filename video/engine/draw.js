@@ -191,6 +191,40 @@ export function pill(ctx, str, x, y, th, opts = {}) {
   return w;
 }
 
+/**
+ * A burnt-in caption of the voice (render.py --voice): the cue spoken at time t, in a white rounded box with
+ * dark text, centred at style.y of the height, at most two lines (the text shrinks if it needs a third).
+ * Arabic is drawn right to left by text().
+ */
+export function caption(ctx, cues, t, W, H, style) {
+  const cue = cues.find((c) => t >= c.start && t < c.end);
+  if (!cue) return;
+  const fade = Math.min(1, (t - cue.start) / 0.12, (cue.end - t) / 0.12);
+  const maxW = W - 2 * 90;
+  let size = style.size;
+  let lines = wrap(ctx, cue.text, maxW, size, 600);
+  while (lines.length > 2 && size > style.size * 0.7) {
+    size -= 2;
+    lines = wrap(ctx, cue.text, maxW, size, 600);
+  }
+  const lh = size * 1.32, padX = size * 0.7, padY = size * 0.45;
+  const w = Math.max(...lines.map((l) => measure(ctx, l, size, 600))) + padX * 2;
+  const h = lines.length * lh + padY * 2;
+  const cx = W / 2, cy = H * style.y;
+  ctx.save();
+  ctx.globalAlpha = fade;
+  ctx.shadowColor = "rgba(15,23,42,0.28)";
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 6;
+  roundRect(ctx, cx - w / 2, cy - h / 2, w, h, Math.min(28, h / 2));
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.restore();
+  lines.forEach((l, i) => text(ctx, l, cx, cy - h / 2 + padY + lh * (i + 0.5), {
+    size, weight: 600, color: "#0f172a", align: "center", baseline: "middle", alpha: fade,
+  }));
+}
+
 // ---- background -----------------------------------------------------------------------------
 export function background(ctx, th, W, H, gt) {
   ctx.fillStyle = th.bg;
