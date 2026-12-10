@@ -18,7 +18,7 @@ Dataset: doi.org/10.5281/zenodo.24500522
 
 ## Upload checklist
 
-- Video: PCNME-mobile-en.mp4, or your CapCut export with the voice
+- Video: PCNME-mobile-en.mp4 (rendered with --voice)
 - Thumbnail: thumbnail.jpg
 - Subtitles: captions.srt (YouTube → Subtitles → Upload file → With timing; if your voice runs at another
   pace, choose Without timing and let YouTube align the text)
