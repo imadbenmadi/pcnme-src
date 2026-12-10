@@ -1,9 +1,9 @@
 """M5 acceptance tests (PLAN M5; system-design 13.2-13.4, 16.5; QUESTIONS Q38).
 
 - Knee and w on synthetic fronts with known answers: tests/expert/test_knee.py.
-- Front check (16.5): S2 fronts hold at least 5 distinct points. With the small budget of the cloud session
-  (population 10 x 5 generations) they do not (1-4 points, Q38): a strict xfail below, run with -m slow; the
-  full budget runs on the desktop (train.py's NSGA-II stage).
+- Front check (16.5): S2 fronts hold at least 5 distinct points. Before calibration the small budget of the
+  cloud session (population 10 x 5 generations) gave 1-4 points (Q38); with the calibrated config it gives 8,
+  so the test runs as a plain slow test. The full budget runs on the desktop (train.py's NSGA-II stage).
 - Replaying a plan reproduces its objective values exactly (same seed): the scripted tests below and
   tests/expert/test_demos.py; train.py's demonstration stage checks it on every front plan it stores.
 """
@@ -54,10 +54,6 @@ def test_replaying_random_plans_reproduces_their_objectives() -> None:
 
 
 @pytest.mark.slow
-@pytest.mark.xfail(
-    strict=True,
-    reason="Q38: at population 10 x 5 generations the S2 fronts hold 1-4 distinct points (16.5 asks 5); the full budget runs on the desktop",
-)
 def test_s2_fronts_hold_at_least_5_distinct_points() -> None:
     source: Any = load_yaml(DEFAULT_CONFIG_PATH)
     cfg = config_from_mapping(source)
