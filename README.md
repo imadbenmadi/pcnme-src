@@ -13,6 +13,20 @@ road, on a neighbouring one, or in the cloud? PCNME decides this for every task 
 This is the code, data and paper of my MSc thesis at Eötvös Loránd University (ELTE), Faculty of Informatics,
 supervised by Ali Abosinnee. — Imed-eddin Benmadi
 
+## Video
+
+A five-minute explainer: the problem, the idea, the system, how the agent decides, a real run, the results.
+
+<p align="center">
+  <a href="video/out/youtube-en/PCNME-youtube-en.mp4">
+    <img src="video/out/youtube-en/thumbnail.jpg" alt="PCNME explainer video (4:52), click to play" width="720">
+  </a>
+  <br>
+  <a href="video/out/youtube-en/PCNME-youtube-en.mp4"><b>Watch the video (4:52, English)</b></a>
+  ·
+  <a href="video/out/mobile-en/PCNME-mobile-en.mp4">phone version (1:39)</a>
+</p>
+
 ---
 
 ## The problem
