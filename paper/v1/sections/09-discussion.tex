@@ -10,6 +10,9 @@ A Pareto front exists only while time and energy pull in different directions. W
 \paragraph*{A small optimisation budget}
 NSGA-II ran with a population of 40 for 20 generations on 6 windows per scenario, about one fortieth of the design budget of 100, 100 and 20. Under tight deadlines (S4, S5) many windows also ended with one or two distinct plans. Several learners were still improving after one million decisions (\cref{fig:training}), so the ranking of the learned methods may change with longer training.
 
+\paragraph*{One training run per method}
+Each method was trained once per scenario and map. The intervals cover the randomness of the 20 evaluation seeds, not that of training, so a second training run could move a learner's result by more than its interval suggests. The significance marks of \cref{tab:ontime} also come from 84 paired tests without a correction for multiple comparisons; a difference marked significant at the edge ($p$ close to 0.05) should be read with care.
+
 \paragraph*{A clairvoyant expert}
 Each plan is scored on the window's actual future arrivals and run times, which the agent never sees. Some expert actions therefore rest on information that is not among the agent's inputs. The temporal-difference terms and online learning can correct this only in part.
 

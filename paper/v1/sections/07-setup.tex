@@ -34,7 +34,7 @@ Backhaul & \SI{1}{\giga\bit\per\second} fibre per zone; delay 1--\SI{5}{\milli\s
 WAN & about \SI{36}{\mega\bit\per\second}, shared; delay 25--\SI{100}{\milli\second} each way & bandwidth calibrated by \cref{eq:rho}; delay matches the 50--\SI{200}{\milli\second} round trip of~\cite{toopchinezhad2024} \\
 Fog node & 2 GPU and 2 CPU slots; queues of 32 (GPU) and 16 (CPU) & slots measured (\cref{sec:setup-cal}); queues chosen \\
 Cloud & 32 GPU and 32 CPU slots; \SI{150}{\watt} per GPU slot, \SI{30}{\watt} per CPU slot & assumed \\
-Energy & PUE 1.5 (fog), 1.1 (cloud); 0.141, 0.228 and \SI{4.2}{\nano\joule\per\bit} on backhaul, WAN and radio downlink & fog PUE from~\cite{uptime2023}; the rest from~\cite{behbehani2021} \\
+Energy & PUE 1.5 (fog), 1.1 (cloud); 0.141, 0.228 and \SI{4.2}{\nano\joule\per\bit} on backhaul, WAN and radio downlink & fog PUE near the average in~\cite{uptime2023}; the rest derived from~\cite{behbehani2021} (\cref{sec:model-energy}) \\
 Run time, power & per task type and slot (\cref{tab:tasks}) & measured (\cref{sec:setup-cal}) \\
 State & every \SI{100}{\milli\second}; stale after \SI{300}{\milli\second} & chosen \\
 Retries & 1 for a hard task, 2 for a soft task & chosen \\
@@ -96,7 +96,7 @@ Seeds & Stage & Used \\
 \end{table}
 
 \subsection{Methods}\label{sec:setup-methods}
-Every learning method runs its own algorithm in the anchor's seat, with the same 48 inputs, six actions, masks, reward, time-based discount and training budget. The baselines are reimplementations of their algorithms in our setting, not of their original systems. \Cref{tab:methods} lists the eight methods. Two of them are ablations of PCNME and form the ablation study of \cref{sec:res-ablation}.
+Every learning method runs its own algorithm in the anchor's seat, with the same 48 inputs, six actions, masks, reward, time-based discount and training budget. The baselines are reimplementations of their learning algorithms in our setting, not reproductions of their original systems, whose states, actions and objectives differ from ours; their results here say how each algorithm learns this problem, not how it performed in its own paper. Each keeps what defines it (\cref{tab:methods}). Where its paper gives a value, that value is used: exploration falling from 1 to 0.01 for the two DQN baselines~\cite{tang2022}, and the clipping, learning rate and GAE parameter of PPO~\cite{schulman2017}. All other hyperparameters are those of PCNME's network (\cref{sec:agent}), and no method was tuned per scenario. Every learner starts from random weights, except PCNME and A2, which also receive demonstrations; the NSGA-II computing behind PCNME's demonstrations (\cref{sec:expert-search}) is not counted in the training budget. \Cref{tab:methods} lists the eight methods. Two of them are ablations of PCNME and form the ablation study of \cref{sec:res-ablation}.
 
 \begin{table}[t]
 \centering
